@@ -6,6 +6,9 @@
   body {
     @apply bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100;
   }
+  h1, h2 {
+    @apply font-display;
+  }
 }
 
 /* Flashcard aylanish animatsiyasi uchun 3D yordamchi klasslar */
@@ -14,4 +17,23 @@
   .preserve-3d { transform-style: preserve-3d; }
   .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .rotate-y-180 { transform: rotateY(180deg); }
+}
+
+/* Toast paydo bo'lish animatsiyasi */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.toast-in { animation: toast-in 0.25s ease-out; }
+
+/* Moslashtirish o'yinida noto'g'ri tanlov "silkinishi" */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.shake { animation: shake 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-in, .shake { animation: none; }
 }

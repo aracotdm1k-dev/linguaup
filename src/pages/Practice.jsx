@@ -3,6 +3,18 @@ import PageHeader from '../components/ui/PageHeader'
 import TestCard from '../components/quiz/TestCard'
 import { practiceTests, TEST_TYPES } from '../data/practiceTests'
 import { getBestScores } from '../services/testService'
+import { Link } from 'react-router-dom'
+import Card from '../components/ui/Card'
+import Icon from '../components/ui/Icon'
+
+// Ko'nikmalar bo'yicha bo'limlar
+const SKILLS = [
+  { to: '/listening', icon: 'headphones', title: 'Listening', text: 'Diktant', color: 'from-sky-500 to-blue-600' },
+  { to: '/writing', icon: 'pen', title: 'Writing', text: 'Essay + tahlil', color: 'from-violet-500 to-purple-600' },
+  { to: '/speaking', icon: 'mic', title: 'Speaking', text: 'Savol + yozuv', color: 'from-rose-500 to-pink-600' },
+  { to: '/grammar', icon: 'book', title: 'Grammatika', text: "Qo'llanma", color: 'from-emerald-500 to-teal-600' },
+  { to: '/placement', icon: 'target', title: 'Daraja testi', text: 'CEFR + IELTS', color: 'from-amber-500 to-orange-600' },
+]
 
 const FILTERS = [['all', 'Hammasi'], ...Object.entries(TEST_TYPES).map(([k, v]) => [k, v.label])]
 
@@ -18,7 +30,23 @@ export default function Practice() {
 
   return (
     <div>
-      <PageHeader title="Mashq testlari" subtitle="Vaqtga qarshi ishlang va har bir xatoning izohini o'qing." />
+      <PageHeader title="Mashqlar" subtitle="To'rtta ko'nikma va vaqtga qarshi testlar" />
+
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {SKILLS.map((s) => (
+          <Link key={s.to} to={s.to} className="group">
+            <Card className="h-full !p-4 transition group-hover:-translate-y-0.5 group-hover:shadow-md">
+              <div className={`mb-3 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br text-white ${s.color}`}>
+                <Icon name={s.icon} className="h-5 w-5" />
+              </div>
+              <p className="font-bold">{s.title}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{s.text}</p>
+            </Card>
+          </Link>
+        ))}
+      </div>
+
+      <h2 className="mb-3 text-xl font-bold">Testlar</h2>
 
       {/* Turi bo'yicha filtr */}
       <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">

@@ -12,6 +12,7 @@ import { prepareQuestions, grade } from '../utils/quiz'
 import { evaluatePlacement } from '../utils/cefr'
 import { savePlacementResult, getLatestPlacement } from '../services/testService'
 import { setLastLevel } from '../services/vocabService'
+import { reward, XP } from '../services/rewardService'
 import { shortDate } from '../utils/date'
 
 export default function PlacementTest() {
@@ -51,12 +52,13 @@ export default function PlacementTest() {
       correct: graded.correct,
       total: graded.total,
     })
+    await reward(XP.PLACEMENT_DONE + graded.correct, { label: 'Daraja testi yakunlandi' })
   }
 
   // Tavsiya etilgan darajadagi so'zlarni yodlashga o'tish
   const goToWords = () => {
     setLastLevel(result.level)
-    navigate('/flashcards')
+    navigate('/words/cards')
   }
 
   return (

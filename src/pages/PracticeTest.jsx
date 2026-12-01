@@ -11,6 +11,7 @@ import NotFound from './NotFound'
 import { getTestById, TEST_TYPES } from '../data/practiceTests'
 import { prepareQuestions, grade, formatTime } from '../utils/quiz'
 import { saveTestResult } from '../services/testService'
+import { reward, XP } from '../services/rewardService'
 
 // Test sahifasi 3 holatda bo'ladi: intro → running → done
 export default function PracticeTest() {
@@ -44,6 +45,7 @@ export default function PracticeTest() {
       percent: graded.percent,
       timeUsed,
     })
+    await reward(XP.TEST_DONE + graded.correct * XP.TEST_CORRECT, { label: `${test.title} yakunlandi` })
   }
 
   const type = TEST_TYPES[test.type]

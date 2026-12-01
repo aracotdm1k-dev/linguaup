@@ -11,6 +11,8 @@ import { wordsByLevel, LEVEL_INFO } from '../data/words'
 import { buildQueue, requeue, shuffle } from '../utils/srs'
 import * as vocab from '../services/vocabService'
 import { getActivitySummary } from '../services/activityService'
+import { reward, XP } from '../services/rewardService'
+import SaveWordButton from '../components/flashcards/SaveWordButton'
 
 const SESSION_SIZE = 15
 
@@ -60,6 +62,7 @@ export default function Flashcards() {
       // Bilsa — navbatdan chiqadi; bilmasa — 3 ta kartadan keyin qaytadi
       setQueue((q) => (known ? q.slice(1) : requeue(q, current)))
       await vocab.saveReview(current.id, known)
+      if (known) await reward(XP.WORD_KNOWN)
       refreshStats()
     },
     [current, refreshStats],
@@ -91,7 +94,10 @@ export default function Flashcards() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="So'z yodlash" subtitle={`${level} — ${LEVEL_INFO[level].name} daraja`} />
+      <Button to="/words" variant="ghost" size="sm" className="-ml-3 mb-2">
+        <Icon name="arrowLeft" className="h-4 w-4" /> So'zlar
+      </Button>
+      <PageHeader title="Kartalar" subtitle={`${level} — ${LEVEL_INFO[level].name} daraja`} />
 
       <div className="space-y-4">
         <LevelPicker value={level} onChange={setLevel} stats={stats} />
@@ -115,12 +121,16 @@ export default function Flashcards() {
 
             {/* key — karta almashganda yangidan chiziladi, aylanish animatsiyasi
                 orqa tomondagi tarjimani oldindan ko'rsatib qo'ymaydi */}
-            <Flashcard
-              key={current.id}
-              word={current}
-              flipped={flipped}
-              onFlip={() => setFlipped((f) => !f)}
-            />
+            <div className="relative">
+              <Flashcard
+                key={current.id}
+                word={current}
+                flipped={flipped}
+                onFlip={() => setFlipped((f) => !f)}
+              />
+              {/* Saqlash tugmasi karta ustida, aylanishga bog'liq emas */}
+              <SaveWordButton wordId={current.id} className="absolute right-3 top-3 z-10" />
+            </div>
 
             <div className="grid grid-cols-2 gap-3">
               <Button variant="secondary" size="lg" onClick={() => answer(false)}>

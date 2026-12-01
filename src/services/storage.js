@@ -42,3 +42,39 @@ export function writeText(key, value) {
     /* e'tiborsiz qoldiramiz */
   }
 }
+
+// ── Zaxira nusxa (backup) ─────────────────────────────────────
+// Barcha "linguaup:" kalitlarini bitta obyektga yig'adi
+export function exportAll() {
+  const data = {}
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k?.startsWith(PREFIX)) data[k.slice(PREFIX.length)] = localStorage.getItem(k)
+    }
+  } catch {
+    /* bo'sh qaytadi */
+  }
+  return data
+}
+
+// Zaxiradan tiklash: avval eski ma'lumot o'chiriladi
+export function importAll(data) {
+  clearAll({ keepTheme: true })
+  for (const [k, v] of Object.entries(data)) {
+    if (typeof v === 'string') writeText(k, v)
+  }
+}
+
+export function clearAll({ keepTheme = true } = {}) {
+  try {
+    const keys = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k?.startsWith(PREFIX) && !(keepTheme && k === PREFIX + 'theme')) keys.push(k)
+    }
+    keys.forEach((k) => localStorage.removeItem(k))
+  } catch {
+    /* e'tiborsiz */
+  }
+}

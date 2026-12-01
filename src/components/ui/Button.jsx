@@ -38,7 +38,7 @@ export default function Button({
     )
   }
   return (
-    <button type="button" className={cls} {...props}>
+    <button type={props.type ?? 'button'} className={cls} {...props}>
       {children}
     </button>
   )

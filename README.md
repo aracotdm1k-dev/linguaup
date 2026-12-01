@@ -9,11 +9,21 @@ Daraja aniqlash testi, so'z yodlash (flashcards), mashq testlari va natijalar pa
 
 | Bo'lim | Nima qiladi |
 |---|---|
+| 🏠 **Bugun** | Shaxsiy panel: salomlashish, bugungi reja (4 vazifa), kunlik maqsad, kun so'zi, imtihongacha qolgan kunlar |
 | 🎯 **Daraja testi** | 20 ta savol (A1 → C1). Natija: CEFR darajasi + taxminiy IELTS bandi + darajalar bo'yicha tahlil |
-| 🃏 **So'z yodlash** | 5 daraja × 30 so'z. Transkripsiya, tarjima, misol gap, talaffuz, aylanuvchi karta va spaced repetition |
-| 📝 **Mashq testlari** | Grammatika, lug'at, reading. Taymer, natija va har bir xato uchun o'zbekcha izoh |
-| 📊 **Natijalar** | Streak, kunlik maqsad, 7 kunlik faollik va test natijalari grafigi |
-| 🌙 **Qorong'i rejim** | Tizim sozlamasiga qarab avtomatik, tugma bilan almashtiriladi |
+| 🃏 **So'zlar** | 150 so'z, 4 rejim: **Kartalar** (spaced repetition), **Test**, **Yozish**, **Moslashtirish** o'yini (rekord bilan) |
+| ⭐ **Lug'atim** | Barcha so'zlarni qidirish, saqlangan va "qiyin" so'zlar ro'yxati |
+| 📝 **Testlar** | Grammatika, lug'at, reading. Taymer va har bir xato uchun o'zbekcha izoh |
+| 🎧 **Listening** | Diktant: gapni eshitib yozing, so'zma-so'z tekshiruv (LCS algoritmi), sekin tezlik |
+| ✍️ **Writing** | IELTS uslubidagi 6 mavzu: taymer, so'z sanagich, avtomatik tahlil, bog'lovchi iboralar, o'z-o'zini tekshirish |
+| 🎤 **Speaking** | Part 1/2/3: savolni eshitish, javobni yozib olish va qayta tinglash, cue card uchun 1+2 daqiqa taymer |
+| 📖 **Grammatika** | 8 mavzu: o'zbekcha tushuntirish, formula, misollar, keng tarqalgan xatolar |
+| ⚡ **XP va nishonlar** | Har bir mashq uchun XP, Level tizimi, 14 ta nishon, streak |
+| 📊 **Natijalar** | Grafiklar, 7 kunlik faollik, darajalar bo'yicha so'zlar |
+| 👤 **Profil** | Maqsad, imtihon sanasi, zaxira nusxa (yuklab olish / tiklash), qorong'i rejim |
+
+> G'oyalar Duolingo (XP, streak, nishonlar), Quizlet (so'z o'rganish rejimlari) va British Council / IELTS
+> tayyorlov saytlaridan (4 ko'nikma, Writing mezonlari) ilhomlangan. Barcha kontent va kod — original.
 
 ## 🚀 Ishga tushirish
 
@@ -37,21 +47,31 @@ npm run lint     # kod sifatini tekshirish (ESLint)
 ```
 src/
 ├── main.jsx / App.jsx      # kirish nuqtasi va marshrutlar (React Router)
-├── pages/                  # har bir sahifa: Home, Flashcards, Practice, PracticeTest, PlacementTest, Dashboard
+├── pages/                  # sahifalar: Home, Landing, Welcome, Profile, Dashboard,
+│   │                       #   Practice, PracticeTest, PlacementTest, Listening,
+│   │                       #   WritingList, WritingEditor, Speaking, Grammar, Dictionary
+│   └── words/              # WordsHub, WordQuiz, WordSpell, WordMatch
 ├── components/
-│   ├── layout/             # Layout, TopBar, BottomNav (telefonda), ThemeToggle
-│   ├── ui/                 # Button, Card, Icon, ProgressBar, PageHeader — hamma joyda ishlatiladi
-│   ├── flashcards/         # Flashcard, LevelPicker, SpeakButton
+│   ├── layout/             # Layout, Sidebar (kompyuter), TopBar/BottomNav (telefon), LevelBadge
+│   ├── ui/                 # Button, Card, Icon, ProgressBar, Toaster, FinishCard...
+│   ├── flashcards/         # Flashcard, LevelPicker, LevelBar, SpeakButton, SaveWordButton
 │   ├── quiz/               # QuizRunner (umumiy test dvigateli), QuestionCard, Timer, ResultReview...
-│   └── dashboard/          # StatCard, ScoreChart, WeekChart, DailyGoal, GoalPicker
+│   ├── speaking/           # RecorderPanel, QuestionSet, CueCardRunner
+│   ├── home/               # TodayPlan, WordOfDay
+│   └── dashboard/          # StatCard, ScoreChart, WeekChart, BadgeGrid, GoalPicker
 ├── services/               # ⚠️ MA'LUMOT BILAN ISHLASH FAQAT SHU YERDA
-│   ├── storage.js          # localStorage o'rami (eng past qatlam)
-│   ├── vocabService.js     # so'zlar progressi (SRS)
+│   ├── storage.js          # localStorage o'rami + zaxira (export/import)
+│   ├── vocabService.js     # so'zlar progressi (SRS) va saqlangan so'zlar
 │   ├── testService.js      # test va daraja testi natijalari
-│   └── activityService.js  # streak va kunlik maqsad
-├── hooks/                  # useTheme, useTimer, useSpeech
-├── utils/                  # srs.js (spaced repetition), quiz.js, cefr.js, date.js
-└── data/                   # words.js, practiceTests.js, placementTest.js (original kontent)
+│   ├── activityService.js  # kunlik faollik, XP, streak, kunlik maqsad
+│   ├── rewardService.js    # XP berish, level va nishonlar, bildirishnomalar
+│   ├── writingService.js   # essaylar va qoralamalar
+│   ├── profileService.js   # ism, maqsad, imtihon sanasi
+│   └── gameService.js      # moslashtirish o'yini rekordlari
+├── hooks/                  # useTheme, useTimer, useSpeech, useRecorder, useProgress, useLevel...
+├── utils/                  # srs, quiz, cefr, dictation (LCS), textStats, levels, achievements...
+└── data/                   # words, practiceTests, placementTest, writingPrompts,
+                            #   speakingQuestions, grammar — hammasi original kontent
 ```
 
 ## 🔌 Backendga o'tish
@@ -130,7 +150,9 @@ Rasmiy IELTS materiallaridan ko'chirilmagan. Daraja testi natijasi **taxminiy** 
 ## 🗺️ Keyingi qadamlar (g'oyalar)
 
 - [ ] Backend (Node.js/Express yoki Supabase) va foydalanuvchi akkauntlari
-- [ ] Listening mashqlari (audio bilan)
-- [ ] Writing uchun AI yordamida baholash
+- [x] Listening, Writing, Speaking bo'limlari
+- [x] XP, level va nishonlar
+- [ ] Writing va Speaking uchun AI yordamida baholash (backend kerak)
+- [ ] Haftalik reyting (leaderboard) — backend kerak
 - [ ] Ko'proq so'z to'plamlari va testlar
 - [ ] PWA: offline ishlash va telefonga o'rnatish

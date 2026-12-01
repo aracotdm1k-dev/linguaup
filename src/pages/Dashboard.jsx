@@ -14,19 +14,24 @@ import { getVocabStats } from '../services/vocabService'
 import { getActivitySummary, setDailyGoal } from '../services/activityService'
 import { getTestResults, getLatestPlacement } from '../services/testService'
 import { shortDate } from '../utils/date'
+import BadgeGrid from '../components/dashboard/BadgeGrid'
+import LevelBadge from '../components/layout/LevelBadge'
+import { getUnlockedBadges } from '../services/rewardService'
+import { levelFromXP } from '../utils/levels'
 
 export default function Dashboard() {
   const [data, setData] = useState(null)
 
   // Barcha servislardan ma'lumotni parallel yuklaymiz
   const load = async () => {
-    const [vocab, activity, results, placement] = await Promise.all([
+    const [vocab, activity, results, placement, badges] = await Promise.all([
       getVocabStats(),
       getActivitySummary(),
       getTestResults(),
       getLatestPlacement(),
+      getUnlockedBadges(),
     ])
-    setData({ vocab, activity, results, placement })
+    setData({ vocab, activity, results, placement, badges })
   }
 
   useEffect(() => {
@@ -40,7 +45,7 @@ export default function Dashboard() {
 
   if (!data) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
 
-  const { vocab, activity, results, placement } = data
+  const { vocab, activity, results, placement, badges } = data
   const avg = results.length ? Math.round(results.reduce((s, r) => s + r.percent, 0) / results.length) : null
 
   return (
@@ -66,6 +71,18 @@ export default function Dashboard() {
           accent={avg == null ? 'text-slate-400' : avg >= 80 ? 'text-emerald-500' : avg >= 50 ? 'text-amber-500' : 'text-rose-500'}
         />
       </div>
+
+      {/* XP darajasi va nishonlar */}
+      <Card>
+        <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+          <LevelBadge level={levelFromXP(activity.totals.xp)} />
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Jami: <b className="text-amber-500">{activity.totals.xp} XP</b> · Bugun: +{activity.today.xp}
+          </p>
+        </div>
+        <h2 className="mb-3 font-bold">Nishonlar ({badges.length})</h2>
+        <BadgeGrid unlocked={badges} />
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-5">
         {/* Kunlik maqsad */}
@@ -112,7 +129,7 @@ export default function Dashboard() {
               )
             })}
           </div>
-          <Button to="/flashcards" variant="secondary" size="sm" className="mt-5">
+          <Button to="/words" variant="secondary" size="sm" className="mt-5">
             So'z yodlashga o'tish
           </Button>
         </Card>

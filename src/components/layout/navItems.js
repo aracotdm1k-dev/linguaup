@@ -1,8 +1,37 @@
-// Navigatsiya bandlari bitta joyda — tepa menyu va pastki menyu ikkalasi ishlatadi
-export const navItems = [
-  { to: '/', label: 'Bosh sahifa', short: 'Bosh', icon: 'home' },
-  { to: '/flashcards', label: "So'zlar", short: "So'zlar", icon: 'cards' },
-  { to: '/practice', label: 'Testlar', short: 'Testlar', icon: 'test' },
-  { to: '/placement', label: 'Daraja testi', short: 'Daraja', icon: 'target' },
-  { to: '/dashboard', label: 'Natijalar', short: 'Natijalar', icon: 'chart' },
+// Navigatsiya bandlari bitta joyda.
+// sidebar — kompyuterdagi yon panel guruhlari; mobile — telefondagi pastki 5 ta band.
+export const sidebarGroups = [
+  {
+    title: 'Asosiy',
+    items: [
+      { to: '/', label: 'Bugun', icon: 'home' },
+      { to: '/dashboard', label: 'Natijalar', icon: 'chart' },
+    ],
+  },
+  {
+    title: "O'rganish",
+    items: [
+      { to: '/words', label: "So'zlar", icon: 'cards' },
+      { to: '/dictionary', label: "Lug'atim", icon: 'star' },
+      { to: '/grammar', label: 'Grammatika', icon: 'book' },
+    ],
+  },
+  {
+    title: 'Mashq',
+    items: [
+      { to: '/practice', label: 'Testlar', icon: 'test' },
+      { to: '/listening', label: 'Listening', icon: 'headphones' },
+      { to: '/writing', label: 'Writing', icon: 'pen' },
+      { to: '/speaking', label: 'Speaking', icon: 'mic' },
+      { to: '/placement', label: 'Daraja testi', icon: 'target' },
+    ],
+  },
+]
+
+export const mobileItems = [
+  { to: '/', label: 'Bugun', icon: 'home' },
+  { to: '/words', label: "So'zlar", icon: 'cards' },
+  { to: '/practice', label: 'Mashq', icon: 'grid', match: ['/practice', '/listening', '/writing', '/speaking', '/placement', '/grammar'] },
+  { to: '/dashboard', label: 'Natijalar', icon: 'chart' },
+  { to: '/profile', label: 'Profil', icon: 'user' },
 ]

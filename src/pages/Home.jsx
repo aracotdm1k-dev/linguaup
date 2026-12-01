@@ -1,105 +1,94 @@
-import Button from '../components/ui/Button'
+import { useEffect, useState } from 'react'
+import Landing from './Landing'
 import Card from '../components/ui/Card'
+import Button from '../components/ui/Button'
 import Icon from '../components/ui/Icon'
+import ScoreRing from '../components/quiz/ScoreRing'
+import LevelBadge from '../components/layout/LevelBadge'
+import WordOfDay from '../components/home/WordOfDay'
+import TodayPlan from '../components/home/TodayPlan'
+import { getProfile } from '../services/profileService'
+import { getDueCount } from '../services/vocabService'
+import { getLatestPlacement } from '../services/testService'
+import { useProgress } from '../hooks/useProgress'
+import { greeting, daysUntil } from '../utils/greeting'
 
-const features = [
-  {
-    icon: 'target',
-    title: 'Daraja testi',
-    text: "20 ta savol orqali CEFR darajangiz (A1–C1) va taxminiy IELTS ballingizni bilib oling.",
-    to: '/placement',
-  },
-  {
-    icon: 'cards',
-    title: "So'z yodlash",
-    text: "Har bir darajada 30+ so'z: transkripsiya, tarjima, misol gap va talaffuz bilan.",
-    to: '/flashcards',
-  },
-  {
-    icon: 'test',
-    title: 'Mashq testlari',
-    text: "Grammatika, lug'at va reading. Har bir xato uchun o'zbekcha izoh.",
-    to: '/practice',
-  },
-  {
-    icon: 'chart',
-    title: 'Natijalar',
-    text: "Streak, kunlik maqsad va natijalar grafigi bilan o'sishingizni kuzating.",
-    to: '/dashboard',
-  },
-]
-
+// Bosh sahifa: profil to'ldirilmagan bo'lsa — tanishtiruv,
+// aks holda — shaxsiy "Bugun" paneli.
 export default function Home() {
+  const [profile, setProfile] = useState(null)
+  const [extra, setExtra] = useState(null)
+  const progress = useProgress()
+
+  useEffect(() => {
+    getProfile().then(setProfile)
+    Promise.all([getDueCount(), getLatestPlacement()]).then(([due, placement]) => setExtra({ due, placement }))
+  }, [])
+
+  if (!profile) return null
+  if (!profile.onboarded) return <Landing />
+  if (!progress || !extra) return <div className="h-64 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+
+  const { today, goal, streak } = progress
+  const goalPercent = Math.min(100, Math.round((today.words / goal) * 100))
+  const examIn = daysUntil(profile.examDate)
+
   return (
-    <div className="space-y-12">
-      {/* Hero qismi */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-indigo-700 px-6 py-12 text-white sm:px-10 sm:py-16">
-        <div className="relative z-10 max-w-xl">
-          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
-            IELTS · CEFR
-          </span>
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-5xl">
-            Ingliz tilini har kuni ozgina, lekin muntazam o'rganing
-          </h1>
-          <p className="mt-4 text-base text-brand-100 sm:text-lg">
-            LinguaUp — o'zbek yoshlari uchun bepul mashq platformasi. Darajangizni aniqlang, so'z
-            yodlang va testlar bilan o'zingizni sinang.
+    <div className="space-y-5">
+      {/* Salomlashish */}
+      <section className="rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-indigo-700 p-6 text-white sm:p-8">
+        <p className="text-brand-100">{greeting()},</p>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{profile.name || "Do'stim"}! 👋</h1>
+        <div className="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
+          <span className="rounded-full bg-white/15 px-3 py-1.5">🔥 {streak} kun streak</span>
+          <span className="rounded-full bg-white/15 px-3 py-1.5">⚡ Bugun +{today.xp} XP</span>
+          {extra.placement && (
+            <span className="rounded-full bg-white/15 px-3 py-1.5">
+              🎯 {extra.placement.level} · IELTS ~{extra.placement.band}
+            </span>
+          )}
+          <span className="rounded-full bg-white/15 px-3 py-1.5">🏁 Maqsad: {profile.targetBand}</span>
+        </div>
+        {examIn != null && (
+          <p className="mt-4 text-sm text-brand-100">
+            IELTS imtihonigacha <b className="text-2xl text-white">{examIn}</b> kun qoldi
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button to="/placement" size="lg" variant="secondary" className="!text-brand-700">
-              Boshlash
-              <Icon name="arrowRight" className="h-4 w-4" />
-            </Button>
-            <Button to="/flashcards" size="lg" className="bg-white/10 ring-1 ring-white/30 hover:bg-white/20">
-              So'z yodlash
-            </Button>
-          </div>
-        </div>
-        {/* Bezak doiralar */}
-        <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
-        <div className="absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-white/5" />
+        )}
       </section>
 
-      {/* Imkoniyatlar */}
-      <section>
-        <h2 className="mb-4 text-xl font-bold">Platformada nimalar bor?</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {features.map((f) => (
-            <Card key={f.title} className="group transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="flex items-start gap-4">
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                  <Icon name={f.icon} />
-                </div>
-                <div>
-                  <h3 className="font-semibold">{f.title}</h3>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{f.text}</p>
-                  <Button to={f.to} variant="ghost" size="sm" className="-ml-3 mt-2 text-brand-600 dark:text-brand-400">
-                    O'tish <Icon name="arrowRight" className="h-4 w-4" />
-                  </Button>
-                </div>
+      <div className="grid gap-5 lg:grid-cols-5">
+        <div className="space-y-5 lg:col-span-3">
+          <TodayPlan today={today} goal={goal} dueCount={extra.due} />
+          {!extra.placement && (
+            <Card className="flex items-center gap-4">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/10">
+                <Icon name="target" />
               </div>
+              <div className="flex-1">
+                <p className="font-semibold">Darajangizni aniqlang</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">20 savol, 15 daqiqa — qayerdan boshlashni bilib oling.</p>
+              </div>
+              <Button to="/placement" size="sm">
+                Boshlash
+              </Button>
             </Card>
-          ))}
+          )}
         </div>
-      </section>
 
-      {/* Qanday ishlaydi */}
-      <section>
-        <h2 className="mb-4 text-xl font-bold">3 qadamda boshlang</h2>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {[
-            ['Darajani aniqlang', "Daraja testini topshirib, qaysi so'zlardan boshlashni bilib oling."],
-            ['Har kuni mashq qiling', "Kunlik maqsad qo'ying va streakni uzmang."],
-            ["O'sishni kuzating", "Natijalar panelida rivojlanishingizni ko'ring."],
-          ].map(([title, text], i) => (
-            <li key={title} className="rounded-2xl border border-dashed border-slate-300 p-5 dark:border-slate-700">
-              <span className="text-sm font-bold text-brand-600 dark:text-brand-400">0{i + 1}</span>
-              <h3 className="mt-1 font-semibold">{title}</h3>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <div className="space-y-5 lg:col-span-2">
+          <Card className="flex items-center gap-5">
+            <ScoreRing percent={goalPercent} size={96} label={`${today.words}/${goal}`} />
+            <div className="flex-1">
+              <p className="font-bold">Kunlik maqsad</p>
+              <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+                {today.words >= goal ? 'Bajarildi! Ajoyib 🎉' : `Yana ${goal - today.words} ta so'z`}
+              </p>
+              <LevelBadge level={progress.level} compact />
+            </div>
+          </Card>
+          <WordOfDay />
+        </div>
+      </div>
     </div>
   )
 }

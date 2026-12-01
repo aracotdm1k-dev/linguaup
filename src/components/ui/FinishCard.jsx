@@ -1,0 +1,27 @@
+import Card from './Card'
+import Button from './Button'
+import Icon from './Icon'
+import ScoreRing from '../quiz/ScoreRing'
+
+// Mashq yakunidagi umumiy natija kartasi
+export default function FinishCard({ correct, total, xp, onRetry, backTo = '/words', extra }) {
+  const percent = Math.round((correct / total) * 100)
+  return (
+    <Card className="flex flex-col items-center gap-4 py-8 text-center">
+      <ScoreRing percent={percent} label={`${correct}/${total}`} />
+      <div>
+        <h2 className="text-xl font-bold">{percent >= 80 ? "Zo'r! 🎉" : percent >= 50 ? 'Yaxshi! 💪' : 'Mashq qilishda davom eting 📚'}</h2>
+        {xp > 0 && <p className="mt-1 font-semibold text-amber-500">+{xp} XP</p>}
+        {extra}
+      </div>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button onClick={onRetry}>
+          <Icon name="refresh" className="h-4 w-4" /> Yana bir bor
+        </Button>
+        <Button to={backTo} variant="secondary">
+          Boshqa rejim
+        </Button>
+      </div>
+    </Card>
+  )
+}
