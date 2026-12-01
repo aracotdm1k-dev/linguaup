@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import PageHeader from '../components/ui/PageHeader'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
@@ -41,6 +42,18 @@ export default function Speaking() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Speaking" subtitle="Savolni eshiting, javobingizni yozib oling va o'zingiz tinglang" />
+
+      {/* AI suhbatdoshga yo'llanma */}
+      <Link to="/speaking/ai" className="group mb-5 block">
+        <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 p-4 text-white shadow-md transition group-hover:-translate-y-0.5">
+          <span className="text-3xl">🤖</span>
+          <span className="flex-1">
+            <span className="block font-bold">AI bilan jonli suhbat</span>
+            <span className="block text-sm text-rose-100">Gapiring — AI javob beradi, xatolarni tuzatadi va IELTS bahosini aytadi</span>
+          </span>
+          <Icon name="arrowRight" className="h-5 w-5" />
+        </div>
+      </Link>
 
       {/* Qism tanlash */}
       <div className="mb-4 grid grid-cols-3 gap-2" role="tablist">

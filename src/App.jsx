@@ -19,6 +19,7 @@ import WritingList from './pages/WritingList'
 import WritingEditor from './pages/WritingEditor'
 import Speaking from './pages/Speaking'
 import Grammar from './pages/Grammar'
+import AiChat from './pages/AiChat'
 
 // Dashboard grafik kutubxonasini (Recharts, ~400 KB) ishlatadi.
 // lazy() bilan u alohida faylga ajraladi va faqat sahifa ochilganda yuklanadi.
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="/writing" element={<WritingList />} />
         <Route path="/writing/:promptId" element={<WritingEditor />} />
         <Route path="/speaking" element={<Speaking />} />
+        <Route path="/speaking/ai" element={<AiChat />} />
         <Route path="/grammar" element={<Grammar />} />
 
         <Route

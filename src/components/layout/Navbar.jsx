@@ -72,7 +72,7 @@ export function Sidebar() {
             <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.title}</p>
             <div className="space-y-0.5">
               {group.items.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/practice'} className={linkCls}>
+                <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/practice' || item.to === '/speaking'} className={linkCls}>
                   <Icon name={item.icon} className="h-[18px] w-[18px]" />
                   {item.label}
                 </NavLink>

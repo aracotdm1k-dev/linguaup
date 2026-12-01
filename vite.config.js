@@ -1,7 +1,39 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+// Lokal ishlab chiqishda /api/chat ham ishlashi uchun kichik plagin.
+// Vercel'da bu kerak emas — u api/ papkasini o'zi server funksiyaga aylantiradi.
+function localApi() {
+  return {
+    name: 'local-api',
+    configureServer(server) {
+      server.middlewares.use('/api/chat', async (req, res) => {
+        let raw = ''
+        for await (const chunk of req) raw += chunk
+        try {
+          req.body = raw ? JSON.parse(raw) : {}
+        } catch {
+          req.body = {}
+        }
+        // Vercel'dagi res.status().json() ni taqlid qilamiz
+        res.status = (code) => {
+          res.statusCode = code
+          return res
+        }
+        res.json = (data) => {
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify(data))
+        }
+        const { default: handler } = await server.ssrLoadModule('/api/chat.js')
+        await handler(req, res)
+      })
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  // .env.local dagi ANTHROPIC_API_KEY ni server tomoniga o'tkazamiz (brauzerga emas!)
+  const env = loadEnv(mode, process.cwd(), '')
+  if (env.ANTHROPIC_API_KEY) process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY
+  return { plugins: [react(), localApi()] }
 })

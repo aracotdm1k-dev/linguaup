@@ -30,4 +30,9 @@ export default [
       ],
     },
   },
+  // Server tomoni (Vercel funksiyalari) va Vite sozlamasi Node.js'da ishlaydi
+  {
+    files: ['api/**/*.js', 'vite.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ]

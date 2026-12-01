@@ -12,6 +12,7 @@ const SKILLS = [
   { to: '/listening', icon: 'headphones', title: 'Listening', text: 'Diktant', color: 'from-sky-500 to-blue-600' },
   { to: '/writing', icon: 'pen', title: 'Writing', text: 'Essay + tahlil', color: 'from-violet-500 to-purple-600' },
   { to: '/speaking', icon: 'mic', title: 'Speaking', text: 'Savol + yozuv', color: 'from-rose-500 to-pink-600' },
+  { to: '/speaking/ai', icon: 'bolt', title: 'AI suhbat', text: 'Jonli suhbat', color: 'from-fuchsia-500 to-pink-600' },
   { to: '/grammar', icon: 'book', title: 'Grammatika', text: "Qo'llanma", color: 'from-emerald-500 to-teal-600' },
   { to: '/placement', icon: 'target', title: 'Daraja testi', text: 'CEFR + IELTS', color: 'from-amber-500 to-orange-600' },
 ]
@@ -32,7 +33,7 @@ export default function Practice() {
     <div>
       <PageHeader title="Mashqlar" subtitle="To'rtta ko'nikma va vaqtga qarshi testlar" />
 
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {SKILLS.map((s) => (
           <Link key={s.to} to={s.to} className="group">
             <Card className="h-full !p-4 transition group-hover:-translate-y-0.5 group-hover:shadow-md">

@@ -17,6 +17,7 @@ Daraja aniqlash testi, so'z yodlash (flashcards), mashq testlari va natijalar pa
 | 🎧 **Listening** | Diktant: gapni eshitib yozing, so'zma-so'z tekshiruv (LCS algoritmi), sekin tezlik |
 | ✍️ **Writing** | IELTS uslubidagi 6 mavzu: taymer, so'z sanagich, avtomatik tahlil, bog'lovchi iboralar, o'z-o'zini tekshirish |
 | 🎤 **Speaking** | Part 1/2/3: savolni eshitish, javobni yozib olish va qayta tinglash, cue card uchun 1+2 daqiqa taymer |
+| 🤖 **AI suhbat** | Claude bilan ovozli suhbat (5 stsenariy: erkin, IELTS imtihon, ish suhbati, kafe, aeroport). Har bir gapdagi xato o'zbekcha izoh bilan tuzatiladi, oxirida taxminiy IELTS bahosi |
 | 📖 **Grammatika** | 8 mavzu: o'zbekcha tushuntirish, formula, misollar, keng tarqalgan xatolar |
 | ⚡ **XP va nishonlar** | Har bir mashq uchun XP, Level tizimi, 14 ta nishon, streak |
 | 📊 **Natijalar** | Grafiklar, 7 kunlik faollik, darajalar bo'yicha so'zlar |
@@ -45,6 +46,8 @@ npm run lint     # kod sifatini tekshirish (ESLint)
 ## 📁 Papkalar tuzilmasi
 
 ```
+api/
+└── chat.js                 # Vercel server funksiyasi: Claude API (kalit faqat shu yerda)
 src/
 ├── main.jsx / App.jsx      # kirish nuqtasi va marshrutlar (React Router)
 ├── pages/                  # sahifalar: Home, Landing, Welcome, Profile, Dashboard,
@@ -60,6 +63,7 @@ src/
 │   ├── home/               # TodayPlan, WordOfDay
 │   └── dashboard/          # StatCard, ScoreChart, WeekChart, BadgeGrid, GoalPicker
 ├── services/               # ⚠️ MA'LUMOT BILAN ISHLASH FAQAT SHU YERDA
+│   ├── aiService.js        # AI suhbat: faqat /api/chat ga murojaat qiladi
 │   ├── storage.js          # localStorage o'rami + zaxira (export/import)
 │   ├── vocabService.js     # so'zlar progressi (SRS) va saqlangan so'zlar
 │   ├── testService.js      # test va daraja testi natijalari
@@ -104,6 +108,29 @@ Sahifalar va komponentlar o'zgarishsiz qoladi.
 - Sessiyada avval vaqti kelgan so'zlar, keyin yangilari chiqadi.
 
 Klaviatura: `←` bilmayman · `Bo'sh joy` aylantirish · `→` bilaman.
+
+## 🤖 AI suhbatni yoqish (Claude API)
+
+AI suhbatdosh **Claude API** orqali ishlaydi. API kaliti maxfiy, shuning uchun u brauzerga
+tushmaydi: brauzer `api/chat.js` server funksiyasiga murojaat qiladi, funksiya esa
+kalit bilan Claude'ga boradi.
+
+1. https://console.anthropic.com saytida ro'yxatdan o'ting → **API Keys** → **Create Key**.
+2. **Vercel'da:** Project → **Settings → Environment Variables** → nomi `ANTHROPIC_API_KEY`,
+   qiymati sizning kalitingiz → **Save** → keyin **Deployments**'dan qayta deploy qiling.
+3. **Lokal kompyuterda:** `.env.example` faylidan nusxa olib `.env.local` yarating va kalitni
+   qo'ying. `npm run dev` `/api/chat`ni ham ishga tushiradi. `.env.local` git'ga tushmaydi.
+
+Kalit qo'yilmasa, sayt ishlayveradi, faqat AI suhbatda "AI hali sozlanmagan" degan xabar chiqadi.
+
+**Xarajat haqida:** har bir AI javobi pullik (model: `claude-opus-5-5`, javoblar qisqa).
+Xarajatni cheklash uchun bitta suhbatda 20 tadan ortiq xabar yuborib bo'lmaydi va server
+tarixni 40 ta xabar bilan cheklaydi. Console'da **Limits** bo'limida oylik chegara qo'yib
+qo'yishni tavsiya qilaman. Sayt ommaviy bo'lsa, server funksiyaga so'rovlar sonini
+cheklash (rate limit) qo'shish kerak bo'ladi.
+
+**Brauzerlar:** nutqni tanish (mikrofon tugmasi) Chrome, Edge va Safari'da ishlaydi.
+Firefox'da javobni klaviaturada yozish mumkin.
 
 ## ☁️ Vercel'ga deploy qilish
 
@@ -152,7 +179,9 @@ Rasmiy IELTS materiallaridan ko'chirilmagan. Daraja testi natijasi **taxminiy** 
 - [ ] Backend (Node.js/Express yoki Supabase) va foydalanuvchi akkauntlari
 - [x] Listening, Writing, Speaking bo'limlari
 - [x] XP, level va nishonlar
-- [ ] Writing va Speaking uchun AI yordamida baholash (backend kerak)
+- [x] AI bilan ovozli Speaking suhbat (Claude API)
+- [ ] Writing uchun AI baholash
+- [ ] Server funksiyaga rate limit
 - [ ] Haftalik reyting (leaderboard) — backend kerak
 - [ ] Ko'proq so'z to'plamlari va testlar
 - [ ] PWA: offline ishlash va telefonga o'rnatish

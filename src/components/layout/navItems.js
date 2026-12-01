@@ -23,6 +23,7 @@ export const sidebarGroups = [
       { to: '/listening', label: 'Listening', icon: 'headphones' },
       { to: '/writing', label: 'Writing', icon: 'pen' },
       { to: '/speaking', label: 'Speaking', icon: 'mic' },
+      { to: '/speaking/ai', label: 'AI suhbat', icon: 'bolt' },
       { to: '/placement', label: 'Daraja testi', icon: 'target' },
     ],
   },
