@@ -47,7 +47,8 @@ npm run lint     # kod sifatini tekshirish (ESLint)
 
 ```
 api/
-└── chat.js                 # Vercel server funksiyasi: Claude API (kalit faqat shu yerda)
+├── chat.js                 # Vercel server funksiyasi (kalit faqat serverda)
+└── _lib/                   # prompts.js, gemini.js, claude.js, errors.js
 src/
 ├── main.jsx / App.jsx      # kirish nuqtasi va marshrutlar (React Router)
 ├── pages/                  # sahifalar: Home, Landing, Welcome, Profile, Dashboard,
@@ -109,28 +110,35 @@ Sahifalar va komponentlar o'zgarishsiz qoladi.
 
 Klaviatura: `←` bilmayman · `Bo'sh joy` aylantirish · `→` bilaman.
 
-## 🤖 AI suhbatni yoqish (Claude API)
+## 🤖 AI suhbatni yoqish
 
-AI suhbatdosh **Claude API** orqali ishlaydi. API kaliti maxfiy, shuning uchun u brauzerga
-tushmaydi: brauzer `api/chat.js` server funksiyasiga murojaat qiladi, funksiya esa
-kalit bilan Claude'ga boradi.
+AI suhbatdosh ikki xizmatdan biri bilan ishlaydi — **bittasining kaliti yetarli**:
 
-1. https://console.anthropic.com saytida ro'yxatdan o'ting → **API Keys** → **Create Key**.
-2. **Vercel'da:** Project → **Settings → Environment Variables** → nomi `ANTHROPIC_API_KEY`,
-   qiymati sizning kalitingiz → **Save** → keyin **Deployments**'dan qayta deploy qiling.
-3. **Lokal kompyuterda:** `.env.example` faylidan nusxa olib `.env.local` yarating va kalitni
-   qo'ying. `npm run dev` `/api/chat`ni ham ishga tushiradi. `.env.local` git'ga tushmaydi.
+| Xizmat | Narxi | Muhit o'zgaruvchisi | Kalit qayerdan |
+|---|---|---|---|
+| **Google Gemini** | Bepul tarifi bor (kunlik limit bilan) | `GEMINI_API_KEY` | https://aistudio.google.com/apikey |
+| **Claude** (Anthropic) | Pullik | `ANTHROPIC_API_KEY` | https://console.anthropic.com → API Keys |
+
+Ikkalasi ham qo'yilsa, Gemini ishlatiladi (`AI_PROVIDER=claude` bilan Claude'ni tanlash mumkin).
+Gemini modelini `GEMINI_MODEL` bilan almashtirish mumkin (standart: `gemini-3.8-flash`).
+
+Kalit maxfiy, shuning uchun u brauzerga tushmaydi: brauzer `api/chat.js` server funksiyasiga
+murojaat qiladi, funksiya esa kalit bilan AI xizmatiga boradi.
+
+**Vercel'da:** Project → **Settings → Environment Variables** → `GEMINI_API_KEY` (yoki
+`ANTHROPIC_API_KEY`) → **Save** → **Deployments**'dan **Redeploy**.
+
+**Lokal kompyuterda:** `.env.example` dan nusxa olib `.env.local` yarating va kalitni qo'ying.
+`npm run dev` `/api/chat`ni ham ishga tushiradi. `.env.local` git'ga tushmaydi.
 
 Kalit qo'yilmasa, sayt ishlayveradi, faqat AI suhbatda "AI hali sozlanmagan" degan xabar chiqadi.
 
-**Xarajat haqida:** har bir AI javobi pullik (model: `claude-opus-5-5`, javoblar qisqa).
-Xarajatni cheklash uchun bitta suhbatda 20 tadan ortiq xabar yuborib bo'lmaydi va server
-tarixni 40 ta xabar bilan cheklaydi. Console'da **Limits** bo'limida oylik chegara qo'yib
-qo'yishni tavsiya qilaman. Sayt ommaviy bo'lsa, server funksiyaga so'rovlar sonini
-cheklash (rate limit) qo'shish kerak bo'ladi.
-
-**Brauzerlar:** nutqni tanish (mikrofon tugmasi) Chrome, Edge va Safari'da ishlaydi.
-Firefox'da javobni klaviaturada yozish mumkin.
+**Bilish kerak:**
+- Gemini bepul tarifida kunlik/minutlik so'rovlar soni cheklangan va Google bepul tarifdagi
+  ma'lumotlardan o'z xizmatlarini yaxshilashda foydalanishi mumkin — shartlarni AI Studio'da o'qing.
+- Xarajat va suiiste'molni cheklash uchun bitta suhbatda 20 tadan ortiq xabar yuborib bo'lmaydi,
+  server tarixni 40 ta xabar bilan cheklaydi. Sayt ommaviy bo'lsa, rate limit qo'shish kerak.
+- Nutqni tanish (mikrofon tugmasi) Chrome, Edge va Safari'da ishlaydi; Firefox'da yozish mumkin.
 
 ## ☁️ Vercel'ga deploy qilish
 
@@ -179,7 +187,7 @@ Rasmiy IELTS materiallaridan ko'chirilmagan. Daraja testi natijasi **taxminiy** 
 - [ ] Backend (Node.js/Express yoki Supabase) va foydalanuvchi akkauntlari
 - [x] Listening, Writing, Speaking bo'limlari
 - [x] XP, level va nishonlar
-- [x] AI bilan ovozli Speaking suhbat (Claude API)
+- [x] AI bilan ovozli Speaking suhbat (Gemini — bepul, yoki Claude)
 - [ ] Writing uchun AI baholash
 - [ ] Server funksiyaga rate limit
 - [ ] Haftalik reyting (leaderboard) — backend kerak

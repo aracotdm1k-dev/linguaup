@@ -32,8 +32,10 @@ function localApi() {
 }
 
 export default defineConfig(({ mode }) => {
-  // .env.local dagi ANTHROPIC_API_KEY ni server tomoniga o'tkazamiz (brauzerga emas!)
+  // .env.local dagi AI kalitlarini server tomoniga o'tkazamiz (brauzerga emas!)
   const env = loadEnv(mode, process.cwd(), '')
-  if (env.ANTHROPIC_API_KEY) process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY
+  for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL', 'ANTHROPIC_API_KEY', 'AI_PROVIDER']) {
+    if (env[key]) process.env[key] = env[key]
+  }
   return { plugins: [react(), localApi()] }
 })

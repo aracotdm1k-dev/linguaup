@@ -109,7 +109,7 @@ export default function AiChat() {
           <p>
             🎚️ AI darajasi: <b className="text-slate-800 dark:text-slate-100">{level}</b> (daraja testingizga qarab)
           </p>
-          <p className="mt-1">🔒 Yozgan va gapirgan gaplaringiz javob olish uchun AI xizmatiga (Anthropic Claude) yuboriladi. Shaxsiy ma'lumot yozmang.</p>
+          <p className="mt-1">🔒 Yozgan va gapirgan gaplaringiz javob olish uchun AI xizmatiga (Google Gemini yoki Anthropic Claude) yuboriladi. Shaxsiy ma'lumot yozmang.</p>
         </Card>
       </div>
     )
