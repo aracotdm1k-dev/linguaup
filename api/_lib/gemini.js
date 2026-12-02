@@ -27,22 +27,31 @@ async function discoverModel(ai) {
   return candidates[0]
 }
 
-function request(ai, model, { system, messages, schema }) {
+// Bitta so'rov. schema berilsa — javob JSON formatida, bo'lmasa oddiy matn
+function request(ai, model, { system, contents, schema }) {
   return ai.models.generateContent({
     model,
-    // Gemini'da rollar "user" va "model" deb ataladi
-    contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+    contents,
     config: {
       systemInstruction: system,
-      responseMimeType: 'application/json',
-      responseJsonSchema: schema,
+      ...(schema && { responseMimeType: 'application/json', responseJsonSchema: schema }),
     },
   })
 }
 
+// Oddiy xabarlar ro'yxatini Gemini formatiga o'tkazish ("assistant" → "model")
+export const toContents = (messages) =>
+  messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: m.parts ?? [{ text: m.content }] }))
+
 const isModelMissing = (e) => e instanceof ApiError && (e.status === 404 || (e.status === 400 && /model|not found|not supported/i.test(e.message)))
 
-export async function askGemini(params) {
+// LinguaUp AI suhbat uchun: JSON javob qaytaradi
+export function askGemini({ system, messages, schema }) {
+  return generate({ system, contents: toContents(messages), schema })
+}
+
+// Umumiy funksiya (Telegram bot ham ishlatadi): matn yoki JSON qaytaradi
+export async function generate(params) {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   let model = discoveredModel || PREFERRED_MODEL
   try {

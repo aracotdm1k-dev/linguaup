@@ -47,8 +47,10 @@ npm run lint     # kod sifatini tekshirish (ESLint)
 
 ```
 api/
-├── chat.js                 # Vercel server funksiyasi (kalit faqat serverda)
-└── _lib/                   # prompts.js, gemini.js, claude.js, errors.js
+├── chat.js                 # LinguaUp AI suhbat (kalit faqat serverda)
+├── telegram.js             # Telegram bot webhook
+├── telegram-setup.js       # botni ulash (bir marta ochiladi)
+└── _lib/                   # prompts, gemini, claude, telegram, memory, errors
 src/
 ├── main.jsx / App.jsx      # kirish nuqtasi va marshrutlar (React Router)
 ├── pages/                  # sahifalar: Home, Landing, Welcome, Profile, Dashboard,
@@ -139,6 +141,29 @@ Kalit qo'yilmasa, sayt ishlayveradi, faqat AI suhbatda "AI hali sozlanmagan" deg
 - Xarajat va suiiste'molni cheklash uchun bitta suhbatda 20 tadan ortiq xabar yuborib bo'lmaydi,
   server tarixni 40 ta xabar bilan cheklaydi. Sayt ommaviy bo'lsa, rate limit qo'shish kerak.
 - Nutqni tanish (mikrofon tugmasi) Chrome, Edge va Safari'da ishlaydi; Firefox'da yozish mumkin.
+
+## 📱 Telegram AI yordamchi bot
+
+Shu loyihaning ichida shaxsiy AI yordamchi Telegram boti ham bor (`api/telegram.js`).
+U ham Gemini (`GEMINI_API_KEY`) bilan ishlaydi: matnli va ovozli xabarlarga javob beradi,
+suhbatni eslab qoladi va faqat egasiga xizmat qiladi.
+
+**Sozlash:**
+1. Telegram'da **@BotFather** → `/newbot` → nom bering → **token** oladi.
+2. Vercel → **Settings → Environment Variables** ga qo'shing:
+   - `TELEGRAM_BOT_TOKEN` — BotFather bergan token
+   - `TELEGRAM_WEBHOOK_SECRET` — o'zingiz o'ylab topgan maxfiy so'z (faqat harf, raqam, `_`, `-`)
+   - `ALLOWED_USER_IDS` — hozircha bo'sh qoldiring (3-qadamda bilib olasiz)
+3. **Redeploy** qiling, so'ng brauzerda oching:
+   `https://SAYTINGIZ.vercel.app/api/telegram-setup?key=MAXFIY_SOZ` → "Tayyor!" chiqadi.
+4. Botga `/start` yozing — u sizning **Telegram ID** ingizni aytadi. Uni `ALLOWED_USER_IDS` ga
+   yozing (bir nechta bo'lsa vergul bilan) va yana **Redeploy** qiling.
+
+**Doimiy xotira (ixtiyoriy):** Vercel → **Storage** → **Upstash (Redis)** → bepul baza yarating
+va loyihaga ulang. Vercel `KV_REST_API_URL` va `KV_REST_API_TOKEN` ni o'zi qo'shadi. Ulanmasa,
+bot suhbatni faqat bir necha daqiqa eslab qoladi.
+
+**Buyruqlar:** `/new` — yangi suhbat, `/help` — yordam, `/id` — Telegram ID.
 
 ## ☁️ Vercel'ga deploy qilish
 
