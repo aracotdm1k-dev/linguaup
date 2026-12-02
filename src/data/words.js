@@ -1,4 +1,5 @@
 import { tx } from '../i18n/core'
+import more from './moreWords'
 
 // ─────────────────────────────────────────────────────────────
 // So'zlar bazasi. Har bir yozuv: [so'z, transkripsiya, tarjima, misol gap]
@@ -183,7 +184,8 @@ const raw = {
 export const wordsByLevel = Object.fromEntries(
   Object.entries(raw).map(([level, list]) => [
     level,
-    list.map(([word, ipa, translation, example]) => ({
+    // asosiy ro'yxat + qo'shimcha so'zlar (moreWords.js dagi dastlabki 4 ustun)
+    [...list, ...(more[level] ?? []).map((r) => r.slice(0, 4))].map(([word, ipa, translation, example]) => ({
       id: `${level}:${word}`,
       level,
       word,

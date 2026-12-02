@@ -7,6 +7,7 @@ import ScoreRing from '../components/quiz/ScoreRing'
 import LevelBadge from '../components/layout/LevelBadge'
 import WordOfDay from '../components/home/WordOfDay'
 import TodayPlan from '../components/home/TodayPlan'
+import ShareCard from '../components/profile/ShareCard'
 import { getProfile } from '../services/profileService'
 import { getDueCount } from '../services/vocabService'
 import { getLatestPlacement } from '../services/testService'
@@ -89,6 +90,7 @@ export default function Home() {
             </div>
           </Card>
           <WordOfDay />
+          <ShareCard />
         </div>
       </div>
     </div>

@@ -36,11 +36,24 @@ if (process.argv.includes('--list')) {
   process.exit(0)
 }
 
+// Ma'lumot fayllarida (src/data) uchraydigan matnlar ham "ishlatilgan" hisoblanadi
+// (masalan, data/moreTests.js dagi L("uz", "ru", "en") qatorlari), shuningdek dinamik kalitlar.
+const used = new Set([...keys.keys(), 'Test'])
+for (const f of files.filter((f) => f.includes(`${path.sep}data${path.sep}`))) {
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
+    try {
+      used.add(JSON.parse(`"${m[1]}"`))
+    } catch {
+      /* e'tiborsiz */
+    }
+  }
+}
+
 let bad = 0
 for (const lang of ['ru', 'en']) {
   const dict = (await import(pathToFileURL(path.join(root, 'i18n/dict', `${lang}.js`)).href)).default
   const missing = [...keys.keys()].filter((k) => !(k in dict))
-  const unused = Object.keys(dict).filter((k) => !keys.has(k))
+  const unused = Object.keys(dict).filter((k) => !used.has(k))
   console.log(`${lang}: ${keys.size - missing.length}/${keys.size} tarjima qilingan` + (unused.length ? `, ${unused.length} ta ishlatilmaydigan kalit` : ''))
   missing.slice(0, 15).forEach((k) => console.log(`   yo'q: ${JSON.stringify(k)}  (${keys.get(k)})`))
   if (missing.length > 15) console.log(`   ... va yana ${missing.length - 15} ta`)

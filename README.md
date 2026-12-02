@@ -11,7 +11,7 @@ Daraja aniqlash testi, so'z yodlash (flashcards), mashq testlari va natijalar pa
 |---|---|
 | 🏠 **Bugun** | Shaxsiy panel: salomlashish, bugungi reja (4 vazifa), kunlik maqsad, kun so'zi, imtihongacha qolgan kunlar |
 | 🎯 **Daraja testi** | 20 ta savol (A1 → C1). Natija: CEFR darajasi + taxminiy IELTS bandi + darajalar bo'yicha tahlil |
-| 🃏 **So'zlar** | 150 so'z, 4 rejim: **Kartalar** (spaced repetition), **Test**, **Yozish**, **Moslashtirish** o'yini (rekord bilan) |
+| 🃏 **So'zlar** | 300 so'z, 4 rejim: **Kartalar** (spaced repetition), **Test**, **Yozish**, **Moslashtirish** o'yini (rekord bilan) |
 | ⭐ **Lug'atim** | Barcha so'zlarni qidirish, saqlangan va "qiyin" so'zlar ro'yxati |
 | 📝 **Testlar** | Grammatika, lug'at, reading. Taymer va har bir xato uchun o'zbekcha izoh |
 | 🎧 **Listening** | Diktant: gapni eshitib yozing, so'zma-so'z tekshiruv (LCS algoritmi), sekin tezlik |
@@ -127,6 +127,29 @@ ko'rinadi, sayt hech qachon bo'sh qolmaydi. **Tekshirish:** `npm run i18n` — y
 
 **Yangi til qo'shish:** `src/i18n/core.js` dagi `LANGS` ga qo'shing, `dict/` ga yangi fayl yarating va qatorlarga yangi
 ustun qo'shing. So'zlarning tarjimasi — `src/data/wordsI18n.js`..
+
+## 📲 Telefonga o'rnatish (PWA)
+
+Sayt **ilova kabi o'rnatiladi** va internetsiz ham ochiladi.
+
+- **Android (Chrome):** **Profil** → **O'rnatish** tugmasi (yoki brauzer menyusi → "Ilovani o'rnatish").
+- **iPhone (Safari):** pastdagi **Ulashish** → **Bosh ekranga qo'shish**.
+- **Offline:** `public/sw.js` (service worker) dastur fayllarini saqlab qo'yadi. Internet yo'qligida so'zlar, testlar va
+  natijalar ishlayveradi; akkaunt bilan sinxronlash esa internet qaytganda davom etadi.
+- Fayllar: `public/manifest.webmanifest`, `public/icons/`, `public/sw.js`, `src/pwa.js`. Service worker faqat tayyor (production)
+  versiyada ishlaydi, `npm run dev` da yo'q. Ro'yxat `build.manifest` orqali `asset-manifest.json` ga yoziladi.
+
+## 🤝 Do'stlar bilan sinab ko'rish
+
+**Profil** va bosh sahifadagi **Ulashish** tugmasi saytning havolasini yuboradi. 3–5 ta do'stingizga bering va shularni so'rang:
+
+1. Daraja testini oxirigacha topshira oldingmi? Qayerda to'xtab qolding?
+2. So'z kartalari va testlar tushunarlimi? Tarjimalarda xato yoki g'alati joy bormi (ayniqsa ruscha va inglizcha)?
+3. Telefonda hamma narsa sig'ayaptimi, tugmalar bosishga qulaymi?
+4. Ertasi kuni yana kirdingmi? Nima uchun kirding yoki kirmading?
+5. Akkaunt ochish oson bo'ldimi? Boshqa qurilmada natijalaring ko'rindimi?
+
+Javoblarni yozib boring: keyingi qadamni (ko'proq kontent, Google bilan kirish, reyting) shularga qarab tanlang.
 
 ## 🔌 Backendga o'tish (servislar)
 

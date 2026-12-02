@@ -3,7 +3,9 @@
 // O'zbekcha tarjima data/words.js da turadi. Inglizcha ustun — qisqa izoh
 // (ingliz tilida interfeys tanlagan foydalanuvchi uchun tarjima o'rniga).
 // ─────────────────────────────────────────────────────────────
-export default {
+import more from './moreWords'
+
+const base = {
   // ── A1
   apple: ['яблоко', 'a round fruit'], house: ['дом', 'a building to live in'], water: ['вода', 'clear liquid you drink'],
   friend: ['друг', 'a person you like and know well'], family: ['семья', 'parents, children and relatives'],
@@ -82,3 +84,8 @@ export default {
   tangible: ['ощутимый, реальный', 'clear enough to be seen or measured'], viable: ['жизнеспособный', 'able to work successfully'],
   conducive: ['способствующий', 'making something likely to happen'], articulate: ['чётко выражать', 'express ideas clearly'],
 }
+
+// Qo'shimcha so'zlarning ruscha va inglizcha ustunlari (moreWords.js)
+const extra = Object.fromEntries(Object.values(more).flat().map((r) => [r[0], [r[4], r[5]]]))
+
+export default { ...base, ...extra }

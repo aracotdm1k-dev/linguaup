@@ -12,7 +12,9 @@ export const TEST_TYPES = {
   reading: { label: tx("Reading"), emoji: '📖' },
 }
 
-export const practiceTests = [
+import { moreTests } from './moreTests'
+
+const baseTests = [
   {
     id: 'grammar-tenses',
     type: 'grammar',
@@ -385,5 +387,7 @@ Critics point out that spaced repetition works best for isolated facts, such as 
     ],
   },
 ]
+
+export const practiceTests = [...baseTests, ...moreTests]
 
 export const getTestById = (id) => practiceTests.find((t) => t.id === id)

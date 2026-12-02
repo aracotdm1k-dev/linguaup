@@ -73,7 +73,7 @@ export default [
   ["Do'stim", "Друг", "Friend"],
   // ── Tanishtiruv sahifasi
   ["20 ta savol orqali CEFR darajangiz (A1–C1) va taxminiy IELTS ballingizni bilib oling.", "Узнайте свой уровень CEFR (A1–C1) и примерный балл IELTS за 20 вопросов.", "Find out your CEFR level (A1–C1) and estimated IELTS band with 20 questions."],
-  ["Har bir darajada 30+ so'z: transkripsiya, tarjima, misol gap va talaffuz bilan.", "30+ слов на каждом уровне: с транскрипцией, переводом, примером и произношением.", "30+ words per level, with transcription, translation, an example and pronunciation."],
+  ["Har bir darajada 60+ so'z: transkripsiya, tarjima, misol gap va talaffuz bilan.", "60+ слов на каждом уровне: с транскрипцией, переводом, примером и произношением.", "60+ words per level, with transcription, translation, an example and pronunciation."],
   ["Mashq testlari", "Практические тесты", "Practice tests"],
   ["Grammatika, lug'at va reading. Har bir xato uchun o'zbekcha izoh.", "Грамматика, лексика и чтение. К каждой ошибке — пояснение.", "Grammar, vocabulary and reading. An explanation for every mistake."],
   ["Listening va Speaking", "Listening и Speaking", "Listening and Speaking"],

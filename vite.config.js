@@ -46,5 +46,6 @@ export default defineConfig(({ mode }) => {
   for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_WEBHOOK_SECRET', 'ALLOWED_USER_IDS', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER', 'MY_PHONE_NUMBER']) {
     if (env[key]) process.env[key] = env[key]
   }
-  return { plugins: [react(), localApi()] }
+  // asset-manifest.json: service worker shu ro'yxat bo'yicha barcha fayllarni oldindan saqlaydi
+  return { plugins: [react(), localApi()], build: { manifest: 'asset-manifest.json' } }
 })

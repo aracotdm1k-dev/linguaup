@@ -5,6 +5,8 @@ import Button from '../components/ui/Button'
 import LevelBadge from '../components/layout/LevelBadge'
 import LanguageSwitcher from '../components/layout/LanguageSwitcher'
 import AccountCard from '../components/profile/AccountCard'
+import InstallCard from '../components/profile/InstallCard'
+import ShareCard from '../components/profile/ShareCard'
 import BadgeGrid from '../components/dashboard/BadgeGrid'
 import GoalPicker from '../components/dashboard/GoalPicker'
 import { BANDS } from '../data/options'
@@ -80,6 +82,8 @@ export default function Profile() {
       </Card>
 
       <AccountCard />
+      <InstallCard />
+      <ShareCard />
 
       <Card>
         <h2 className="mb-3 font-bold">

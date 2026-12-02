@@ -14,7 +14,7 @@ const features = [
   {
     icon: 'cards',
     title: tx("So'z yodlash"),
-    text: tx("Har bir darajada 30+ so'z: transkripsiya, tarjima, misol gap va talaffuz bilan."),
+    text: tx("Har bir darajada 60+ so'z: transkripsiya, tarjima, misol gap va talaffuz bilan."),
     to: '/words',
   },
   {
