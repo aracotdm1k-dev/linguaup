@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import ThemeToggle from './ThemeToggle'
+import LanguageSwitcher from './LanguageSwitcher'
 import LevelBadge from './LevelBadge'
 import Icon from '../ui/Icon'
 import { sidebarGroups, mobileItems } from './navItems'
@@ -42,6 +43,7 @@ export function TopBar() {
         <Logo />
         <div className="flex items-center gap-1">
           <StatsPills progress={progress} />
+          <LanguageSwitcher compact />
           <ThemeToggle />
         </div>
       </div>
@@ -84,6 +86,7 @@ export function Sidebar() {
 
       {/* Pastki qism: daraja va profil */}
       <div className="m-3 space-y-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-900">
+        <LanguageSwitcher compact />
         <LevelBadge level={progress?.level} compact />
         <div className="flex items-center justify-between">
           <StatsPills progress={progress} />

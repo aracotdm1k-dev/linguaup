@@ -7,6 +7,19 @@
 
 const PREFIX = 'linguaup:'
 
+// ── Serverga sinxronlanmaydigan kalitlar (faqat shu qurilmaga tegishli) ──
+const LOCAL_ONLY = new Set(['theme', 'lang', 'sync-meta', 'flashcards-level'])
+export const isSyncable = (key) => !LOCAL_ONLY.has(key)
+
+// Sinxronlash xizmati shu yerga "ma'lumot o'zgardi" signalini ulaydi
+let changeListener = null
+export const onStorageChange = (fn) => {
+  changeListener = fn
+}
+const notify = (key) => {
+  if (isSyncable(key)) changeListener?.(key)
+}
+
 // JSON qiymatni o'qish. Xato bo'lsa (masalan, maxfiy rejimda
 // localStorage bloklangan bo'lsa) standart qiymat qaytadi.
 export function readJSON(key, fallback) {
@@ -21,6 +34,7 @@ export function readJSON(key, fallback) {
 export function writeJSON(key, value) {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
+    notify(key)
   } catch {
     // Saqlab bo'lmasa ilova ishlashda davom etadi
   }
@@ -38,6 +52,7 @@ export function readText(key, fallback = null) {
 export function writeText(key, value) {
   try {
     localStorage.setItem(PREFIX + key, value)
+    notify(key)
   } catch {
     /* e'tiborsiz qoldiramiz */
   }
@@ -58,22 +73,39 @@ export function exportAll() {
   return data
 }
 
+// Faqat serverga yuboriladigan kalitlar (mavzu, til kabilar chiqarib tashlanadi)
+export function exportSyncable() {
+  return Object.fromEntries(Object.entries(exportAll()).filter(([k]) => isSyncable(k)))
+}
+
 // Zaxiradan tiklash: avval eski ma'lumot o'chiriladi
 export function importAll(data) {
-  clearAll({ keepTheme: true })
+  clearAll()
   for (const [k, v] of Object.entries(data)) {
     if (typeof v === 'string') writeText(k, v)
   }
 }
 
-export function clearAll({ keepTheme = true } = {}) {
+// Serverdan kelgan ma'lumot bilan almashtirish — "o'zgardi" signali yuborilmaydi
+export function replaceSyncable(map) {
+  try {
+    for (const k of Object.keys(exportSyncable())) localStorage.removeItem(PREFIX + k)
+    for (const [k, v] of Object.entries(map)) if (isSyncable(k)) localStorage.setItem(PREFIX + k, v)
+  } catch {
+    /* e'tiborsiz */
+  }
+}
+
+// Mavzu va til saqlanadi (qurilma sozlamalari); qolgani o'chadi
+export function clearAll({ silent = false } = {}) {
   try {
     const keys = []
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)
-      if (k?.startsWith(PREFIX) && !(keepTheme && k === PREFIX + 'theme')) keys.push(k)
+      if (k?.startsWith(PREFIX) && k !== PREFIX + 'theme' && k !== PREFIX + 'lang') keys.push(k)
     }
     keys.forEach((k) => localStorage.removeItem(k))
+    if (!silent) changeListener?.('*')
   } catch {
     /* e'tiborsiz */
   }

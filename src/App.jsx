@@ -4,6 +4,7 @@ import Layout from './components/layout/Layout'
 import Home from './pages/Home'
 import Welcome from './pages/Welcome'
 import Profile from './pages/Profile'
+import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import WordsHub from './pages/words/WordsHub'
 import Flashcards from './pages/Flashcards'
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/login" element={<Login />} />
 
         {/* So'zlar */}
         <Route path="/words" element={<WordsHub />} />
