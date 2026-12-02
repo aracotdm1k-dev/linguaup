@@ -1,12 +1,14 @@
 import { ResponsiveContainer, BarChart, Bar, XAxis, Tooltip, Cell } from 'recharts'
 import ChartTooltip from './ChartTooltip'
 import { addDays, dateKey } from '../../utils/date'
+import { useT } from '../../hooks/useT'
 
 const WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'] // yakshanba, dushanba...
 
 // So'nggi 7 kunda yodlangan so'zlar (ustunli grafik).
 // Kunlik maqsadga yetgan kunlar yashil rangda.
 export default function WeekChart({ days, goal }) {
+  const { t } = useT()
   const today = new Date()
   const data = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(today, i - 6)
@@ -21,7 +23,7 @@ export default function WeekChart({ days, goal }) {
           <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} tickLine={false} axisLine={false} />
           <Tooltip
             cursor={{ fill: 'rgba(148,163,184,0.12)' }}
-            content={<ChartTooltip render={(d) => <p>{d.label}: <b>{d.words}</b> ta so'z</p>} />}
+            content={<ChartTooltip render={(d) => <p>{d.label}: <b>{d.words}</b> {t("ta so'z")}</p>} />}
           />
           <Bar dataKey="words" radius={[6, 6, 6, 6]} minPointSize={3}>
             {data.map((d) => (

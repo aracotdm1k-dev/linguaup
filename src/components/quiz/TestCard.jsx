@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom'
 import Card from '../ui/Card'
 import Icon from '../ui/Icon'
 import { TEST_TYPES } from '../../data/practiceTests'
+import { useT } from '../../hooks/useT'
 
 // Testlar ro'yxatidagi bitta karta
 export default function TestCard({ test, best }) {
+  const { t } = useT()
   const type = TEST_TYPES[test.type]
   return (
     <Link to={`/practice/${test.id}`} className="group block focus:outline-none">
@@ -20,7 +22,7 @@ export default function TestCard({ test, best }) {
         <div className="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1">
             <Icon name="clock" className="h-4 w-4" />
-            {Math.round(test.duration / 60)} daq · {test.questions.length} savol
+            {Math.round(test.duration / 60)} {t("daq ·")} {test.questions.length} {t("savol")}
           </span>
           {best != null ? (
             <span
@@ -30,10 +32,10 @@ export default function TestCard({ test, best }) {
                   : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
               }`}
             >
-              Eng yaxshi: {best}%
+              {t("Eng yaxshi:")} {best}%
             </span>
           ) : (
-            <span>Hali topshirilmagan</span>
+            <span>{t("Hali topshirilmagan")}</span>
           )}
         </div>
       </Card>

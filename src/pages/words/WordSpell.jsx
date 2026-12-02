@@ -14,11 +14,13 @@ import { blankExample, normalize } from '../../utils/wordQuiz'
 import { useLevel } from '../../hooks/useLevel'
 import { saveReview } from '../../services/vocabService'
 import { reward, XP } from '../../services/rewardService'
+import { useT } from '../../hooks/useT'
 
 const COUNT = 10
 
 // Yozish rejimi: tarjimaga qarab inglizcha so'zni klaviaturada yozish
 export default function WordSpell() {
+  const { t } = useT()
   const [level, setLevel] = useLevel()
   const [round, setRound] = useState(0) // o'zgarsa — yangi so'zlar to'plami
   const words = useMemo(() => shuffle(wordsByLevel[level]).slice(0, COUNT), [level, round]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -69,8 +71,8 @@ export default function WordSpell() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <BackLink to="/words">So'zlar</BackLink>
-      <PageHeader title="Yozish" subtitle="Inglizcha so'zni yozing">
+      <BackLink to="/words">{t("So'zlar")}</BackLink>
+      <PageHeader title={t("Yozish")} subtitle={t("Inglizcha so'zni yozing")}>
         <LevelBar
           value={level}
           onChange={(l) => {
@@ -92,7 +94,7 @@ export default function WordSpell() {
           </div>
 
           <Card className="text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Tarjima</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{t("Tarjima")}</p>
             <p className="mt-1 text-3xl font-extrabold">{w.translation}</p>
             {example && (
               <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm italic text-slate-600 dark:bg-slate-800 dark:text-slate-300" lang="en">
@@ -100,7 +102,7 @@ export default function WordSpell() {
               </p>
             )}
             {hint > 0 && (
-              <p className="mt-3 font-mono text-lg tracking-widest text-brand-600" aria-label="Yordam">
+              <p className="mt-3 font-mono text-lg tracking-widest text-brand-600" aria-label={t("Yordam")}>
                 {w.word.slice(0, hint)}
                 {'_'.repeat(Math.max(0, w.word.length - hint))}
               </p>
@@ -117,8 +119,8 @@ export default function WordSpell() {
             autoCapitalize="none"
             spellCheck={false}
             lang="en"
-            aria-label="Inglizcha so'z"
-            placeholder="Javobni shu yerga yozing..."
+            aria-label={t("Inglizcha so'z")}
+            placeholder={t("Javobni shu yerga yozing...")}
             className={`w-full rounded-2xl border-0 bg-white px-5 py-4 text-center text-xl font-semibold shadow-sm outline-none ring-2 transition dark:bg-slate-900 ${
               result === 'ok' ? 'ring-emerald-500' : result === 'wrong' ? 'ring-rose-500' : 'ring-slate-200 focus:ring-brand-500 dark:ring-slate-800'
             }`}
@@ -141,7 +143,7 @@ export default function WordSpell() {
           <div className="flex gap-2">
             {!result && (
               <Button variant="secondary" onClick={() => setHint((h) => Math.min(h + 1, w.word.length - 1))}>
-                💡 Yordam
+                {t("💡 Yordam")}
               </Button>
             )}
             <Button type="submit" className="flex-1">

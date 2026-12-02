@@ -13,11 +13,13 @@ import { useLevel } from '../hooks/useLevel'
 import { useSpeech } from '../hooks/useSpeech'
 import { logActivity } from '../services/activityService'
 import { reward, XP } from '../services/rewardService'
+import { useT } from '../hooks/useT'
 
 const ROUND = 5
 
 // Listening diktant: gapni eshitib, aynan yozib chiqish
 export default function Listening() {
+  const { t } = useT()
   const [level, setLevel] = useLevel()
   const [round, setRound] = useState(0)
   // Har bir so'zning misol gapi — tayyor original gaplar bazasi
@@ -71,7 +73,7 @@ export default function Listening() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="Listening" subtitle="Gapni eshiting va aynan yozib chiqing">
+      <PageHeader title={t("Listening")} subtitle={t("Gapni eshiting va aynan yozib chiqing")}>
         <LevelBar
           value={level}
           onChange={(l) => {
@@ -83,7 +85,7 @@ export default function Listening() {
 
       {!supported ? (
         <Card className="text-center text-sm text-slate-500">
-          Brauzeringiz ovozli o'qishni (Web Speech API) qo'llab-quvvatlamaydi. Chrome, Edge yoki Safari'da oching.
+          {t("Brauzeringiz ovozli o'qishni (Web Speech API) qo'llab-quvvatlamaydi. Chrome, Edge yoki Safari'da oching.")}
         </Card>
       ) : done ? (
         <FinishCard
@@ -92,7 +94,7 @@ export default function Listening() {
           xp={score.perfect * XP.LISTENING_CORRECT + 5}
           onRetry={restart}
           backTo="/practice"
-          extra={<p className="text-sm text-slate-500 dark:text-slate-400">O'rtacha aniqlik: {Math.round(score.accuracySum / sentences.length)}%</p>}
+          extra={<p className="text-sm text-slate-500 dark:text-slate-400">{t("O'rtacha aniqlik:")} {Math.round(score.accuracySum / sentences.length)}%</p>}
         />
       ) : (
         <div className="space-y-4">
@@ -108,15 +110,15 @@ export default function Listening() {
               type="button"
               onClick={() => play(0.9)}
               className="grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-600/30 transition hover:scale-105"
-              aria-label="Gapni eshitish"
+              aria-label={t("Gapni eshitish")}
             >
               <Icon name="headphones" className="h-9 w-9" />
             </button>
             <div className="flex items-center gap-2">
               <Button size="sm" variant="secondary" onClick={() => play(0.6)}>
-                🐢 Sekinroq
+                {t("🐢 Sekinroq")}
               </Button>
-              <span className="text-xs text-slate-400">{plays} marta eshitildi</span>
+              <span className="text-xs text-slate-400">{plays} {t("marta eshitildi")}</span>
             </div>
           </Card>
 
@@ -128,8 +130,8 @@ export default function Listening() {
             lang="en"
             spellCheck={false}
             autoCapitalize="sentences"
-            aria-label="Eshitgan gapingiz"
-            placeholder="Eshitgan gapingizni yozing..."
+            aria-label={t("Eshitgan gapingiz")}
+            placeholder={t("Eshitgan gapingizni yozing...")}
             className="w-full resize-none rounded-2xl border-0 bg-white px-4 py-3 text-lg shadow-sm outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 dark:bg-slate-900 dark:ring-slate-800"
           />
 
@@ -162,11 +164,11 @@ export default function Listening() {
               </Button>
             ) : (
               <Button className="flex-1" onClick={check} disabled={!text.trim()}>
-                Tekshirish <Icon name="check" className="h-4 w-4" />
+                {t("Tekshirish")} <Icon name="check" className="h-4 w-4" />
               </Button>
             )}
           </div>
-          <p className="text-center text-xs text-slate-400">Tinish belgilari va katta-kichik harflar hisobga olinmaydi.</p>
+          <p className="text-center text-xs text-slate-400">{t("Tinish belgilari va katta-kichik harflar hisobga olinmaydi.")}</p>
         </div>
       )}
     </div>

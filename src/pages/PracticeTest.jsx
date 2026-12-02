@@ -12,9 +12,11 @@ import { getTestById, TEST_TYPES } from '../data/practiceTests'
 import { prepareQuestions, grade, formatTime } from '../utils/quiz'
 import { saveTestResult } from '../services/testService'
 import { reward, XP } from '../services/rewardService'
+import { useT } from '../hooks/useT'
 
 // Test sahifasi 3 holatda bo'ladi: intro → running → done
 export default function PracticeTest() {
+  const { t } = useT()
   const { testId } = useParams()
   const test = getTestById(testId)
   const [phase, setPhase] = useState('intro')
@@ -53,7 +55,7 @@ export default function PracticeTest() {
   return (
     <div>
       <Button to="/practice" variant="ghost" size="sm" className="-ml-3 mb-2">
-        <Icon name="arrowLeft" className="h-4 w-4" /> Testlar ro'yxati
+        <Icon name="arrowLeft" className="h-4 w-4" /> {t("Testlar ro'yxati")}
       </Button>
       <PageHeader title={test.title} subtitle={`${type.emoji} ${type.label} · ${test.level}`} />
 
@@ -61,12 +63,12 @@ export default function PracticeTest() {
         <Card className="mx-auto max-w-xl">
           <p className="text-slate-600 dark:text-slate-300">{test.description}</p>
           <ul className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
-            <li>📝 {test.questions.length} ta savol, har birida bitta to'g'ri javob</li>
-            <li>⏱️ Vaqt: {Math.round(test.duration / 60)} daqiqa — vaqt tugasa test avtomatik yakunlanadi</li>
-            <li>💡 Oxirida har bir xato uchun o'zbekcha izoh ko'rasiz</li>
+            <li>📝 {test.questions.length} {t("ta savol, har birida bitta to'g'ri javob")}</li>
+            <li>{t("⏱️ Vaqt:")} {Math.round(test.duration / 60)} {t("daqiqa — vaqt tugasa test avtomatik yakunlanadi")}</li>
+            <li>{t("💡 Oxirida har bir xato uchun o'zbekcha izoh ko'rasiz")}</li>
           </ul>
           <Button onClick={start} size="lg" className="mt-6 w-full">
-            Testni boshlash
+            {t("Testni boshlash")}
           </Button>
         </Card>
       )}
@@ -90,16 +92,15 @@ export default function PracticeTest() {
                 {result.percent >= 80 ? 'Zo\'r natija! 🎉' : result.percent >= 50 ? 'Yaxshi, davom eting! 💪' : "Mashq qilishda davom eting 📚"}
               </h2>
               <p className="mt-1 text-slate-500 dark:text-slate-400">
-                {result.total} ta savoldan <b className="text-slate-800 dark:text-slate-100">{result.correct}</b> tasiga
-                to'g'ri javob berdingiz.
+                {result.total} {t("ta savoldan")} <b className="text-slate-800 dark:text-slate-100">{result.correct}</b> {t("tasiga to'g'ri javob berdingiz.")}
                 {result.timeUsed != null && ` Sarflangan vaqt: ${formatTime(result.timeUsed)}.`}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <Button onClick={start}>
-                  <Icon name="refresh" className="h-4 w-4" /> Qayta topshirish
+                  <Icon name="refresh" className="h-4 w-4" /> {t("Qayta topshirish")}
                 </Button>
                 <Button to="/practice" variant="secondary">
-                  Boshqa testlar
+                  {t("Boshqa testlar")}
                 </Button>
               </div>
             </div>

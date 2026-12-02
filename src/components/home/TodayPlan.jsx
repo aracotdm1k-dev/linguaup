@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import Card from '../ui/Card'
 import Icon from '../ui/Icon'
+import { useT } from '../../hooks/useT'
 
 // Bugungi reja: 4 ta kichik vazifa. Bajarilganlari yashil belgilanadi.
 export default function TodayPlan({ today, goal, dueCount }) {
+  const { t } = useT()
   const tasks = [
     {
       to: '/words/cards',
@@ -22,7 +24,7 @@ export default function TodayPlan({ today, goal, dueCount }) {
   return (
     <Card>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-bold">Bugungi reja</h2>
+        <h2 className="font-bold">{t("Bugungi reja")}</h2>
         <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
           {doneCount}/{tasks.length}
         </span>

@@ -9,6 +9,7 @@ import CueCardRunner from '../components/speaking/CueCardRunner'
 import { part1Topics, cueCards, speakingPhrases } from '../data/speakingQuestions'
 import { logActivity } from '../services/activityService'
 import { reward, XP } from '../services/rewardService'
+import { useT } from '../hooks/useT'
 
 const PARTS = [
   [1, 'Part 1', 'Shaxsiy savollar'],
@@ -17,6 +18,7 @@ const PARTS = [
 ]
 
 export default function Speaking() {
+  const { t } = useT()
   const [part, setPart] = useState(1)
   const [topic, setTopic] = useState(0)
   const [cardIndex, setCardIndex] = useState(0)
@@ -41,15 +43,15 @@ export default function Speaking() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Speaking" subtitle="Savolni eshiting, javobingizni yozib oling va o'zingiz tinglang" />
+      <PageHeader title={t("Speaking")} subtitle={t("Savolni eshiting, javobingizni yozib oling va o'zingiz tinglang")} />
 
       {/* AI suhbatdoshga yo'llanma */}
       <Link to="/speaking/ai" className="group mb-5 block">
         <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 p-4 text-white shadow-md transition group-hover:-translate-y-0.5">
           <span className="text-3xl">🤖</span>
           <span className="flex-1">
-            <span className="block font-bold">AI bilan jonli suhbat</span>
-            <span className="block text-sm text-rose-100">Gapiring — AI javob beradi, xatolarni tuzatadi va IELTS bahosini aytadi</span>
+            <span className="block font-bold">{t("AI bilan jonli suhbat")}</span>
+            <span className="block text-sm text-rose-100">{t("Gapiring — AI javob beradi, xatolarni tuzatadi va IELTS bahosini aytadi")}</span>
           </span>
           <Icon name="arrowRight" className="h-5 w-5" />
         </div>
@@ -95,10 +97,10 @@ export default function Speaking() {
       {part !== 1 && (
         <div className="mb-4 flex items-center justify-between text-sm">
           <span className="text-slate-500 dark:text-slate-400">
-            Karta {cardIndex + 1}/{cueCards.length}
+            {t("Karta")} {cardIndex + 1}/{cueCards.length}
           </span>
           <Button size="sm" variant="secondary" onClick={() => restart({ card: (cardIndex + 1) % cueCards.length })}>
-            <Icon name="refresh" className="h-4 w-4" /> Boshqa karta
+            <Icon name="refresh" className="h-4 w-4" /> {t("Boshqa karta")}
           </Button>
         </div>
       )}
@@ -106,28 +108,28 @@ export default function Speaking() {
       {done ? (
         <Card className="py-8 text-center">
           <p className="text-5xl">🎤</p>
-          <h2 className="mt-2 text-xl font-bold">Barakalla!</h2>
+          <h2 className="mt-2 text-xl font-bold">{t("Barakalla!")}</h2>
           <p className="mt-1 font-semibold text-amber-500">+{XP.SPEAKING_DONE} XP</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-            Yozuvlaringizni qayta eshiting: ravonlik, talaffuz va to'xtab qolgan joylarga e'tibor bering.
+            {t("Yozuvlaringizni qayta eshiting: ravonlik, talaffuz va to'xtab qolgan joylarga e'tibor bering.")}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {part === 2 && <Button onClick={() => restart({ part: 3 })}>Part 3 savollariga o'tish</Button>}
+            {part === 2 && <Button onClick={() => restart({ part: 3 })}>{t("Part 3 savollariga o'tish")}</Button>}
             <Button variant="secondary" onClick={() => restart()}>
-              Qayta mashq qilish
+              {t("Qayta mashq qilish")}
             </Button>
           </div>
         </Card>
       ) : part === 1 ? (
-        <QuestionSet key={`p1-${topic}-${run}`} questions={part1Topics[topic].questions} maxSeconds={40} hint="20–30 soniya javob bering: javob + sabab + misol" onComplete={complete} />
+        <QuestionSet key={`p1-${topic}-${run}`} questions={part1Topics[topic].questions} maxSeconds={40} hint={t("20–30 soniya javob bering: javob + sabab + misol")} onComplete={complete} />
       ) : part === 2 ? (
         <CueCardRunner key={`p2-${cardIndex}-${run}`} card={card} onDone={complete} />
       ) : (
-        <QuestionSet key={`p3-${cardIndex}-${run}`} questions={card.part3} maxSeconds={75} hint="Batafsilroq javob bering: fikr, sabab, misol, qarama-qarshi tomon" onComplete={complete} />
+        <QuestionSet key={`p3-${cardIndex}-${run}`} questions={card.part3} maxSeconds={75} hint={t("Batafsilroq javob bering: fikr, sabab, misol, qarama-qarshi tomon")} onComplete={complete} />
       )}
 
       <Card className="mt-6">
-        <h2 className="mb-2 font-bold">Javobni boshlash uchun iboralar</h2>
+        <h2 className="mb-2 font-bold">{t("Javobni boshlash uchun iboralar")}</h2>
         <div className="flex flex-wrap gap-1.5">
           {speakingPhrases.map((p) => (
             <span key={p} lang="en" className="rounded-lg bg-slate-100 px-2.5 py-1 text-sm dark:bg-slate-800">
@@ -135,7 +137,7 @@ export default function Speaking() {
             </span>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-400">🔒 Yozuvlar faqat shu brauzerda — hech qayerga yuborilmaydi.</p>
+        <p className="mt-3 text-xs text-slate-400">{t("🔒 Yozuvlar faqat shu brauzerda — hech qayerga yuborilmaydi.")}</p>
       </Card>
     </div>
   )

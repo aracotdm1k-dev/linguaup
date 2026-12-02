@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import QuestionCard from './QuestionCard'
 import Card from '../ui/Card'
+import { useT } from '../../hooks/useT'
 
 // Test natijasidan keyingi xatolar tahlili.
 // Har bir savol: tanlangan javob, to'g'ri javob va o'zbekcha izoh.
 export default function ResultReview({ details }) {
+  const { t } = useT()
   const [onlyMistakes, setOnlyMistakes] = useState(true)
   const mistakes = details.filter((d) => !d.isCorrect)
   const list = onlyMistakes ? mistakes : details
@@ -12,7 +14,7 @@ export default function ResultReview({ details }) {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Javoblar tahlili</h2>
+        <h2 className="text-lg font-bold">{t("Javoblar tahlili")}</h2>
         <div className="flex rounded-xl bg-slate-100 p-1 text-sm dark:bg-slate-800">
           {[
             [true, `Xatolar (${mistakes.length})`],
@@ -34,7 +36,7 @@ export default function ResultReview({ details }) {
 
       {list.length === 0 ? (
         <Card className="text-center text-emerald-700 dark:text-emerald-300">
-          Ajoyib! Birorta ham xato yo'q 🎉
+          {t("Ajoyib! Birorta ham xato yo'q 🎉")}
         </Card>
       ) : (
         <div className="space-y-4">
@@ -48,14 +50,14 @@ export default function ResultReview({ details }) {
                     : 'bg-rose-50 text-rose-900 dark:bg-rose-500/10 dark:text-rose-200'
                 }`}
               >
-                {d.selected === null && <p className="mb-1 font-semibold">Javob berilmagan.</p>}
+                {d.selected === null && <p className="mb-1 font-semibold">{t("Javob berilmagan.")}</p>}
                 <p>
-                  <span className="font-semibold">To'g'ri javob: </span>
+                  <span className="font-semibold">{t("To'g'ri javob:")} </span>
                   <span lang="en">{d.options[d.answer]}</span>
                 </p>
                 {d.explanation && (
                   <p className="mt-1">
-                    <span className="font-semibold">Izoh: </span>
+                    <span className="font-semibold">{t("Izoh:")} </span>
                     {d.explanation}
                   </p>
                 )}

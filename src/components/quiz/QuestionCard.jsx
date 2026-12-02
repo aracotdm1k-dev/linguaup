@@ -1,9 +1,11 @@
 import Card from '../ui/Card'
 import OptionButton from './OptionButton'
+import { useT } from '../../hooks/useT'
 
 // Savol + variantlar. Test davomida ham, natija tahlilida ham ishlatiladi:
 // reveal=true bo'lsa to'g'ri/noto'g'ri javoblar bo'yaladi va tanlab bo'lmaydi.
 export default function QuestionCard({ question, number, selected, onSelect, reveal = false }) {
+  const { t } = useT()
   const stateFor = (i) => {
     if (reveal) {
       if (i === question.answer) return 'correct'
@@ -16,7 +18,7 @@ export default function QuestionCard({ question, number, selected, onSelect, rev
   return (
     <Card>
       {number != null && (
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Savol {number}</p>
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">{t("Savol")} {number}</p>
       )}
       <h2 className="mb-4 text-lg font-semibold leading-snug" lang="en">
         {question.question}

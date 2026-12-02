@@ -1,9 +1,11 @@
 import { LEVELS, LEVEL_INFO } from '../../data/words'
+import { useT } from '../../hooks/useT'
 
 // Daraja tanlash tugmalari. stats — har bir daraja bo'yicha nechta so'z yodlangani.
 export default function LevelPicker({ value, onChange, stats }) {
+  const { t } = useT()
   return (
-    <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Darajani tanlang">
+    <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={t("Darajani tanlang")}>
       {LEVELS.map((level) => {
         const active = level === value
         const s = stats?.[level]

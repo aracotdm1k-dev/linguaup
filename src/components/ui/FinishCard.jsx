@@ -2,9 +2,11 @@ import Card from './Card'
 import Button from './Button'
 import Icon from './Icon'
 import ScoreRing from '../quiz/ScoreRing'
+import { useT } from '../../hooks/useT'
 
 // Mashq yakunidagi umumiy natija kartasi
 export default function FinishCard({ correct, total, xp, onRetry, backTo = '/words', extra }) {
+  const { t } = useT()
   const percent = Math.round((correct / total) * 100)
   return (
     <Card className="flex flex-col items-center gap-4 py-8 text-center">
@@ -16,10 +18,10 @@ export default function FinishCard({ correct, total, xp, onRetry, backTo = '/wor
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         <Button onClick={onRetry}>
-          <Icon name="refresh" className="h-4 w-4" /> Yana bir bor
+          <Icon name="refresh" className="h-4 w-4" /> {t("Yana bir bor")}
         </Button>
         <Button to={backTo} variant="secondary">
-          Boshqa rejim
+          {t("Boshqa rejim")}
         </Button>
       </div>
     </Card>

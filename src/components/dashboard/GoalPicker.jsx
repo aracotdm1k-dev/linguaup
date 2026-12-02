@@ -1,9 +1,12 @@
+import { useT } from '../../hooks/useT'
+
 const OPTIONS = [5, 10, 15, 20, 30]
 
 // Kunlik maqsadni tanlash (so'zlar soni)
 export default function GoalPicker({ value, onChange }) {
+  const { t } = useT()
   return (
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Kunlik maqsad">
+    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("Kunlik maqsad")}>
       {OPTIONS.map((n) => (
         <button
           key={n}

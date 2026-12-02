@@ -12,10 +12,12 @@ import { getDueCount } from '../services/vocabService'
 import { getLatestPlacement } from '../services/testService'
 import { useProgress } from '../hooks/useProgress'
 import { greeting, daysUntil } from '../utils/greeting'
+import { useT } from '../hooks/useT'
 
 // Bosh sahifa: profil to'ldirilmagan bo'lsa — tanishtiruv,
 // aks holda — shaxsiy "Bugun" paneli.
 export default function Home() {
+  const { t } = useT()
   const [profile, setProfile] = useState(null)
   const [extra, setExtra] = useState(null)
   const progress = useProgress()
@@ -40,18 +42,18 @@ export default function Home() {
         <p className="text-brand-100">{greeting()},</p>
         <h1 className="text-3xl font-extrabold sm:text-4xl">{profile.name || "Do'stim"}! 👋</h1>
         <div className="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
-          <span className="rounded-full bg-white/15 px-3 py-1.5">🔥 {streak} kun streak</span>
-          <span className="rounded-full bg-white/15 px-3 py-1.5">⚡ Bugun +{today.xp} XP</span>
+          <span className="rounded-full bg-white/15 px-3 py-1.5">🔥 {streak} {t("kun streak")}</span>
+          <span className="rounded-full bg-white/15 px-3 py-1.5">{t("⚡ Bugun +")}{today.xp} XP</span>
           {extra.placement && (
             <span className="rounded-full bg-white/15 px-3 py-1.5">
               🎯 {extra.placement.level} · IELTS ~{extra.placement.band}
             </span>
           )}
-          <span className="rounded-full bg-white/15 px-3 py-1.5">🏁 Maqsad: {profile.targetBand}</span>
+          <span className="rounded-full bg-white/15 px-3 py-1.5">{t("🏁 Maqsad:")} {profile.targetBand}</span>
         </div>
         {examIn != null && (
           <p className="mt-4 text-sm text-brand-100">
-            IELTS imtihonigacha <b className="text-2xl text-white">{examIn}</b> kun qoldi
+            {t("IELTS imtihonigacha")} <b className="text-2xl text-white">{examIn}</b> {t("kun qoldi")}
           </p>
         )}
       </section>
@@ -65,11 +67,11 @@ export default function Home() {
                 <Icon name="target" />
               </div>
               <div className="flex-1">
-                <p className="font-semibold">Darajangizni aniqlang</p>
-                <p className="text-sm text-slate-500 dark:text-slate-400">20 savol, 15 daqiqa — qayerdan boshlashni bilib oling.</p>
+                <p className="font-semibold">{t("Darajangizni aniqlang")}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t("20 savol, 15 daqiqa — qayerdan boshlashni bilib oling.")}</p>
               </div>
               <Button to="/placement" size="sm">
-                Boshlash
+                {t("Boshlash")}
               </Button>
             </Card>
           )}
@@ -79,7 +81,7 @@ export default function Home() {
           <Card className="flex items-center gap-5">
             <ScoreRing percent={goalPercent} size={96} label={`${today.words}/${goal}`} />
             <div className="flex-1">
-              <p className="font-bold">Kunlik maqsad</p>
+              <p className="font-bold">{t("Kunlik maqsad")}</p>
               <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
                 {today.words >= goal ? 'Bajarildi! Ajoyib 🎉' : `Yana ${goal - today.words} ta so'z`}
               </p>

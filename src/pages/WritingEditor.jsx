@@ -13,8 +13,10 @@ import { formatTime } from '../utils/quiz'
 import { useTimer } from '../hooks/useTimer'
 import { getDraft, saveDraft, saveEssay } from '../services/writingService'
 import { reward, toast, XP } from '../services/rewardService'
+import { useT } from '../hooks/useT'
 
 export default function WritingEditor() {
+  const { t } = useT()
   const { promptId } = useParams()
   const prompt = writingPrompts.find((p) => p.id === promptId)
   const [text, setText] = useState('')
@@ -81,22 +83,22 @@ export default function WritingEditor() {
   if (finished) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
-        <BackLink to="/writing">Writing</BackLink>
+        <BackLink to="/writing">{t("Writing")}</BackLink>
         <Card className="text-center">
           <p className="text-5xl">✍️</p>
-          <h1 className="mt-2 text-2xl font-bold">Essay saqlandi!</h1>
+          <h1 className="mt-2 text-2xl font-bold">{t("Essay saqlandi!")}</h1>
           <p className="mt-1 text-slate-500 dark:text-slate-400">
-            {finished.words} so'z · {formatTime(finished.timeUsed)} · o'z-o'zini tekshirish: {finished.checklist}/{selfChecklist.length}
+            {finished.words} {t("so'z ·")} {formatTime(finished.timeUsed)} {t("· o'z-o'zini tekshirish:")} {finished.checklist}/{selfChecklist.length}
           </p>
           <p className="mt-1 font-semibold text-amber-500">+{XP.WRITING_DONE} XP</p>
         </Card>
         <Feedback stats={stats} minWords={prompt.minWords} />
         <div className="flex gap-2">
           <Button to="/writing" className="flex-1">
-            Boshqa mavzu
+            {t("Boshqa mavzu")}
           </Button>
           <Button to="/dashboard" variant="secondary" className="flex-1">
-            Natijalar
+            {t("Natijalar")}
           </Button>
         </div>
       </div>
@@ -105,9 +107,9 @@ export default function WritingEditor() {
 
   return (
     <div>
-      <BackLink to="/writing">Writing</BackLink>
+      <BackLink to="/writing">{t("Writing")}</BackLink>
       <PageHeader title={prompt.title} subtitle={`${prompt.task} · ${prompt.type} · kamida ${prompt.minWords} so'z`}>
-        {started ? <Timer seconds={remaining} /> : <span className="text-sm text-slate-400">⏱️ {prompt.minutes}:00 — yozishni boshlaganingizda ishga tushadi</span>}
+        {started ? <Timer seconds={remaining} /> : <span className="text-sm text-slate-400">⏱️ {prompt.minutes}{t(":00 — yozishni boshlaganingizda ishga tushadi")}</span>}
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -129,17 +131,17 @@ export default function WritingEditor() {
               }}
               rows={16}
               lang="en"
-              aria-label="Essay matni"
-              placeholder="Shu yerda yozing... Xatboshilarni bo'sh qator bilan ajrating."
+              aria-label={t("Essay matni")}
+              placeholder={t("Shu yerda yozing... Xatboshilarni bo'sh qator bilan ajrating.")}
               className="w-full resize-y rounded-2xl border-0 bg-white p-5 leading-relaxed shadow-sm outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 dark:bg-slate-900 dark:ring-slate-800"
             />
             <div className="mt-2 flex items-center gap-3 text-sm">
               <ProgressBar value={stats.words} max={prompt.minWords} color={enough ? 'bg-emerald-500' : 'bg-brand-600'} />
               <span className={`shrink-0 font-semibold tabular-nums ${enough ? 'text-emerald-600' : ''}`}>
-                {stats.words}/{prompt.minWords} so'z
+                {stats.words}/{prompt.minWords} {t("so'z")}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Qoralama avtomatik saqlanadi.</p>
+            <p className="mt-1 text-xs text-slate-400">{t("Qoralama avtomatik saqlanadi.")}</p>
           </div>
 
           <Feedback stats={stats} minWords={prompt.minWords} />
@@ -152,8 +154,8 @@ export default function WritingEditor() {
         {/* Yon panel: iboralar va o'z-o'zini tekshirish */}
         <div className="space-y-4">
           <Card>
-            <h2 className="mb-1 font-bold">Foydali iboralar</h2>
-            <p className="mb-3 text-xs text-slate-400">Bossangiz, matnga qo'shiladi</p>
+            <h2 className="mb-1 font-bold">{t("Foydali iboralar")}</h2>
+            <p className="mb-3 text-xs text-slate-400">{t("Bossangiz, matnga qo'shiladi")}</p>
             <div className="space-y-3">
               {linkingPhrases.map((g) => (
                 <div key={g.group}>
@@ -177,7 +179,7 @@ export default function WritingEditor() {
           </Card>
 
           <Card>
-            <h2 className="mb-3 font-bold">O'zingizni tekshiring</h2>
+            <h2 className="mb-3 font-bold">{t("O'zingizni tekshiring")}</h2>
             <ul className="space-y-2">
               {selfChecklist.map((c) => (
                 <li key={c.id}>
@@ -205,6 +207,7 @@ export default function WritingEditor() {
 
 // Jonli tahlil kartasi
 function Feedback({ stats, minWords }) {
+  const { t } = useT()
   const tips = []
   if (stats.words > 0 && stats.words < minWords) tips.push(`Yana ${minWords - stats.words} ta so'z kerak — imtihonda kam so'z uchun ball tushiriladi.`)
   if (stats.words > 80 && stats.paragraphs < 3) tips.push("Matnni xatboshilarga bo'ling (bo'sh qator bilan): kirish, asosiy qismlar, xulosa.")
@@ -223,7 +226,7 @@ function Feedback({ stats, minWords }) {
 
   return (
     <Card>
-      <h2 className="mb-3 font-bold">Avtomatik tahlil</h2>
+      <h2 className="mb-3 font-bold">{t("Avtomatik tahlil")}</h2>
       <dl className="grid grid-cols-3 gap-2 text-center">
         {items.map(([k, v]) => (
           <div key={k} className="rounded-xl bg-slate-50 p-2 dark:bg-slate-800">
@@ -239,7 +242,7 @@ function Feedback({ stats, minWords }) {
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-slate-400">Bu taxminiy tahlil — rasmiy IELTS bahosi emas.</p>
+      <p className="mt-3 text-xs text-slate-400">{t("Bu taxminiy tahlil — rasmiy IELTS bahosi emas.")}</p>
     </Card>
   )
 }

@@ -7,16 +7,19 @@ import SaveWordButton from '../components/flashcards/SaveWordButton'
 import { allWords, LEVELS } from '../data/words'
 import { getWordProgress, getSavedWords } from '../services/vocabService'
 import { LEARNED_BOX, MASTERED_BOX } from '../utils/srs'
+import { useT } from '../hooks/useT'
 
 // So'z holati belgisi
 function Status({ box }) {
+  const { t } = useT()
   if (box == null) return null
-  if (box >= MASTERED_BOX) return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">mustahkam</span>
-  if (box >= LEARNED_BOX) return <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">yodlangan</span>
-  return <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">qiyin</span>
+  if (box >= MASTERED_BOX) return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">{t("mustahkam")}</span>
+  if (box >= LEARNED_BOX) return <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">{t("yodlangan")}</span>
+  return <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">{t("qiyin")}</span>
 }
 
 export default function Dictionary() {
+  const { t } = useT()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('saved')
   const [progress, setProgress] = useState({})
@@ -50,7 +53,7 @@ export default function Dictionary() {
 
   return (
     <div>
-      <PageHeader title="Mening lug'atim" subtitle={`${allWords.length} ta so'z · yulduzcha bilan o'zingizga saqlang`} />
+      <PageHeader title={t("Mening lug'atim")} subtitle={`${allWords.length} ta so'z · yulduzcha bilan o'zingizga saqlang`} />
 
       <div className="relative mb-3">
         <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -58,8 +61,8 @@ export default function Dictionary() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Qidirish: inglizcha yoki o'zbekcha..."
-          aria-label="So'z qidirish"
+          placeholder={t("Qidirish: inglizcha yoki o'zbekcha...")}
+          aria-label={t("So'z qidirish")}
           className="w-full rounded-2xl border-0 bg-white py-3 pl-12 pr-4 shadow-sm outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 dark:bg-slate-900 dark:ring-slate-800"
         />
       </div>

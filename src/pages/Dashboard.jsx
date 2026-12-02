@@ -18,8 +18,10 @@ import BadgeGrid from '../components/dashboard/BadgeGrid'
 import LevelBadge from '../components/layout/LevelBadge'
 import { getUnlockedBadges } from '../services/rewardService'
 import { levelFromXP } from '../utils/levels'
+import { useT } from '../hooks/useT'
 
 export default function Dashboard() {
+  const { t } = useT()
   const [data, setData] = useState(null)
 
   // Barcha servislardan ma'lumotni parallel yuklaymiz
@@ -50,22 +52,22 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Natijalar" subtitle="O'sishingizni kuzating va har kuni oz-ozdan mashq qiling." />
+      <PageHeader title={t("Natijalar")} subtitle={t("O'sishingizni kuzating va har kuni oz-ozdan mashq qiling.")} />
 
       {/* Asosiy ko'rsatkichlar */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           icon="🔥"
-          label="Streak"
+          label={t("Streak")}
           value={activity.streak}
           hint={activity.streak > 0 ? 'kun ketma-ket' : 'Bugun boshlang!'}
           accent="text-orange-500"
         />
-        <StatCard icon="🧠" label="Yodlangan so'zlar" value={vocab.learned} hint={`${vocab.mastered} tasi mustahkam`} />
-        <StatCard icon="📝" label="Testlar" value={results.length} hint="topshirilgan" accent="text-indigo-500" />
+        <StatCard icon="🧠" label={t("Yodlangan so'zlar")} value={vocab.learned} hint={`${vocab.mastered} tasi mustahkam`} />
+        <StatCard icon="📝" label={t("Testlar")} value={results.length} hint={t("topshirilgan")} accent="text-indigo-500" />
         <StatCard
           icon="🎯"
-          label="O'rtacha natija"
+          label={t("O'rtacha natija")}
           value={avg != null ? `${avg}%` : '—'}
           hint={placement ? `Daraja: ${placement.level} · IELTS ~${placement.band}` : 'Daraja testi topshirilmagan'}
           accent={avg == null ? 'text-slate-400' : avg >= 80 ? 'text-emerald-500' : avg >= 50 ? 'text-amber-500' : 'text-rose-500'}
@@ -77,36 +79,36 @@ export default function Dashboard() {
         <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
           <LevelBadge level={levelFromXP(activity.totals.xp)} />
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Jami: <b className="text-amber-500">{activity.totals.xp} XP</b> · Bugun: +{activity.today.xp}
+            {t("Jami:")} <b className="text-amber-500">{activity.totals.xp} XP</b> {t("· Bugun: +")}{activity.today.xp}
           </p>
         </div>
-        <h2 className="mb-3 font-bold">Nishonlar ({badges.length})</h2>
+        <h2 className="mb-3 font-bold">{t("Nishonlar (")}{badges.length})</h2>
         <BadgeGrid unlocked={badges} />
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-5">
         {/* Kunlik maqsad */}
         <Card className="lg:col-span-2">
-          <h2 className="font-bold">Kunlik maqsad</h2>
+          <h2 className="font-bold">{t("Kunlik maqsad")}</h2>
           <div className="mt-3">
             <DailyGoal done={activity.today.words} goal={activity.goal} />
           </div>
-          <p className="mb-2 mt-4 text-sm text-slate-500 dark:text-slate-400">Kuniga nechta so'z yodlaysiz?</p>
+          <p className="mb-2 mt-4 text-sm text-slate-500 dark:text-slate-400">{t("Kuniga nechta so'z yodlaysiz?")}</p>
           <GoalPicker value={activity.goal} onChange={changeGoal} />
-          <h3 className="mb-1 mt-5 text-sm font-semibold text-slate-600 dark:text-slate-300">So'nggi 7 kun</h3>
+          <h3 className="mb-1 mt-5 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("So'nggi 7 kun")}</h3>
           <WeekChart days={activity.days} goal={activity.goal} />
         </Card>
 
         {/* Test natijalari grafigi */}
         <Card className="lg:col-span-3">
-          <h2 className="font-bold">Test natijalari tarixi</h2>
+          <h2 className="font-bold">{t("Test natijalari tarixi")}</h2>
           {results.length > 0 ? (
             <>
-              <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Har bir urinishdagi to'g'ri javoblar foizi</p>
+              <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">{t("Har bir urinishdagi to'g'ri javoblar foizi")}</p>
               <ScoreChart results={results} />
             </>
           ) : (
-            <EmptyState text="Hali test topshirmadingiz. Birinchi testni topshirib, natijalaringizni shu yerda ko'ring." to="/practice" cta="Testlarga o'tish" />
+            <EmptyState text={t("Hali test topshirmadingiz. Birinchi testni topshirib, natijalaringizni shu yerda ko'ring.")} to="/practice" cta={t("Testlarga o'tish")} />
           )}
         </Card>
       </div>
@@ -114,7 +116,7 @@ export default function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Darajalar bo'yicha so'zlar */}
         <Card>
-          <h2 className="mb-4 font-bold">Darajalar bo'yicha so'zlar</h2>
+          <h2 className="mb-4 font-bold">{t("Darajalar bo'yicha so'zlar")}</h2>
           <div className="space-y-3">
             {LEVELS.map((level) => {
               const s = vocab.byLevel[level]
@@ -130,13 +132,13 @@ export default function Dashboard() {
             })}
           </div>
           <Button to="/words" variant="secondary" size="sm" className="mt-5">
-            So'z yodlashga o'tish
+            {t("So'z yodlashga o'tish")}
           </Button>
         </Card>
 
         {/* Oxirgi testlar */}
         <Card>
-          <h2 className="mb-3 font-bold">Oxirgi testlar</h2>
+          <h2 className="mb-3 font-bold">{t("Oxirgi testlar")}</h2>
           {results.length > 0 ? (
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {results
@@ -161,7 +163,7 @@ export default function Dashboard() {
                 ))}
             </ul>
           ) : (
-            <EmptyState text="Natijalar shu yerda paydo bo'ladi." />
+            <EmptyState text={t("Natijalar shu yerda paydo bo'ladi.")} />
           )}
         </Card>
       </div>

@@ -7,6 +7,7 @@ import QuestionCard from './QuestionCard'
 import Passage from './Passage'
 import Timer from './Timer'
 import { useTimer } from '../../hooks/useTimer'
+import { useT } from '../../hooks/useT'
 
 // ─────────────────────────────────────────────────────────────
 // Testni boshqaruvchi umumiy komponent.
@@ -17,6 +18,7 @@ import { useTimer } from '../../hooks/useTimer'
 //   onFinish(answers, timeUsed) — test tugaganda chaqiriladi
 // ─────────────────────────────────────────────────────────────
 export default function QuizRunner({ questions, duration = 0, passage, onFinish }) {
+  const { t } = useT()
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState(() => questions.map(() => null))
   const [confirming, setConfirming] = useState(false)
@@ -54,7 +56,7 @@ export default function QuizRunner({ questions, duration = 0, passage, onFinish 
         <QuestionCard question={questions[index]} selected={answers[index]} onSelect={select} />
 
         {/* Savollar bo'yicha tez o'tish */}
-        <div className="flex flex-wrap gap-1.5" aria-label="Savollar ro'yxati">
+        <div className="flex flex-wrap gap-1.5" aria-label={t("Savollar ro'yxati")}>
           {questions.map((q, i) => (
             <button
               key={q.id}
@@ -78,14 +80,14 @@ export default function QuizRunner({ questions, duration = 0, passage, onFinish 
         {confirming && (
           <Card className="!bg-amber-50 !ring-amber-200 dark:!bg-amber-500/10 dark:!ring-amber-500/30">
             <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-              {unanswered} ta savolga javob berilmagan. Baribir yakunlaysizmi?
+              {unanswered} {t("ta savolga javob berilmagan. Baribir yakunlaysizmi?")}
             </p>
             <div className="mt-3 flex gap-2">
               <Button size="sm" onClick={finish}>
-                Ha, yakunlash
+                {t("Ha, yakunlash")}
               </Button>
               <Button size="sm" variant="secondary" onClick={() => setConfirming(false)}>
-                Davom etish
+                {t("Davom etish")}
               </Button>
             </div>
           </Card>
@@ -94,16 +96,16 @@ export default function QuizRunner({ questions, duration = 0, passage, onFinish 
         <div className="flex justify-between gap-3">
           <Button variant="secondary" onClick={() => setIndex((i) => i - 1)} disabled={index === 0}>
             <Icon name="arrowLeft" className="h-4 w-4" />
-            Oldingi
+            {t("Oldingi")}
           </Button>
           {isLast ? (
             <Button variant="success" onClick={tryFinish}>
-              Yakunlash
+              {t("Yakunlash")}
               <Icon name="check" className="h-4 w-4" />
             </Button>
           ) : (
             <Button onClick={() => setIndex((i) => i + 1)}>
-              Keyingi
+              {t("Keyingi")}
               <Icon name="arrowRight" className="h-4 w-4" />
             </Button>
           )}

@@ -13,10 +13,12 @@ import * as vocab from '../services/vocabService'
 import { getActivitySummary } from '../services/activityService'
 import { reward, XP } from '../services/rewardService'
 import SaveWordButton from '../components/flashcards/SaveWordButton'
+import { useT } from '../hooks/useT'
 
 const SESSION_SIZE = 15
 
 export default function Flashcards() {
+  const { t } = useT()
   const [level, setLevel] = useState(vocab.getLastLevel)
   const [queue, setQueue] = useState([]) // hozirgi sessiyadagi kartalar navbati
   const [sessionSize, setSessionSize] = useState(0)
@@ -95,9 +97,9 @@ export default function Flashcards() {
   return (
     <div className="mx-auto max-w-xl">
       <Button to="/words" variant="ghost" size="sm" className="-ml-3 mb-2">
-        <Icon name="arrowLeft" className="h-4 w-4" /> So'zlar
+        <Icon name="arrowLeft" className="h-4 w-4" /> {t("So'zlar")}
       </Button>
-      <PageHeader title="Kartalar" subtitle={`${level} — ${LEVEL_INFO[level].name} daraja`} />
+      <PageHeader title={t("Kartalar")} subtitle={`${level} — ${LEVEL_INFO[level].name} daraja`} />
 
       <div className="space-y-4">
         <LevelPicker value={level} onChange={setLevel} stats={stats} />
@@ -135,15 +137,15 @@ export default function Flashcards() {
             <div className="grid grid-cols-2 gap-3">
               <Button variant="secondary" size="lg" onClick={() => answer(false)}>
                 <Icon name="x" className="h-5 w-5 text-rose-500" />
-                Bilmayman
+                {t("Bilmayman")}
               </Button>
               <Button variant="success" size="lg" onClick={() => answer(true)}>
                 <Icon name="check" className="h-5 w-5" />
-                Bilaman
+                {t("Bilaman")}
               </Button>
             </div>
             <p className="hidden text-center text-xs text-slate-400 sm:block">
-              Klaviatura: <kbd>←</kbd> bilmayman · <kbd>Bo'sh joy</kbd> aylantirish · <kbd>→</kbd> bilaman
+              {t("Klaviatura:")} <kbd>←</kbd> {t("bilmayman ·")} <kbd>{t("Bo'sh joy")}</kbd> {t("aylantirish ·")} <kbd>→</kbd> {t("bilaman")}
             </p>
           </>
         ) : (
@@ -160,10 +162,10 @@ export default function Flashcards() {
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button onClick={reviewAll}>
                 <Icon name="refresh" className="h-4 w-4" />
-                Yana takrorlash
+                {t("Yana takrorlash")}
               </Button>
               <Button to="/dashboard" variant="secondary">
-                Natijalarni ko'rish
+                {t("Natijalarni ko'rish")}
               </Button>
             </div>
           </Card>

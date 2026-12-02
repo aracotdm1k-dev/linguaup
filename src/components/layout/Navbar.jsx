@@ -5,6 +5,7 @@ import LevelBadge from './LevelBadge'
 import Icon from '../ui/Icon'
 import { sidebarGroups, mobileItems } from './navItems'
 import { useProgress } from '../../hooks/useProgress'
+import { useT } from '../../hooks/useT'
 
 function Logo() {
   return (
@@ -21,13 +22,14 @@ function Logo() {
 
 // Streak va XP ko'rsatkichi (tepa panelda)
 function StatsPills({ progress }) {
+  const { t } = useT()
   if (!progress) return null
   return (
     <div className="flex items-center gap-1.5 text-sm font-bold">
-      <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400" title="Streak (ketma-ket kunlar)">
+      <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400" title={t("Streak (ketma-ket kunlar)")}>
         🔥 {progress.streak}
       </span>
-      <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400" title="Jami XP">
+      <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400" title={t("Jami XP")}>
         <Icon name="bolt" className="h-3.5 w-3.5" /> {progress.totals.xp}
       </span>
     </div>
@@ -60,6 +62,7 @@ const linkCls = ({ isActive }) =>
 
 // Kompyuter: chap yon panel
 export function Sidebar() {
+  const { t } = useT()
   const progress = useProgress()
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/70 bg-white lg:flex dark:border-slate-800 dark:bg-slate-950">
@@ -68,7 +71,7 @@ export function Sidebar() {
         <ThemeToggle />
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2" aria-label="Asosiy menyu">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2" aria-label={t("Asosiy menyu")}>
         {sidebarGroups.map((group) => (
           <div key={group.title}>
             <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.title}</p>
@@ -90,7 +93,7 @@ export function Sidebar() {
         <LevelBadge level={progress?.level} compact />
         <div className="flex items-center justify-between">
           <StatsPills progress={progress} />
-          <NavLink to="/profile" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800" aria-label="Profil">
+          <NavLink to="/profile" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800" aria-label={t("Profil")}>
             <Icon name="user" className="h-5 w-5" />
           </NavLink>
         </div>
@@ -101,11 +104,12 @@ export function Sidebar() {
 
 // Telefon: pastki menyu
 export function BottomNav() {
+  const { t } = useT()
   const { pathname } = useLocation()
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-950/95"
-      aria-label="Pastki menyu"
+      aria-label={t("Pastki menyu")}
     >
       <div className="mx-auto grid max-w-md grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         {mobileItems.map((item) => {

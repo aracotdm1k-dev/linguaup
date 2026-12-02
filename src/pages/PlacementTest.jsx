@@ -14,8 +14,10 @@ import { savePlacementResult, getLatestPlacement } from '../services/testService
 import { setLastLevel } from '../services/vocabService'
 import { reward, XP } from '../services/rewardService'
 import { shortDate } from '../utils/date'
+import { useT } from '../hooks/useT'
 
 export default function PlacementTest() {
+  const { t } = useT()
   const navigate = useNavigate()
   const [phase, setPhase] = useState('intro') // intro → running → done
   const [questions, setQuestions] = useState([])
@@ -63,27 +65,27 @@ export default function PlacementTest() {
 
   return (
     <div>
-      <PageHeader title="Daraja aniqlash testi" subtitle="Grammatika va lug'at bo'yicha 20 ta savol" />
+      <PageHeader title={t("Daraja aniqlash testi")} subtitle={t("Grammatika va lug'at bo'yicha 20 ta savol")} />
 
       {phase === 'intro' && (
         <Card className="mx-auto max-w-xl">
           <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
             <Icon name="target" className="h-7 w-7" />
           </div>
-          <h2 className="mt-4 text-xl font-bold">Ingliz tili darajangizni bilib oling</h2>
+          <h2 className="mt-4 text-xl font-bold">{t("Ingliz tili darajangizni bilib oling")}</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
-            <li>📝 20 ta savol: osondan qiyinga qarab (A1 → C1)</li>
-            <li>⏱️ Vaqt: {PLACEMENT_DURATION / 60} daqiqa</li>
-            <li>🎯 Natija: CEFR darajasi (A1–C1) va taxminiy IELTS bandi</li>
-            <li>🤔 Bilmasangiz, taxmin qilmang — savolni o'tkazib yuboring. Natija aniqroq chiqadi.</li>
+            <li>{t("📝 20 ta savol: osondan qiyinga qarab (A1 → C1)")}</li>
+            <li>{t("⏱️ Vaqt:")} {PLACEMENT_DURATION / 60} {t("daqiqa")}</li>
+            <li>{t("🎯 Natija: CEFR darajasi (A1–C1) va taxminiy IELTS bandi")}</li>
+            <li>{t("🤔 Bilmasangiz, taxmin qilmang — savolni o'tkazib yuboring. Natija aniqroq chiqadi.")}</li>
           </ul>
           {previous && (
             <p className="mt-4 rounded-xl bg-slate-100 px-4 py-3 text-sm dark:bg-slate-800">
-              Oldingi natijangiz ({shortDate(previous.date)}): <b>{previous.level}</b>, IELTS ~{previous.band}
+              {t("Oldingi natijangiz (")}{shortDate(previous.date)}): <b>{previous.level}</b>, IELTS ~{previous.band}
             </p>
           )}
           <Button onClick={start} size="lg" className="mt-6 w-full">
-            Testni boshlash
+            {t("Testni boshlash")}
           </Button>
         </Card>
       )}
@@ -97,10 +99,10 @@ export default function PlacementTest() {
           {/* Asosiy natija */}
           <Card className="overflow-hidden !p-0">
             <div className="bg-gradient-to-br from-brand-600 to-indigo-700 px-6 py-8 text-center text-white">
-              <p className="text-sm uppercase tracking-wider text-brand-100">Sizning darajangiz</p>
+              <p className="text-sm uppercase tracking-wider text-brand-100">{t("Sizning darajangiz")}</p>
               <p className="mt-2 text-6xl font-extrabold">{result.level}</p>
               <p className="mt-2 text-brand-100">
-                Taxminiy IELTS: <b className="text-white">{result.band}</b> · {result.correct}/{result.total} to'g'ri
+                {t("Taxminiy IELTS:")} <b className="text-white">{result.band}</b> · {result.correct}/{result.total} {t("to'g'ri")}
               </p>
             </div>
             <div className="p-5">
@@ -130,19 +132,19 @@ export default function PlacementTest() {
               </div>
 
               <p className="mt-4 text-xs text-slate-400">
-                * Bu rasmiy IELTS natijasi emas — faqat qayerdan boshlashni aniqlash uchun taxmin.
+                {t("* Bu rasmiy IELTS natijasi emas — faqat qayerdan boshlashni aniqlash uchun taxmin.")}
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button onClick={goToWords}>
-                  {result.level} so'zlarini yodlash
+                  {result.level} {t("so'zlarini yodlash")}
                   <Icon name="arrowRight" className="h-4 w-4" />
                 </Button>
                 <Button to="/practice" variant="secondary">
-                  Mashq testlari
+                  {t("Mashq testlari")}
                 </Button>
                 <Button variant="ghost" onClick={start}>
-                  <Icon name="refresh" className="h-4 w-4" /> Qayta topshirish
+                  <Icon name="refresh" className="h-4 w-4" /> {t("Qayta topshirish")}
                 </Button>
               </div>
             </div>

@@ -1,10 +1,12 @@
 import SpeakButton from './SpeakButton'
+import { useT } from '../../hooks/useT'
 
 // Ikki tomonli karta. Old tomonda — so'z, orqada — tarjima va misol.
 // Aylanish CSS 3D transform bilan qilingan (index.css dagi yordamchi klasslar).
 // Diqqat: karta ichida talaffuz <button>i bor. HTMLda tugma ichida tugma bo'lishi
 // mumkin emas, shuning uchun kartaning o'zi role="button" li <div>.
 export default function Flashcard({ word, flipped, onFlip }) {
+  const { t } = useT()
   const face =
     'backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-3xl p-6 text-center shadow-lg ring-1'
 
@@ -38,7 +40,7 @@ export default function Flashcard({ word, flipped, onFlip }) {
             <span className="font-mono text-lg text-slate-500 dark:text-slate-400">{word.ipa}</span>
             <SpeakButton text={word.word} />
           </div>
-          <p className="absolute bottom-4 text-xs text-slate-400">Tarjimani ko'rish uchun bosing</p>
+          <p className="absolute bottom-4 text-xs text-slate-400">{t("Tarjimani ko'rish uchun bosing")}</p>
         </div>
 
         {/* ORQA TOMON */}
@@ -55,7 +57,7 @@ export default function Flashcard({ word, flipped, onFlip }) {
             </p>
             <SpeakButton
               text={word.example}
-              label="Misol gapni eshitish"
+              label={t("Misol gapni eshitish")}
               className="shrink-0 !p-1.5 !text-white hover:!bg-white/20"
             />
           </div>

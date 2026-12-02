@@ -10,6 +10,7 @@ import { useAsync } from '../../hooks/useAsync'
 import { getVocabStats } from '../../services/vocabService'
 import { getBestTimes } from '../../services/gameService'
 import { formatTime } from '../../utils/quiz'
+import { useT } from '../../hooks/useT'
 
 const MODES = [
   { to: '/words/cards', icon: 'cards', color: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400', title: 'Kartalar', text: "Aylanuvchi kartalar va spaced repetition — asosiy yodlash usuli" },
@@ -19,6 +20,7 @@ const MODES = [
 ]
 
 export default function WordsHub() {
+  const { t } = useT()
   const [level, setLevel] = useLevel()
   const { data } = useAsync(() => Promise.all([getVocabStats(), getBestTimes()]), [])
   const [stats, best] = data ?? [null, {}]
@@ -26,7 +28,7 @@ export default function WordsHub() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="So'zlar" subtitle="Darajani tanlang va o'zingizga qulay usulda o'rganing" />
+      <PageHeader title={t("So'zlar")} subtitle={t("Darajani tanlang va o'zingizga qulay usulda o'rganing")} />
 
       <LevelPicker value={level} onChange={setLevel} stats={stats?.byLevel} />
 
@@ -37,7 +39,7 @@ export default function WordsHub() {
               {level} · {LEVEL_INFO[level].name}
             </span>
             <span className="text-slate-500 dark:text-slate-400">
-              {s.learned}/{s.total} yodlangan · {s.mastered} mustahkam
+              {s.learned}/{s.total} {t("yodlangan ·")} {s.mastered} {t("mustahkam")}
             </span>
           </div>
           <ProgressBar value={s.learned} max={s.total} />
@@ -55,7 +57,7 @@ export default function WordsHub() {
                 <h3 className="font-bold">{m.title}</h3>
                 <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{m.text}</p>
                 {m.to === '/words/match' && best[level] != null && (
-                  <p className="mt-1 text-xs font-semibold text-amber-600">Rekord ({level}): {formatTime(best[level])}</p>
+                  <p className="mt-1 text-xs font-semibold text-amber-600">{t("Rekord (")}{level}): {formatTime(best[level])}</p>
                 )}
               </div>
             </Card>
@@ -64,7 +66,7 @@ export default function WordsHub() {
       </div>
 
       <Link to="/dictionary" className="flex items-center justify-between rounded-2xl border border-dashed border-slate-300 p-4 text-sm font-semibold hover:border-brand-400 dark:border-slate-700">
-        <span>⭐ Mening lug'atim — barcha so'zlarni qidirish va saqlanganlar</span>
+        <span>{t("⭐ Mening lug'atim — barcha so'zlarni qidirish va saqlanganlar")}</span>
         <Icon name="arrowRight" className="h-4 w-4" />
       </Link>
     </div>

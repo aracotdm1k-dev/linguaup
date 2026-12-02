@@ -1,6 +1,7 @@
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Icon from '../components/ui/Icon'
+import { useT } from '../hooks/useT'
 
 const features = [
   {
@@ -43,6 +44,7 @@ const features = [
 
 // Yangi foydalanuvchilar uchun tanishtiruv sahifasi
 export default function Landing() {
+  const { t } = useT()
   return (
     <div className="space-y-12">
       {/* Hero qismi */}
@@ -52,19 +54,18 @@ export default function Landing() {
             IELTS · CEFR
           </span>
           <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-5xl">
-            Ingliz tilini har kuni ozgina, lekin muntazam o'rganing
+            {t("Ingliz tilini har kuni ozgina, lekin muntazam o'rganing")}
           </h1>
           <p className="mt-4 text-base text-brand-100 sm:text-lg">
-            LinguaUp — o'zbek yoshlari uchun bepul mashq platformasi. Darajangizni aniqlang, so'z
-            yodlang va testlar bilan o'zingizni sinang.
+            {t("LinguaUp — o'zbek yoshlari uchun bepul mashq platformasi. Darajangizni aniqlang, so'z yodlang va testlar bilan o'zingizni sinang.")}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button to="/welcome" size="lg" variant="secondary" className="!text-brand-700">
-              Boshlash
+              {t("Boshlash")}
               <Icon name="arrowRight" className="h-4 w-4" />
             </Button>
             <Button to="/placement" size="lg" className="bg-white/10 ring-1 ring-white/30 hover:bg-white/20">
-              Darajamni aniqlash
+              {t("Darajamni aniqlash")}
             </Button>
           </div>
         </div>
@@ -75,7 +76,7 @@ export default function Landing() {
 
       {/* Imkoniyatlar */}
       <section>
-        <h2 className="mb-4 text-xl font-bold">Platformada nimalar bor?</h2>
+        <h2 className="mb-4 text-xl font-bold">{t("Platformada nimalar bor?")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {features.map((f) => (
             <Card key={f.title} className="group transition hover:-translate-y-0.5 hover:shadow-md">
@@ -87,7 +88,7 @@ export default function Landing() {
                   <h3 className="font-semibold">{f.title}</h3>
                   <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{f.text}</p>
                   <Button to={f.to} variant="ghost" size="sm" className="-ml-3 mt-2 text-brand-600 dark:text-brand-400">
-                    O'tish <Icon name="arrowRight" className="h-4 w-4" />
+                    {t("O'tish")} <Icon name="arrowRight" className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -98,7 +99,7 @@ export default function Landing() {
 
       {/* Qanday ishlaydi */}
       <section>
-        <h2 className="mb-4 text-xl font-bold">3 qadamda boshlang</h2>
+        <h2 className="mb-4 text-xl font-bold">{t("3 qadamda boshlang")}</h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {[
             ['Darajani aniqlang', "Daraja testini topshirib, qaysi so'zlardan boshlashni bilib oling."],

@@ -1,9 +1,11 @@
 import { LEVELS } from '../../data/words'
+import { useT } from '../../hooks/useT'
 
 // Ixcham daraja tanlagich (rejim sahifalarining tepasida)
 export default function LevelBar({ value, onChange }) {
+  const { t } = useT()
   return (
-    <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="radiogroup" aria-label="Daraja">
+    <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="radiogroup" aria-label={t("Daraja")}>
       {LEVELS.map((l) => (
         <button
           key={l}

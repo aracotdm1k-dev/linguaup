@@ -6,6 +6,7 @@ import { getBestScores } from '../services/testService'
 import { Link } from 'react-router-dom'
 import Card from '../components/ui/Card'
 import Icon from '../components/ui/Icon'
+import { useT } from '../hooks/useT'
 
 // Ko'nikmalar bo'yicha bo'limlar
 const SKILLS = [
@@ -20,6 +21,7 @@ const SKILLS = [
 const FILTERS = [['all', 'Hammasi'], ...Object.entries(TEST_TYPES).map(([k, v]) => [k, v.label])]
 
 export default function Practice() {
+  const { t } = useT()
   const [filter, setFilter] = useState('all')
   const [best, setBest] = useState({})
 
@@ -31,7 +33,7 @@ export default function Practice() {
 
   return (
     <div>
-      <PageHeader title="Mashqlar" subtitle="To'rtta ko'nikma va vaqtga qarshi testlar" />
+      <PageHeader title={t("Mashqlar")} subtitle={t("To'rtta ko'nikma va vaqtga qarshi testlar")} />
 
       <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {SKILLS.map((s) => (
@@ -47,7 +49,7 @@ export default function Practice() {
         ))}
       </div>
 
-      <h2 className="mb-3 text-xl font-bold">Testlar</h2>
+      <h2 className="mb-3 text-xl font-bold">{t("Testlar")}</h2>
 
       {/* Turi bo'yicha filtr */}
       <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1">

@@ -1,10 +1,12 @@
 import Card from '../ui/Card'
+import { useT } from '../../hooks/useT'
 
 // Reading matni. Xatboshilar bo'sh qator bilan ajratilgan.
 export default function Passage({ passage, className = '' }) {
+  const { t } = useT()
   return (
     <Card className={className}>
-      <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">Reading matni</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">{t("Reading matni")}</p>
       <h2 className="mt-1 text-lg font-bold" lang="en">
         {passage.title}
       </h2>

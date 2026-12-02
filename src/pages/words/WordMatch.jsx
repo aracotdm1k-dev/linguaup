@@ -11,6 +11,7 @@ import { formatTime } from '../../utils/quiz'
 import { useLevel } from '../../hooks/useLevel'
 import { saveMatchTime, getBestTimes } from '../../services/gameService'
 import { reward, XP } from '../../services/rewardService'
+import { useT } from '../../hooks/useT'
 
 const PAIRS = 6
 
@@ -26,6 +27,7 @@ function makeTiles(level) {
 }
 
 export default function WordMatch() {
+  const { t } = useT()
   const [level, setLevel] = useLevel()
   const [tiles, setTiles] = useState(() => makeTiles(level))
   const [selected, setSelected] = useState(null) // birinchi tanlangan plitka
@@ -84,8 +86,8 @@ export default function WordMatch() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink to="/words">So'zlar</BackLink>
-      <PageHeader title="Moslashtirish" subtitle="So'zni tarjimasi bilan juftlang — iloji boricha tez!">
+      <BackLink to="/words">{t("So'zlar")}</BackLink>
+      <PageHeader title={t("Moslashtirish")} subtitle={t("So'zni tarjimasi bilan juftlang — iloji boricha tez!")}>
         <LevelBar
           value={level}
           onChange={(l) => {
@@ -113,7 +115,7 @@ export default function WordMatch() {
           </p>
           <p className="mt-1 font-semibold text-amber-500">+{XP.MATCH_DONE} XP</p>
           <Button className="mt-6" onClick={() => restart()}>
-            <Icon name="refresh" className="h-4 w-4" /> Yana o'ynash
+            <Icon name="refresh" className="h-4 w-4" /> {t("Yana o'ynash")}
           </Button>
         </Card>
       ) : (

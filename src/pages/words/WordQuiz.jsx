@@ -14,9 +14,11 @@ import { buildWordQuiz } from '../../utils/wordQuiz'
 import { useLevel } from '../../hooks/useLevel'
 import { saveReview } from '../../services/vocabService'
 import { reward, XP } from '../../services/rewardService'
+import { useT } from '../../hooks/useT'
 
 // "Tarjimani tanlang" testi: har javobdan keyin darhol natija ko'rsatiladi
 export default function WordQuiz() {
+  const { t } = useT()
   const [level, setLevel] = useLevel()
   const [questions, setQuestions] = useState(() => buildWordQuiz(wordsByLevel[level]))
   const [index, setIndex] = useState(0)
@@ -64,8 +66,8 @@ export default function WordQuiz() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <BackLink to="/words">So'zlar</BackLink>
-      <PageHeader title="So'z testi" subtitle="To'g'ri tarjimani tanlang">
+      <BackLink to="/words">{t("So'zlar")}</BackLink>
+      <PageHeader title={t("So'z testi")} subtitle={t("To'g'ri tarjimani tanlang")}>
         <LevelBar
           value={level}
           onChange={(l) => {

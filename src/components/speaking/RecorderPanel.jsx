@@ -3,10 +3,12 @@ import Icon from '../ui/Icon'
 import { useRecorder } from '../../hooks/useRecorder'
 import { useStopwatch } from '../../hooks/useStopwatch'
 import { formatTime } from '../../utils/quiz'
+import { useT } from '../../hooks/useT'
 
 // Ovoz yozish paneli: katta mikrofon tugmasi, sekundomer va qayta eshitish.
 // maxSeconds — shu vaqtdan keyin yozuv avtomatik to'xtaydi.
 export default function RecorderPanel({ maxSeconds = 60, onRecorded }) {
+  const { t } = useT()
   const { supported, recording, audioUrl, error, start, stop } = useRecorder()
   const elapsed = useStopwatch(recording)
 
@@ -21,7 +23,7 @@ export default function RecorderPanel({ maxSeconds = 60, onRecorded }) {
   if (!supported) {
     return (
       <p className="rounded-xl bg-slate-100 p-3 text-center text-sm text-slate-500 dark:bg-slate-800">
-        Bu brauzerda ovoz yozib bo'lmaydi — javobingizni baland ovozda ayting, taymerga qarab mashq qiling.
+        {t("Bu brauzerda ovoz yozib bo'lmaydi — javobingizni baland ovozda ayting, taymerga qarab mashq qiling.")}
       </p>
     )
   }
