@@ -51,7 +51,6 @@ export default [
   ["Grammatika", "Грамматика", "Grammar"],
   ["Mashq", "Практика", "Practice"],
   ["Testlar", "Тесты", "Tests"],
-  ["AI suhbat", "Чат с ИИ", "AI chat"],
   ["Daraja testi", "Тест уровня", "Placement test"],
   ["Listening", 0, 0],
   ["Writing", 0, 0],
@@ -148,9 +147,6 @@ export default [
   ["Bosing va gapiring", "Нажмите и говорите", "Tap and speak"],
   ["Brauzeringiz ovoz yozishni qo'llab-quvvatlamaydi.", "Ваш браузер не поддерживает запись голоса.", "Your browser does not support audio recording."],
   ["Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering.", "Нет доступа к микрофону. Разрешите его в настройках браузера.", "Microphone access was denied. Allow it in your browser settings."],
-  ["Mikrofonga ruxsat berilmadi.", "Нет доступа к микрофону.", "Microphone access was denied."],
-  ["Ovoz eshitilmadi. Qayta urinib ko'ring.", "Голос не слышен. Попробуйте ещё раз.", "No speech was heard. Please try again."],
-  ["Nutqni tanib bo'lmadi.", "Не удалось распознать речь.", "Speech could not be recognised."],
   // ── Natija kartasi
   ["Zo'r! 🎉", "Отлично! 🎉", "Great! 🎉"],
   ["Yaxshi! 💪", "Хорошо! 💪", "Good! 💪"],
@@ -158,8 +154,6 @@ export default [
   ["Yana bir bor", "Ещё раз", "Try again"],
   ["Boshqa rejim", "Другой режим", "Another mode"],
   // ── AI xizmati va mukofotlar
-  ["Internet aloqasi yo'q yoki server javob bermadi.", "Нет интернета или сервер не отвечает.", "No internet connection or the server did not respond."],
-  ["Server xatosi ({status})", "Ошибка сервера ({status})", "Server error ({status})"],
   ["+{amount} XP", 0, 0],
   ["Level {lvlAfter}!", "Уровень {lvlAfter}!", "Level {lvlAfter}!"],
   ["Yangi darajaga chiqdingiz 🎉", "Вы поднялись на новый уровень 🎉", "You reached a new level 🎉"],

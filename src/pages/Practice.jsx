@@ -14,7 +14,6 @@ const SKILLS = [
   { to: '/listening', icon: 'headphones', title: 'Listening', text: tx("Diktant"), color: 'from-sky-500 to-blue-600' },
   { to: '/writing', icon: 'pen', title: 'Writing', text: tx("Essay + tahlil"), color: 'from-violet-500 to-purple-600' },
   { to: '/speaking', icon: 'mic', title: 'Speaking', text: tx("Savol + yozuv"), color: 'from-rose-500 to-pink-600' },
-  { to: '/speaking/ai', icon: 'bolt', title: tx("AI suhbat"), text: tx("Jonli suhbat"), color: 'from-fuchsia-500 to-pink-600' },
   { to: '/grammar', icon: 'book', title: tx("Grammatika"), text: tx("Qo'llanma"), color: 'from-emerald-500 to-teal-600' },
   { to: '/placement', icon: 'target', title: tx("Daraja testi"), text: tx("CEFR + IELTS"), color: 'from-amber-500 to-orange-600' },
 ]
@@ -36,7 +35,7 @@ export default function Practice() {
     <div>
       <PageHeader title={t("Mashqlar")} subtitle={t("To'rtta ko'nikma va vaqtga qarshi testlar")} />
 
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {SKILLS.map((s) => (
           <Link key={s.to} to={s.to} className="group">
             <Card className="h-full !p-4 transition group-hover:-translate-y-0.5 group-hover:shadow-md">

@@ -78,14 +78,4 @@ export default [
   ["O'rtadan yuqori", "Выше среднего", "Upper-intermediate"],
   ["Ilg'or", "Продвинутый", "Advanced"],
   // ── AI stsenariylari
-  ["Erkin suhbat", "Свободный разговор", "Free conversation"],
-  ["Istalgan mavzuda gaplashing: sevimli mashg'ulot, maktab, kino...", "Говорите на любую тему: хобби, школа, кино...", "Talk about anything: hobbies, school, films..."],
-  ["IELTS Speaking imtihoni", "Экзамен IELTS Speaking", "IELTS Speaking exam"],
-  ["Examiner bilan Part 1 → Part 2 → Part 3 mock test", "Пробный тест с экзаменатором: Part 1 → Part 2 → Part 3", "A mock test with an examiner: Part 1 → Part 2 → Part 3"],
-  ["Ish suhbati", "Собеседование", "Job interview"],
-  ["Rekruter savollariga javob bering", "Отвечайте на вопросы рекрутёра", "Answer the recruiter's questions"],
-  ["Kafeda", "В кафе", "At the cafe"],
-  ["Ofitsiantga buyurtma bering", "Закажите еду у официанта", "Place an order with the waiter"],
-  ["Aeroport va mehmonxona", "Аэропорт и отель", "Airport and hotel"],
-  ["Ro'yxatdan o'tish, bagaj, xona band qilish", "Регистрация, багаж, бронирование номера", "Check-in, baggage, booking a room"],
 ]

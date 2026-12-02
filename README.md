@@ -17,11 +17,10 @@ Daraja aniqlash testi, so'z yodlash (flashcards), mashq testlari va natijalar pa
 | 🎧 **Listening** | Diktant: gapni eshitib yozing, so'zma-so'z tekshiruv (LCS algoritmi), sekin tezlik |
 | ✍️ **Writing** | IELTS uslubidagi 6 mavzu: taymer, so'z sanagich, avtomatik tahlil, bog'lovchi iboralar, o'z-o'zini tekshirish |
 | 🎤 **Speaking** | Part 1/2/3: savolni eshitish, javobni yozib olish va qayta tinglash, cue card uchun 1+2 daqiqa taymer |
-| 🤖 **AI suhbat** | Claude bilan ovozli suhbat (5 stsenariy: erkin, IELTS imtihon, ish suhbati, kafe, aeroport). Har bir gapdagi xato o'zbekcha izoh bilan tuzatiladi, oxirida taxminiy IELTS bahosi |
 | 📖 **Grammatika** | 8 mavzu: o'zbekcha tushuntirish, formula, misollar, keng tarqalgan xatolar |
 | ⚡ **XP va nishonlar** | Har bir mashq uchun XP, Level tizimi, 14 ta nishon, streak |
 | 📊 **Natijalar** | Grafiklar, 7 kunlik faollik, darajalar bo'yicha so'zlar |
-| 🌍 **3 til** | Interfeys o'zbekcha, ruscha va inglizcha: so'z tarjimalari, test izohlari, grammatika va AI javoblari ham tanlangan tilda |
+| 🌍 **3 til** | Interfeys o'zbekcha, ruscha va inglizcha: so'z tarjimalari, test izohlari va grammatika ham tanlangan tilda |
 | 🔐 **Akkaunt** | Login va parol bilan kirish: natijalar serverda saqlanadi, telefon va kompyuterda bir xil bo'ladi (ixtiyoriy) |
 | 👤 **Profil** | Maqsad, imtihon sanasi, zaxira nusxa (yuklab olish / tiklash), qorong'i rejim |
 
@@ -49,7 +48,6 @@ npm run lint     # kod sifatini tekshirish (ESLint)
 
 ```
 api/
-├── chat.js                 # LinguaUp AI suhbat (kalit faqat serverda)
 ├── telegram.js             # Telegram bot webhook
 ├── auth.js                 # akkaunt: register / login / logout
 ├── sync.js                 # natijalarni serverda saqlash
@@ -72,7 +70,6 @@ src/
 │   ├── home/               # TodayPlan, WordOfDay
 │   └── dashboard/          # StatCard, ScoreChart, WeekChart, BadgeGrid, GoalPicker
 ├── services/               # ⚠️ MA'LUMOT BILAN ISHLASH FAQAT SHU YERDA
-│   ├── aiService.js        # AI suhbat: faqat /api/chat ga murojaat qiladi
 │   ├── storage.js          # localStorage o'rami + zaxira (export/import)
 │   ├── vocabService.js     # so'zlar progressi (SRS) va saqlangan so'zlar
 │   ├── testService.js      # test va daraja testi natijalari
@@ -129,8 +126,7 @@ Lug'atlar: `src/i18n/dict/` (`ui-*.js`, `content-*.js` — qatorlar `[uz, ru, en
 ko'rinadi, sayt hech qachon bo'sh qolmaydi. **Tekshirish:** `npm run i18n` — yetishmayotgan tarjimalarni ko'rsatadi.
 
 **Yangi til qo'shish:** `src/i18n/core.js` dagi `LANGS` ga qo'shing, `dict/` ga yangi fayl yarating va qatorlarga yangi
-ustun qo'shing. So'zlarning tarjimasi — `src/data/wordsI18n.js`. AI javoblari ham tanlangan tilda yoziladi
-(`api/_lib/prompts.js` dagi `UI_LANGS`).
+ustun qo'shing. So'zlarning tarjimasi — `src/data/wordsI18n.js`..
 
 ## 🔌 Backendga o'tish (servislar)
 
@@ -148,35 +144,13 @@ chaqiradi. Shuning uchun ma'lumot saqlash usulini almashtirish oson (sync xizmat
 
 Klaviatura: `←` bilmayman · `Bo'sh joy` aylantirish · `→` bilaman.
 
-## 🤖 AI suhbatni yoqish
+## 🔑 Gemini kaliti (faqat Telegram bot uchun)
 
-AI suhbatdosh ikki xizmatdan biri bilan ishlaydi — **bittasining kaliti yetarli**:
-
-| Xizmat | Narxi | Muhit o'zgaruvchisi | Kalit qayerdan |
-|---|---|---|---|
-| **Google Gemini** | Bepul tarifi bor (kunlik limit bilan) | `GEMINI_API_KEY` | https://aistudio.google.com/apikey |
-| **Claude** (Anthropic) | Pullik | `ANTHROPIC_API_KEY` | https://console.anthropic.com → API Keys |
-
-Ikkalasi ham qo'yilsa, Gemini ishlatiladi (`AI_PROVIDER=claude` bilan Claude'ni tanlash mumkin).
-Gemini modelini `GEMINI_MODEL` bilan almashtirish mumkin (standart: `gemini-3.8-flash`).
-
-Kalit maxfiy, shuning uchun u brauzerga tushmaydi: brauzer `api/chat.js` server funksiyasiga
-murojaat qiladi, funksiya esa kalit bilan AI xizmatiga boradi.
-
-**Vercel'da:** Project → **Settings → Environment Variables** → `GEMINI_API_KEY` (yoki
-`ANTHROPIC_API_KEY`) → **Save** → **Deployments**'dan **Redeploy**.
-
-**Lokal kompyuterda:** `.env.example` dan nusxa olib `.env.local` yarating va kalitni qo'ying.
-`npm run dev` `/api/chat`ni ham ishga tushiradi. `.env.local` git'ga tushmaydi.
-
-Kalit qo'yilmasa, sayt ishlayveradi, faqat AI suhbatda "AI hali sozlanmagan" degan xabar chiqadi.
-
-**Bilish kerak:**
-- Gemini bepul tarifida kunlik/minutlik so'rovlar soni cheklangan va Google bepul tarifdagi
-  ma'lumotlardan o'z xizmatlarini yaxshilashda foydalanishi mumkin — shartlarni AI Studio'da o'qing.
-- Xarajat va suiiste'molni cheklash uchun bitta suhbatda 20 tadan ortiq xabar yuborib bo'lmaydi,
-  server tarixni 40 ta xabar bilan cheklaydi. Sayt ommaviy bo'lsa, rate limit qo'shish kerak.
-- Nutqni tanish (mikrofon tugmasi) Chrome, Edge va Safari'da ishlaydi; Firefox'da yozish mumkin.
+Veb-saytning o'zi AI'siz ishlaydi. `GEMINI_API_KEY` faqat Telegram botga kerak
+(https://aistudio.google.com/apikey, bepul tarifi bor). Kalit maxfiy: u Vercel'da
+**Settings → Environment Variables** da turadi va brauzerga tushmaydi. Lokal ishlatish uchun
+`.env.example` dan `.env.local` yarating (u git'ga tushmaydi). Model nomini `GEMINI_MODEL` bilan
+almashtirish mumkin; topilmasa, kod mavjud "flash" modelni o'zi tanlaydi.
 
 ## 📱 Telegram AI yordamchi bot
 
@@ -266,8 +240,6 @@ Rasmiy IELTS materiallaridan ko'chirilmagan. Daraja testi natijasi **taxminiy** 
 - [ ] Parolni email orqali tiklash yoki Google bilan kirish
 - [x] Listening, Writing, Speaking bo'limlari
 - [x] XP, level va nishonlar
-- [x] AI bilan ovozli Speaking suhbat (Gemini — bepul, yoki Claude)
-- [ ] Writing uchun AI baholash
 - [ ] Server funksiyaga rate limit
 - [ ] Haftalik reyting (leaderboard) — backend kerak
 - [ ] Ko'proq so'z to'plamlari va testlar

@@ -2,7 +2,6 @@
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
   "functions": {
     "api/telegram.js": { "maxDuration": 60 },
-    "api/chat.js": { "maxDuration": 60 },
     "api/reminders-tick.js": { "maxDuration": 60 }
   }
 }
