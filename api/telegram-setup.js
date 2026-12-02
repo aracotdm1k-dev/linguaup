@@ -17,16 +17,23 @@ export default async function handler(req, res) {
   const host = req.headers['x-forwarded-host'] || req.headers.host
   const url = `https://${host}/api/telegram`
   try {
-    await tg('setWebhook', { url, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true })
+    await tg('setWebhook', { url, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true })
     await tg('setMyCommands', {
       commands: [
+        { command: 'reminders', description: 'Eslatmalarim' },
+        { command: 'notes', description: 'Eslab qolganlarim' },
         { command: 'new', description: 'Yangi suhbat' },
         { command: 'help', description: 'Yordam' },
         { command: 'id', description: 'Telegram ID' },
       ],
     })
     const me = await tg('getMe', {})
-    return res.status(200).json({ ok: true, xabar: `Tayyor! @${me.username} endi ${url} orqali ishlaydi. Telegram'da botga /start yozing.` })
+    const tick = `https://${host}/api/reminders-tick?key=${secret}`
+    return res.status(200).json({
+      ok: true,
+      xabar: `Tayyor! @${me.username} endi ${url} orqali ishlaydi. Telegram'da botga /start yozing.`,
+      eslatmalar_uchun: `cron-job.org da har 1 daqiqada shu manzilni ochadigan vazifa yarating: ${tick}`,
+    })
   } catch (e) {
     return res.status(502).json({ ok: false, xato: e.message })
   }

@@ -50,7 +50,9 @@ api/
 ├── chat.js                 # LinguaUp AI suhbat (kalit faqat serverda)
 ├── telegram.js             # Telegram bot webhook
 ├── telegram-setup.js       # botni ulash (bir marta ochiladi)
-└── _lib/                   # prompts, gemini, claude, telegram, memory, errors
+├── reminders-tick.js       # har daqiqada: vaqti kelgan eslatmalarni yuborish
+└── _lib/                   # prompts, gemini, claude, telegram, memory, redis,
+                            #   reminders, phone (Twilio), time, errors
 src/
 ├── main.jsx / App.jsx      # kirish nuqtasi va marshrutlar (React Router)
 ├── pages/                  # sahifalar: Home, Landing, Welcome, Profile, Dashboard,
@@ -144,26 +146,42 @@ Kalit qo'yilmasa, sayt ishlayveradi, faqat AI suhbatda "AI hali sozlanmagan" deg
 
 ## 📱 Telegram AI yordamchi bot
 
-Shu loyihaning ichida shaxsiy AI yordamchi Telegram boti ham bor (`api/telegram.js`).
-U ham Gemini (`GEMINI_API_KEY`) bilan ishlaydi: matnli va ovozli xabarlarga javob beradi,
-suhbatni eslab qoladi va faqat egasiga xizmat qiladi.
+Shu loyihaning ichida shaxsiy AI yordamchi Telegram boti bor (`api/telegram.js`). U Gemini
+(`GEMINI_API_KEY`) bilan ishlaydi va faqat egasiga xizmat qiladi.
 
-**Sozlash:**
-1. Telegram'da **@BotFather** → `/newbot` → nom bering → **token** oladi.
-2. Vercel → **Settings → Environment Variables** ga qo'shing:
+**Imkoniyatlar** — oddiy tilda yoziladi, AI o'zi tushunadi (function calling):
+- 🔔 **Eslatmalar:** "ertaga soat 9 da matematika vazifasini eslat", "1 soatdan keyin suv ich"
+- 🔁 **Takrorlanuvchi:** "har kuni 7:00 da turishimni eslat", "har hafta..."
+- ⏰ **Budilnik rejimi:** ✅ *Bajardim* bosilmaguncha har 5 daqiqada qayta yozadi (3 marta), ⏰ *10 daqiqa keyin* tugmasi bor
+- 📞 **Telefon qo'ng'irog'i** (ixtiyoriy, Twilio — pullik): "...qo'ng'iroq ham qil"
+- 🧠 **Eslab qolish:** "eslab qol: Alining tug'ilgan kuni 15-mart" — keyingi suhbatlarda hisobga oladi
+- 💬 Savol-javob va 🎤 ovozli xabarlar
+
+**Buyruqlar:** `/reminders`, `/notes`, `/new`, `/help`, `/id`
+
+### Sozlash
+
+1. Telegram'da **@BotFather** → `/newbot` → **token** oling.
+2. **Ma'lumotlar bazasi (bepul):** Vercel → **Storage** → **Upstash (Redis)** → yarating va loyihaga
+   ulang. `KV_REST_API_URL`, `KV_REST_API_TOKEN` avtomatik qo'shiladi.
+3. Vercel → **Settings → Environment Variables**:
    - `TELEGRAM_BOT_TOKEN` — BotFather bergan token
    - `TELEGRAM_WEBHOOK_SECRET` — o'zingiz o'ylab topgan maxfiy so'z (faqat harf, raqam, `_`, `-`)
-   - `ALLOWED_USER_IDS` — hozircha bo'sh qoldiring (3-qadamda bilib olasiz)
-3. **Redeploy** qiling, so'ng brauzerda oching:
-   `https://SAYTINGIZ.vercel.app/api/telegram-setup?key=MAXFIY_SOZ` → "Tayyor!" chiqadi.
-4. Botga `/start` yozing — u sizning **Telegram ID** ingizni aytadi. Uni `ALLOWED_USER_IDS` ga
-   yozing (bir nechta bo'lsa vergul bilan) va yana **Redeploy** qiling.
+   - `ALLOWED_USER_IDS` — hozircha bo'sh qoldiring
+4. **Redeploy**, so'ng brauzerda: `https://SAYTINGIZ.vercel.app/api/telegram-setup?key=MAXFIY_SOZ`
+5. Botga `/start` yozing → Telegram ID ingizni `ALLOWED_USER_IDS` ga yozing → **Redeploy**.
+6. **Eslatmalar vaqtida kelishi uchun:** https://cron-job.org (bepul) → **Create cronjob** →
+   URL: `https://SAYTINGIZ.vercel.app/api/reminders-tick?key=MAXFIY_SOZ` → **Every 1 minute** → **Create**.
+   (Vercel'ning bepul tarifidagi cron kuniga faqat bir marta ishlagani uchun tashqi xizmat kerak.)
 
-**Doimiy xotira (ixtiyoriy):** Vercel → **Storage** → **Upstash (Redis)** → bepul baza yarating
-va loyihaga ulang. Vercel `KV_REST_API_URL` va `KV_REST_API_TOKEN` ni o'zi qo'shadi. Ulanmasa,
-bot suhbatni faqat bir necha daqiqa eslab qoladi.
+### Telefon qo'ng'irog'i (ixtiyoriy, pullik)
 
-**Buyruqlar:** `/new` — yangi suhbat, `/help` — yordam, `/id` — Telegram ID.
+Telegram botlar qo'ng'iroq qila olmaydi, shuning uchun **Twilio** ishlatiladi:
+https://twilio.com da ro'yxatdan o'ting (sinov krediti beriladi), telefon raqam oling va
+o'z raqamingizni **Verified Caller IDs** ga qo'shing. Voice → Settings → **Geo permissions** da
+O'zbekistonni yoqing. So'ng Vercel'ga qo'shing:
+`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` (Twilio raqami), `MY_PHONE_NUMBER` (`+998...`).
+Qo'ng'iroqda eslatma inglizcha ovozda o'qiladi.
 
 ## ☁️ Vercel'ga deploy qilish
 

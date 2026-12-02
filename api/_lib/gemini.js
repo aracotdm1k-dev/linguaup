@@ -27,14 +27,15 @@ async function discoverModel(ai) {
   return candidates[0]
 }
 
-// Bitta so'rov. schema berilsa — javob JSON formatida, bo'lmasa oddiy matn
-function request(ai, model, { system, contents, schema }) {
+// Bitta so'rov. schema berilsa — javob JSON formatida; tools berilsa — AI funksiya chaqirishi mumkin
+function request(ai, model, { system, contents, schema, tools }) {
   return ai.models.generateContent({
     model,
     contents,
     config: {
       systemInstruction: system,
       ...(schema && { responseMimeType: 'application/json', responseJsonSchema: schema }),
+      ...(tools && { tools: [{ functionDeclarations: tools }] }),
     },
   })
 }
@@ -69,6 +70,12 @@ export async function generate(params) {
       response = await request(ai, model, params)
     }
     const text = response.text
+    // tools bilan: matn va funksiya chaqiruvlari birga qaytariladi
+    if (params.tools) {
+      const calls = response.functionCalls ?? []
+      if (!text && !calls.length) throw new AiError(502, "AI javob bermadi. Boshqacha so'rab ko'ring.")
+      return { text: text ?? '', calls }
+    }
     if (!text) throw new AiError(502, "AI javob bermadi (filtr yoki bo'sh javob). Boshqacha so'rab ko'ring.")
     return text
   } catch (error) {
