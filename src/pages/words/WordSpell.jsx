@@ -15,12 +15,13 @@ import { useLevel } from '../../hooks/useLevel'
 import { saveReview } from '../../services/vocabService'
 import { reward, XP } from '../../services/rewardService'
 import { useT } from '../../hooks/useT'
+import { wordMeaning } from '../../utils/wordText'
 
 const COUNT = 10
 
 // Yozish rejimi: tarjimaga qarab inglizcha so'zni klaviaturada yozish
 export default function WordSpell() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [level, setLevel] = useLevel()
   const [round, setRound] = useState(0) // o'zgarsa — yangi so'zlar to'plami
   const words = useMemo(() => shuffle(wordsByLevel[level]).slice(0, COUNT), [level, round]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -95,7 +96,7 @@ export default function WordSpell() {
 
           <Card className="text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{t("Tarjima")}</p>
-            <p className="mt-1 text-3xl font-extrabold">{w.translation}</p>
+            <p className="mt-1 text-3xl font-extrabold">{wordMeaning(w, lang)}</p>
             {example && (
               <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm italic text-slate-600 dark:bg-slate-800 dark:text-slate-300" lang="en">
                 {example}

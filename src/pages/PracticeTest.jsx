@@ -13,6 +13,7 @@ import { prepareQuestions, grade, formatTime } from '../utils/quiz'
 import { saveTestResult } from '../services/testService'
 import { reward, XP } from '../services/rewardService'
 import { useT } from '../hooks/useT'
+import { tr } from '../i18n/core'
 
 // Test sahifasi 3 holatda bo'ladi: intro → running → done
 export default function PracticeTest() {
@@ -47,7 +48,7 @@ export default function PracticeTest() {
       percent: graded.percent,
       timeUsed,
     })
-    await reward(XP.TEST_DONE + graded.correct * XP.TEST_CORRECT, { label: `${test.title} yakunlandi` })
+    await reward(XP.TEST_DONE + graded.correct * XP.TEST_CORRECT, { label: tr("{title} yakunlandi", { title: tr(test.title) }) })
   }
 
   const type = TEST_TYPES[test.type]
@@ -57,11 +58,11 @@ export default function PracticeTest() {
       <Button to="/practice" variant="ghost" size="sm" className="-ml-3 mb-2">
         <Icon name="arrowLeft" className="h-4 w-4" /> {t("Testlar ro'yxati")}
       </Button>
-      <PageHeader title={test.title} subtitle={`${type.emoji} ${type.label} · ${test.level}`} />
+      <PageHeader title={t(test.title)} subtitle={`${type.emoji} ${t(type.label)} · ${test.level}`} />
 
       {phase === 'intro' && (
         <Card className="mx-auto max-w-xl">
-          <p className="text-slate-600 dark:text-slate-300">{test.description}</p>
+          <p className="text-slate-600 dark:text-slate-300">{t(test.description)}</p>
           <ul className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
             <li>📝 {test.questions.length} {t("ta savol, har birida bitta to'g'ri javob")}</li>
             <li>{t("⏱️ Vaqt:")} {Math.round(test.duration / 60)} {t("daqiqa — vaqt tugasa test avtomatik yakunlanadi")}</li>

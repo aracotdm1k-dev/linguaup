@@ -30,7 +30,7 @@ export default function WritingList() {
                     <Icon name="clock" className="h-3.5 w-3.5" /> {p.minutes} {t("daq")}
                   </span>
                 </div>
-                <h3 className="mt-3 font-bold">{p.title}</h3>
+                <h3 className="mt-3 font-bold">{t(p.title)}</h3>
                 <p className="mt-1 line-clamp-3 text-sm text-slate-500 dark:text-slate-400" lang="en">
                   {p.prompt}
                 </p>

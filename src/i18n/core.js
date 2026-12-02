@@ -9,21 +9,26 @@
 //
 // O'zgaruvchilar: t("Karta {n}/{total}", { n: 2, total: 10 })
 // ─────────────────────────────────────────────────────────────
-import ru from './dict/ru.js'
-import en from './dict/en.js'
-
 export const LANGS = [
   { code: 'uz', label: "O'zbekcha", short: 'UZ', flag: '🇺🇿' },
   { code: 'ru', label: 'Русский', short: 'RU', flag: '🇷🇺' },
   { code: 'en', label: 'English', short: 'EN', flag: '🇬🇧' },
 ]
 
-const dicts = { uz: {}, ru, en }
+// O'zbekcha — kalitning o'zi (lug'at shart emas). Ruscha va inglizcha lug'atlar
+// alohida fayllarda turadi va faqat tanlanganda yuklanadi (sayt tezroq ochiladi).
+const dicts = { uz: {}, ru: null, en: null }
+const loaders = { ru: () => import('./dict/ru.js'), en: () => import('./dict/en.js') }
 let current = 'uz'
+
+export async function loadDict(code) {
+  if (dicts[code] || !loaders[code]) return
+  dicts[code] = (await loaders[code]()).default
+}
 
 export const getLang = () => current
 export const setCurrentLang = (code) => {
-  if (dicts[code]) current = code
+  if (LANGS.some((l) => l.code === code)) current = code
 }
 
 const fill = (text, params) =>

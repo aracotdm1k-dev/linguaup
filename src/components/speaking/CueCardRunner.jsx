@@ -22,7 +22,7 @@ export default function CueCardRunner({ card, onDone }) {
           <p className="text-lg font-bold leading-snug" lang="en">
             {card.title}
           </p>
-          <SpeakButton text={t("{title} You should say: {p2}.", { title: card.title, p2: card.points.join(', ') })} label={t("Kartani eshitish")} className="shrink-0" />
+          <SpeakButton text={`${card.title} You should say: ${card.points.join(', ')}.`} label={t("Kartani eshitish")} className="shrink-0" />
         </div>
         <p className="mt-3 text-sm font-semibold text-slate-500" lang="en">
           You should say:

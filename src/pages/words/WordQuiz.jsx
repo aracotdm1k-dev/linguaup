@@ -15,12 +15,13 @@ import { useLevel } from '../../hooks/useLevel'
 import { saveReview } from '../../services/vocabService'
 import { reward, XP } from '../../services/rewardService'
 import { useT } from '../../hooks/useT'
+import { wordMeaning } from '../../utils/wordText'
 
 // "Tarjimani tanlang" testi: har javobdan keyin darhol natija ko'rsatiladi
 export default function WordQuiz() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [level, setLevel] = useLevel()
-  const [questions, setQuestions] = useState(() => buildWordQuiz(wordsByLevel[level]))
+  const [questions, setQuestions] = useState(() => buildWordQuiz(wordsByLevel[level], 10, lang))
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState(null) // tanlangan variant id
   const [correct, setCorrect] = useState(0)
@@ -28,7 +29,7 @@ export default function WordQuiz() {
   const [done, setDone] = useState(false)
 
   const restart = (l = level) => {
-    setQuestions(buildWordQuiz(wordsByLevel[l]))
+    setQuestions(buildWordQuiz(wordsByLevel[l], 10, lang))
     setIndex(0)
     setPicked(null)
     setCorrect(0)
@@ -110,7 +111,7 @@ export default function WordQuiz() {
           {picked && (
             <div className="flex items-center justify-between gap-3">
               <p className={`text-sm font-semibold ${picked === q.answerId ? 'text-emerald-600' : 'text-rose-600'}`}>
-                {picked === q.answerId ? t("To'g'ri! ✓") : `${q.word.word} — ${q.word.translation}`}
+                {picked === q.answerId ? t("To'g'ri! ✓") : `${q.word.word} — ${wordMeaning(q.word, lang)}`}
               </p>
               <Button onClick={next}>
                 {index + 1 < questions.length ? t("Keyingi") : t("Natija")}

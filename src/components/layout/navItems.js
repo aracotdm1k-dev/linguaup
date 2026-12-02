@@ -11,10 +11,10 @@ export const sidebarGroups = [
     ],
   },
   {
-    title: "O'rganish",
+    title: tx("O'rganish"),
     items: [
-      { to: '/words', label: "So'zlar", icon: 'cards' },
-      { to: '/dictionary', label: "Lug'atim", icon: 'star' },
+      { to: '/words', label: tx("So'zlar"), icon: 'cards' },
+      { to: '/dictionary', label: tx("Lug'atim"), icon: 'star' },
       { to: '/grammar', label: tx("Grammatika"), icon: 'book' },
     ],
   },
@@ -33,7 +33,7 @@ export const sidebarGroups = [
 
 export const mobileItems = [
   { to: '/', label: tx("Bugun"), icon: 'home' },
-  { to: '/words', label: "So'zlar", icon: 'cards' },
+  { to: '/words', label: tx("So'zlar"), icon: 'cards' },
   { to: '/practice', label: tx("Mashq"), icon: 'grid', match: ['/practice', '/listening', '/writing', '/speaking', '/placement', '/grammar'] },
   { to: '/dashboard', label: tx("Natijalar"), icon: 'chart' },
   { to: '/profile', label: tx("Profil"), icon: 'user' },

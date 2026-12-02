@@ -4,6 +4,7 @@ import Button from '../ui/Button'
 import { useT } from '../../hooks/useT'
 import { useAuth } from '../../hooks/useAuth'
 import { authErrorText } from '../../utils/authErrors'
+import { localeOf } from '../../utils/date'
 
 // Profil sahifasidagi akkaunt bo'limi: holat, qo'lda sinxronlash, chiqish
 export default function AccountCard() {
@@ -11,7 +12,7 @@ export default function AccountCard() {
   const { user, available, sync, logout, syncNow } = useAuth()
   const [busy, setBusy] = useState(false)
 
-  const time = (ms) => new Date(ms).toLocaleTimeString(lang === 'uz' ? 'uz-UZ' : lang === 'ru' ? 'ru-RU' : 'en-GB', { hour: '2-digit', minute: '2-digit' })
+  const time = (ms) => new Date(ms).toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit' })
 
   if (!user) {
     return (

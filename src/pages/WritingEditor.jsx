@@ -108,7 +108,7 @@ export default function WritingEditor() {
   return (
     <div>
       <BackLink to="/writing">{t("Writing")}</BackLink>
-      <PageHeader title={prompt.title} subtitle={t("{task} · {type} · kamida {minWords} so'z", { task: prompt.task, type: prompt.type, minWords: prompt.minWords })}>
+      <PageHeader title={t(prompt.title)} subtitle={t("{task} · {type} · kamida {minWords} so'z", { task: prompt.task, type: prompt.type, minWords: prompt.minWords })}>
         {started ? <Timer seconds={remaining} /> : <span className="text-sm text-slate-400">⏱️ {prompt.minutes}{t(":00 — yozishni boshlaganingizda ishga tushadi")}</span>}
       </PageHeader>
 
@@ -118,7 +118,7 @@ export default function WritingEditor() {
             <p className="font-medium leading-relaxed" lang="en">
               {prompt.prompt}
             </p>
-            <p className="mt-2 text-sm text-violet-800 dark:text-violet-200">💡 {prompt.tip}</p>
+            <p className="mt-2 text-sm text-violet-800 dark:text-violet-200">💡 {t(prompt.tip)}</p>
           </Card>
 
           <div>
@@ -159,7 +159,7 @@ export default function WritingEditor() {
             <div className="space-y-3">
               {linkingPhrases.map((g) => (
                 <div key={g.group}>
-                  <p className="mb-1 text-xs font-semibold text-slate-500">{g.group}</p>
+                  <p className="mb-1 text-xs font-semibold text-slate-500">{t(g.group)}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {g.items.map((it) => (
                       <button
@@ -191,8 +191,8 @@ export default function WritingEditor() {
                       className="mt-0.5 h-4 w-4 accent-brand-600"
                     />
                     <span>
-                      <span className="block text-[10px] font-bold uppercase text-slate-400">{c.group}</span>
-                      {c.text}
+                      <span className="block text-[10px] font-bold uppercase text-slate-400">{t(c.group)}</span>
+                      {t(c.text)}
                     </span>
                   </label>
                 </li>
@@ -216,11 +216,11 @@ function Feedback({ stats, minWords }) {
   if (stats.repeated.length) tips.push(t("Ko'p takrorlangan so'zlar: {p1}. Sinonim toping.", { p1: stats.repeated.map(([w, n]) => `${w} (${n})`).join(', ') }))
 
   const items = [
-    ["So'zlar", stats.words],
+    [t("So'zlar"), stats.words],
     [t("Gaplar"), stats.sentences],
     [t("Xatboshilar"), stats.paragraphs],
-    [t("O'rtacha gap uzunligi"), `${stats.avgSentence} so'z`],
-    ["Bog'lovchilar", stats.linkersUsed.length],
+    [t("O'rtacha gap uzunligi"), t("{n} so'z", { n: stats.avgSentence })],
+    [t("Bog'lovchilar"), stats.linkersUsed.length],
     [t("Turli so'zlar"), `${stats.uniqueRatio}%`],
   ]
 

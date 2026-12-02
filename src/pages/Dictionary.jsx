@@ -8,6 +8,7 @@ import { allWords, LEVELS } from '../data/words'
 import { getWordProgress, getSavedWords } from '../services/vocabService'
 import { LEARNED_BOX, MASTERED_BOX } from '../utils/srs'
 import { useT } from '../hooks/useT'
+import { wordMeaning } from '../utils/wordText'
 
 // So'z holati belgisi
 function Status({ box }) {
@@ -19,7 +20,7 @@ function Status({ box }) {
 }
 
 export default function Dictionary() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('saved')
   const [progress, setProgress] = useState({})
@@ -40,9 +41,9 @@ export default function Dictionary() {
       if (filter === 'saved' && !saved.includes(w.id)) return false
       if (filter === 'hard' && !(progress[w.id] && progress[w.id].box === 0)) return false
       if (LEVELS.includes(filter) && w.level !== filter) return false
-      return !q || w.word.toLowerCase().includes(q) || w.translation.toLowerCase().includes(q)
+      return !q || w.word.toLowerCase().includes(q) || wordMeaning(w, lang).toLowerCase().includes(q) || w.translation.toLowerCase().includes(q)
     })
-  }, [query, filter, saved, progress])
+  }, [query, filter, saved, progress, lang])
 
   const filters = [
     ['saved', t("⭐ Saqlangan ({length})", { length: saved.length })],
@@ -98,7 +99,7 @@ export default function Dictionary() {
                     <span className="text-[10px] font-bold text-slate-400">{w.level}</span>
                     <Status box={progress[w.id]?.box} />
                   </p>
-                  <p className="truncate text-sm text-slate-500 dark:text-slate-400">{w.translation}</p>
+                  <p className="truncate text-sm text-slate-500 dark:text-slate-400">{wordMeaning(w, lang)}</p>
                 </div>
                 <SpeakButton text={w.word} />
                 <SaveWordButton wordId={w.id} onChange={() => getSavedWords().then(setSaved)} />

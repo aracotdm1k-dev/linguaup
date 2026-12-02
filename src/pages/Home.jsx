@@ -40,7 +40,7 @@ export default function Home() {
       {/* Salomlashish */}
       <section className="rounded-3xl bg-gradient-to-br from-brand-600 via-brand-600 to-indigo-700 p-6 text-white sm:p-8">
         <p className="text-brand-100">{greeting()},</p>
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{profile.name || "Do'stim"}! 👋</h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{profile.name || t("Do'stim")}! 👋</h1>
         <div className="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
           <span className="rounded-full bg-white/15 px-3 py-1.5">🔥 {streak} {t("kun streak")}</span>
           <span className="rounded-full bg-white/15 px-3 py-1.5">{t("⚡ Bugun +")}{today.xp} XP</span>
@@ -59,7 +59,7 @@ export default function Home() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="space-y-5 lg:col-span-3">
+        <div className="min-w-0 space-y-5 lg:col-span-3">
           <TodayPlan today={today} goal={goal} dueCount={extra.due} />
           {!extra.placement && (
             <Card className="flex items-center gap-4">
@@ -77,7 +77,7 @@ export default function Home() {
           )}
         </div>
 
-        <div className="space-y-5 lg:col-span-2">
+        <div className="min-w-0 space-y-5 lg:col-span-2">
           <Card className="flex items-center gap-5">
             <ScoreRing percent={goalPercent} size={96} label={`${today.words}/${goal}`} />
             <div className="flex-1">

@@ -13,12 +13,12 @@ export default function TestCard({ test, best }) {
       <Card className="h-full transition group-hover:-translate-y-0.5 group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-brand-500">
         <div className="flex items-center justify-between text-xs font-semibold">
           <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            {type.emoji} {type.label}
+            {type.emoji} {t(type.label)}
           </span>
           <span className="text-brand-600 dark:text-brand-400">{test.level}</span>
         </div>
-        <h3 className="mt-3 font-bold">{test.title}</h3>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{test.description}</p>
+        <h3 className="mt-3 font-bold">{t(test.title)}</h3>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t(test.description)}</p>
         <div className="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1">
             <Icon name="clock" className="h-4 w-4" />

@@ -26,10 +26,10 @@ function StatsPills({ progress }) {
   if (!progress) return null
   return (
     <div className="flex items-center gap-1.5 text-sm font-bold">
-      <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400" title={t("Streak (ketma-ket kunlar)")}>
+      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-orange-50 px-2 py-1 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400" title={t("Streak (ketma-ket kunlar)")}>
         🔥 {progress.streak}
       </span>
-      <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400" title={t("Jami XP")}>
+      <span className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-amber-50 px-2 py-1 min-[400px]:flex text-amber-600 dark:bg-amber-500/10 dark:text-amber-400" title={t("Jami XP")}>
         <Icon name="bolt" className="h-3.5 w-3.5" /> {progress.totals.xp}
       </span>
     </div>

@@ -147,9 +147,9 @@ export default function Dashboard() {
                 .map((r) => (
                   <li key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{r.title}</p>
+                      <p className="truncate font-medium">{t(r.title)}</p>
                       <p className="text-xs text-slate-400">
-                        {TEST_TYPES[r.type]?.label} · {shortDate(r.date)}
+                        {t(TEST_TYPES[r.type]?.label)} · {shortDate(r.date)}
                       </p>
                     </div>
                     <span

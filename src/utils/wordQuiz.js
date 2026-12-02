@@ -1,8 +1,9 @@
 import { shuffle } from './srs'
+import { wordMeaning } from './wordText'
 
 // So'zlar ro'yxatidan "tarjimani tanlang" savollarini yasaydi.
 // Yo'nalish almashinadi: inglizcha → o'zbekcha, o'zbekcha → inglizcha.
-export function buildWordQuiz(words, count = 10) {
+export function buildWordQuiz(words, count = 10, lang = 'uz') {
   const picked = shuffle(words).slice(0, count)
   return picked.map((w, i) => {
     const toUzbek = i % 2 === 0
@@ -10,9 +11,9 @@ export function buildWordQuiz(words, count = 10) {
     const options = shuffle([w, ...distractors])
     return {
       word: w,
-      prompt: toUzbek ? w.word : w.translation,
-      promptLang: toUzbek ? 'en' : 'uz',
-      options: options.map((o) => ({ id: o.id, text: toUzbek ? o.translation : o.word })),
+      prompt: toUzbek ? w.word : wordMeaning(w, lang),
+      promptLang: toUzbek ? 'en' : lang,
+      options: options.map((o) => ({ id: o.id, text: toUzbek ? wordMeaning(o, lang) : o.word })),
       answerId: w.id,
     }
   })

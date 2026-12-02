@@ -13,24 +13,25 @@ import { saveMatchTime, getBestTimes } from '../../services/gameService'
 import { reward, XP } from '../../services/rewardService'
 import { useT } from '../../hooks/useT'
 import { tr } from '../../i18n/core'
+import { wordMeaning } from '../../utils/wordText'
 
 const PAIRS = 6
 
 // 12 ta plitka: 6 ta inglizcha so'z + ularning tarjimalari, aralashtirilgan
-function makeTiles(level) {
+function makeTiles(level, lang) {
   const words = shuffle(wordsByLevel[level]).slice(0, PAIRS)
   return shuffle(
     words.flatMap((w) => [
       { key: `${w.id}-en`, pair: w.id, text: w.word, lang: 'en' },
-      { key: `${w.id}-uz`, pair: w.id, text: w.translation, lang: 'uz' },
+      { key: `${w.id}-uz`, pair: w.id, text: wordMeaning(w, lang), lang },
     ]),
   )
 }
 
 export default function WordMatch() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [level, setLevel] = useLevel()
-  const [tiles, setTiles] = useState(() => makeTiles(level))
+  const [tiles, setTiles] = useState(() => makeTiles(level, lang))
   const [selected, setSelected] = useState(null) // birinchi tanlangan plitka
   const [matched, setMatched] = useState([]) // topilgan juftliklar (pair id)
   const [wrong, setWrong] = useState([]) // silkinayotgan plitkalar
@@ -61,7 +62,7 @@ export default function WordMatch() {
   }, [finished, result, startedAt, level])
 
   const restart = (l = level) => {
-    setTiles(makeTiles(l))
+    setTiles(makeTiles(l, lang))
     setSelected(null)
     setMatched([])
     setWrong([])
@@ -103,7 +104,7 @@ export default function WordMatch() {
           <Icon name="clock" className="h-4 w-4" /> {formatTime(elapsed)}
         </span>
         <span className="text-slate-500 dark:text-slate-400">
-          {best[level] != null ? `Rekord: ${formatTime(best[level])}` : t("Hali rekord yo'q")} · {matched.length}/{PAIRS}
+          {best[level] != null ? t("Rekord: {time}", { time: formatTime(best[level]) }) : t("Hali rekord yo'q")} · {matched.length}/{PAIRS}
         </span>
       </div>
 

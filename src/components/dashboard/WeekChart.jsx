@@ -1,19 +1,18 @@
 import { ResponsiveContainer, BarChart, Bar, XAxis, Tooltip, Cell } from 'recharts'
 import ChartTooltip from './ChartTooltip'
-import { addDays, dateKey } from '../../utils/date'
+import { addDays, dateKey, localeOf } from '../../utils/date'
 import { useT } from '../../hooks/useT'
-
-const WEEKDAYS = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'] // yakshanba, dushanba...
 
 // So'nggi 7 kunda yodlangan so'zlar (ustunli grafik).
 // Kunlik maqsadga yetgan kunlar yashil rangda.
 export default function WeekChart({ days, goal }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const weekday = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'short' })
   const today = new Date()
   const data = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(today, i - 6)
     const words = days[dateKey(d)]?.words ?? 0
-    return { label: i === 6 ? t("Bugun") : WEEKDAYS[d.getDay()], words }
+    return { label: i === 6 ? t("Bugun") : weekday.format(d), words }
   })
 
   return (

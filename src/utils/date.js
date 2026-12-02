@@ -33,3 +33,6 @@ export function shortDate(timestamp) {
   const d = new Date(timestamp)
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`
 }
+
+// Interfeys tili → brauzer "locale" kodi (hafta kunlari, vaqt formatlari uchun)
+export const localeOf = (lang) => ({ uz: 'uz-UZ', ru: 'ru-RU', en: 'en-GB' })[lang] ?? 'uz-UZ'

@@ -99,7 +99,7 @@ export default function Flashcards() {
       <Button to="/words" variant="ghost" size="sm" className="-ml-3 mb-2">
         <Icon name="arrowLeft" className="h-4 w-4" /> {t("So'zlar")}
       </Button>
-      <PageHeader title={t("Kartalar")} subtitle={t("{level} — {name} daraja", { level, name: LEVEL_INFO[level].name })} />
+      <PageHeader title={t("Kartalar")} subtitle={t("{level} — {name} daraja", { level, name: t(LEVEL_INFO[level].name) })} />
 
       <div className="space-y-4">
         <LevelPicker value={level} onChange={setLevel} stats={stats} />

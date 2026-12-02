@@ -14,12 +14,13 @@ import { useSpeech } from '../hooks/useSpeech'
 import { logActivity } from '../services/activityService'
 import { reward, XP } from '../services/rewardService'
 import { useT } from '../hooks/useT'
+import { wordMeaning } from '../utils/wordText'
 
 const ROUND = 5
 
 // Listening diktant: gapni eshitib, aynan yozib chiqish
 export default function Listening() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [level, setLevel] = useLevel()
   const [round, setRound] = useState(0)
   // Har bir so'zning misol gapi — tayyor original gaplar bazasi
@@ -152,7 +153,7 @@ export default function Listening() {
                 ))}
               </p>
               <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-                <b lang="en">{item.word}</b> — {item.translation}
+                <b lang="en">{item.word}</b> — {wordMeaning(item, lang)}
               </p>
             </Card>
           )}

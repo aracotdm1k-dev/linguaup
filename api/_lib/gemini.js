@@ -73,21 +73,21 @@ export async function generate(params) {
     // tools bilan: matn va funksiya chaqiruvlari birga qaytariladi
     if (params.tools) {
       const calls = response.functionCalls ?? []
-      if (!text && !calls.length) throw new AiError(502, "AI javob bermadi. Boshqacha so'rab ko'ring.")
+      if (!text && !calls.length) throw new AiError(502, "AI javob bermadi. Boshqacha so'rab ko'ring.", 'EMPTY')
       return { text: text ?? '', calls }
     }
-    if (!text) throw new AiError(502, "AI javob bermadi (filtr yoki bo'sh javob). Boshqacha so'rab ko'ring.")
+    if (!text) throw new AiError(502, "AI javob bermadi (filtr yoki bo'sh javob). Boshqacha so'rab ko'ring.", 'EMPTY')
     return text
   } catch (error) {
     if (error instanceof AiError) throw error
     if (error instanceof ApiError) {
       console.error('Gemini API error', model, error.status, error.message)
       const code = ` (kod ${error.status})`
-      if (error.status === 429) throw new AiError(429, "Bepul limit tugadi yoki juda tez so'rov yuborildi. Birozdan keyin urinib ko'ring." + code)
-      if (error.status === 401 || error.status === 403) throw new AiError(500, "Serverdagi Gemini kaliti noto'g'ri yoki ruxsat yo'q." + code)
-      if (isModelMissing(error)) throw new AiError(500, `Gemini modeli topilmadi: ${model}. Vercel'da GEMINI_MODEL ni tekshiring.` + code)
-      if (error.status === 503) throw new AiError(503, "AI hozir band. Bir ozdan keyin qayta urinib ko'ring." + code)
-      throw new AiError(502, "AI xizmatida xatolik. Birozdan keyin qayta urinib ko'ring." + code)
+      if (error.status === 429) throw new AiError(429, "Bepul limit tugadi yoki juda tez so'rov yuborildi. Birozdan keyin urinib ko'ring." + code, 'RATE_LIMITED', error.status)
+      if (error.status === 401 || error.status === 403) throw new AiError(500, "Serverdagi Gemini kaliti noto'g'ri yoki ruxsat yo'q." + code, 'KEY_INVALID', error.status)
+      if (isModelMissing(error)) throw new AiError(500, `Gemini modeli topilmadi: ${model}. Vercel'da GEMINI_MODEL ni tekshiring.` + code, 'MODEL_MISSING', error.status)
+      if (error.status === 503) throw new AiError(503, "AI hozir band. Bir ozdan keyin qayta urinib ko'ring." + code, 'BUSY', error.status)
+      throw new AiError(502, "AI xizmatida xatolik. Birozdan keyin qayta urinib ko'ring." + code, 'UPSTREAM', error.status)
     }
     throw error
   }

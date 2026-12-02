@@ -21,6 +21,8 @@ Daraja aniqlash testi, so'z yodlash (flashcards), mashq testlari va natijalar pa
 | 📖 **Grammatika** | 8 mavzu: o'zbekcha tushuntirish, formula, misollar, keng tarqalgan xatolar |
 | ⚡ **XP va nishonlar** | Har bir mashq uchun XP, Level tizimi, 14 ta nishon, streak |
 | 📊 **Natijalar** | Grafiklar, 7 kunlik faollik, darajalar bo'yicha so'zlar |
+| 🌍 **3 til** | Interfeys o'zbekcha, ruscha va inglizcha: so'z tarjimalari, test izohlari, grammatika va AI javoblari ham tanlangan tilda |
+| 🔐 **Akkaunt** | Login va parol bilan kirish: natijalar serverda saqlanadi, telefon va kompyuterda bir xil bo'ladi (ixtiyoriy) |
 | 👤 **Profil** | Maqsad, imtihon sanasi, zaxira nusxa (yuklab olish / tiklash), qorong'i rejim |
 
 > G'oyalar Duolingo (XP, streak, nishonlar), Quizlet (so'z o'rganish rejimlari) va British Council / IELTS
@@ -49,6 +51,8 @@ npm run lint     # kod sifatini tekshirish (ESLint)
 api/
 ├── chat.js                 # LinguaUp AI suhbat (kalit faqat serverda)
 ├── telegram.js             # Telegram bot webhook
+├── auth.js                 # akkaunt: register / login / logout
+├── sync.js                 # natijalarni serverda saqlash
 ├── telegram-setup.js       # botni ulash (bir marta ochiladi)
 ├── reminders-tick.js       # har daqiqada: vaqti kelgan eslatmalarni yuborish
 └── _lib/                   # prompts, gemini, claude, telegram, memory, redis,
@@ -77,31 +81,61 @@ src/
 │   ├── writingService.js   # essaylar va qoralamalar
 │   ├── profileService.js   # ism, maqsad, imtihon sanasi
 │   └── gameService.js      # moslashtirish o'yini rekordlari
-├── hooks/                  # useTheme, useTimer, useSpeech, useRecorder, useProgress, useLevel...
+├── i18n/                   # core.js (t, tr, tx), I18nProvider, dict/ (ru, en lug'atlari)
+├── context/                # AuthProvider (kirgan foydalanuvchi, sinxronlash)
+├── hooks/                  # useT, useAuth, useTheme, useTimer, useSpeech, useRecorder, useProgress, useLevel...
 ├── utils/                  # srs, quiz, cefr, dictation (LCS), textStats, levels, achievements...
 └── data/                   # words, practiceTests, placementTest, writingPrompts,
                             #   speakingQuestions, grammar — hammasi original kontent
 ```
 
-## 🔌 Backendga o'tish
+## 🔐 Akkaunt va serverda saqlash
 
-Komponentlar `localStorage` ga to'g'ridan-to'g'ri murojaat qilmaydi, faqat `src/services/` dagi
-**async** funksiyalarni chaqiradi. Backend tayyor bo'lganda faqat servis ichini almashtirasiz:
+Akkaunt **ixtiyoriy**: kirmasangiz, sayt avvalgidek natijalarni faqat brauzerda saqlaydi.
+Kirsangiz, natijalar serverga yoziladi va boshqa qurilmada ham ko'rinadi.
 
-```js
-// services/testService.js — hozir
-export async function getTestResults() {
-  return readJSON('test-results', [])
-}
+**Yoqish:** Vercel → **Storage** → **Upstash (Redis)** ulang (Telegram bot uchun ham shu baza kerak,
+bitta baza ikkalasiga yetadi). Qo'shimcha sozlama shart emas: `KV_REST_API_URL` va `KV_REST_API_TOKEN`
+ni Vercel o'zi qo'shadi. Baza ulanmagan bo'lsa, "Kirish" sahifasi shuni aytib turadi, sayt esa buzilmaydi.
 
-// keyin
-export async function getTestResults() {
-  const res = await fetch('/api/results')
-  return res.json()
-}
+**Qanday ishlaydi:**
+- `api/auth.js` — ro'yxatdan o'tish, kirish, chiqish. Parol `scrypt` bilan shifrlanadi (oddiy matn saqlanmaydi),
+  sessiya `HttpOnly` cookie'da (JavaScript o'qiy olmaydi), parol taxmin qilishga qarshi urinishlar soni cheklangan.
+- `api/sync.js` — natijalarni saqlash va olish. Ikki qurilma bir vaqtda o'zgartirsa, server to'qnashuvni aniqlaydi.
+- `src/services/syncService.js` — o'zgarish bo'lsa 1.5 soniyadan keyin serverga yuboradi; ochilganda serverdagini oladi.
+- `src/utils/merge.js` — ikki qurilma ma'lumotini **yo'qotmasdan** birlashtiradi (testlar, so'zlar, faollik, rekordlar).
+- Chiqqanda natijalar shu qurilmadan o'chadi (boshqa odam kirsa, ma'lumot aralashmasligi uchun), serverda qoladi.
+
+**Bilish kerak:** email so'ralmaydi, shuning uchun **parolni unutsa tiklab bo'lmaydi**. Bu keyingi qadam:
+email orqali tiklash yoki Google bilan kirish.
+
+## 🌍 Ko'p tillilik (uz / ru / en)
+
+Kodda matnning **o'zi (o'zbekcha)** kalit sifatida yoziladi, tarjimalar alohida lug'atlarda turadi:
+
+```jsx
+const { t } = useT()
+<h1>{t("Bugungi reja")}</h1>                              // oddiy matn
+t("Karta {n}/{total}", { n: 2, total: 10 })               // o'zgaruvchilar bilan
 ```
 
-Sahifalar va komponentlar o'zgarishsiz qoladi.
+| Qayerda | Nima ishlatiladi |
+|---|---|
+| React komponentida | `t("...")` — `useT()` hook'idan |
+| Servis yoki hook'da (React'siz) | `tr("...")` — `src/i18n/core.js` dan |
+| Ma'lumot fayllarida (`data/*.js`) | `tx("...")` bilan belgilanadi, komponentda `t(item.title)` |
+
+Lug'atlar: `src/i18n/dict/` (`ui-*.js`, `content-*.js` — qatorlar `[uz, ru, en]`). Tarjima topilmasa, o'zbekcha matn
+ko'rinadi, sayt hech qachon bo'sh qolmaydi. **Tekshirish:** `npm run i18n` — yetishmayotgan tarjimalarni ko'rsatadi.
+
+**Yangi til qo'shish:** `src/i18n/core.js` dagi `LANGS` ga qo'shing, `dict/` ga yangi fayl yarating va qatorlarga yangi
+ustun qo'shing. So'zlarning tarjimasi — `src/data/wordsI18n.js`. AI javoblari ham tanlangan tilda yoziladi
+(`api/_lib/prompts.js` dagi `UI_LANGS`).
+
+## 🔌 Backendga o'tish (servislar)
+
+Komponentlar `localStorage` ga to'g'ridan-to'g'ri murojaat qilmaydi, faqat `src/services/` dagi **async** funksiyalarni
+chaqiradi. Shuning uchun ma'lumot saqlash usulini almashtirish oson (sync xizmati `storage.js` o'zgarishlarini kuzatadi).
 
 ## 🧠 Spaced repetition qanday ishlaydi?
 
@@ -227,7 +261,9 @@ Rasmiy IELTS materiallaridan ko'chirilmagan. Daraja testi natijasi **taxminiy** 
 
 ## 🗺️ Keyingi qadamlar (g'oyalar)
 
-- [ ] Backend (Node.js/Express yoki Supabase) va foydalanuvchi akkauntlari
+- [x] Akkaunt va natijalarni serverda saqlash
+- [x] Interfeys 3 tilda (uz / ru / en)
+- [ ] Parolni email orqali tiklash yoki Google bilan kirish
 - [x] Listening, Writing, Speaking bo'limlari
 - [x] XP, level va nishonlar
 - [x] AI bilan ovozli Speaking suhbat (Gemini — bepul, yoki Claude)

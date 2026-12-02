@@ -1,12 +1,13 @@
 import SpeakButton from './SpeakButton'
 import { useT } from '../../hooks/useT'
+import { wordMeaning } from '../../utils/wordText'
 
 // Ikki tomonli karta. Old tomonda — so'z, orqada — tarjima va misol.
 // Aylanish CSS 3D transform bilan qilingan (index.css dagi yordamchi klasslar).
 // Diqqat: karta ichida talaffuz <button>i bor. HTMLda tugma ichida tugma bo'lishi
 // mumkin emas, shuning uchun kartaning o'zi role="button" li <div>.
 export default function Flashcard({ word, flipped, onFlip }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const face =
     'backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-3xl p-6 text-center shadow-lg ring-1'
 
@@ -50,7 +51,7 @@ export default function Flashcard({ word, flipped, onFlip }) {
           <p className="text-sm uppercase tracking-wider text-brand-100" lang="en">
             {word.word}
           </p>
-          <p className="mt-2 text-3xl font-bold sm:text-4xl">{word.translation}</p>
+          <p className="mt-2 text-3xl font-bold sm:text-4xl">{wordMeaning(word, lang)}</p>
           <div className="mt-6 flex items-start gap-2 rounded-2xl bg-white/10 px-4 py-3 text-left">
             <p className="italic text-brand-50" lang="en">
               “{word.example}”

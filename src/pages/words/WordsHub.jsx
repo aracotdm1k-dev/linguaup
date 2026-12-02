@@ -37,7 +37,7 @@ export default function WordsHub() {
         <Card className="!p-4">
           <div className="mb-2 flex justify-between text-sm">
             <span className="font-semibold">
-              {level} · {LEVEL_INFO[level].name}
+              {level} · {t(LEVEL_INFO[level].name)}
             </span>
             <span className="text-slate-500 dark:text-slate-400">
               {s.learned}/{s.total} {t("yodlangan ·")} {s.mastered} {t("mustahkam")}
@@ -58,7 +58,7 @@ export default function WordsHub() {
                 <h3 className="font-bold">{t(m.title)}</h3>
                 <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t(m.text)}</p>
                 {m.to === '/words/match' && best[level] != null && (
-                  <p className="mt-1 text-xs font-semibold text-amber-600">{t("Rekord (")}{level}): {formatTime(best[level])}</p>
+                  <p className="mt-1 text-xs font-semibold text-amber-600">{t("Rekord ({level}): {time}", { level, time: formatTime(best[level]) })}</p>
                 )}
               </div>
             </Card>

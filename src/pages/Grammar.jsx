@@ -30,7 +30,7 @@ export default function Grammar() {
                 >
                   <span>
                     <span className="block text-xs font-semibold text-brand-600 dark:text-brand-400">{topic.level}</span>
-                    <span className="font-bold">{topic.title}</span>
+                    <span className="font-bold">{t(topic.title)}</span>
                   </span>
                   <Icon name="arrowRight" className={`h-5 w-5 shrink-0 text-slate-400 transition ${isOpen ? 'rotate-90' : ''}`} />
                 </button>
@@ -38,7 +38,7 @@ export default function Grammar() {
 
               {isOpen && (
                 <div className="space-y-4 border-t border-slate-100 px-5 pb-5 pt-4 dark:border-slate-800">
-                  <p className="text-slate-700 dark:text-slate-300">{topic.explain}</p>
+                  <p className="text-slate-700 dark:text-slate-300">{t(topic.explain)}</p>
 
                   <div className="flex flex-wrap gap-2">
                     {topic.formula.map((f) => (
@@ -55,7 +55,7 @@ export default function Grammar() {
                           <p className="font-medium" lang="en">
                             {en}
                           </p>
-                          <p className="text-sm text-slate-500 dark:text-slate-400">{uz}</p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">{t(uz)}</p>
                         </div>
                         <SpeakButton text={en} className="!p-1.5" />
                       </li>
@@ -72,7 +72,7 @@ export default function Grammar() {
                   </div>
 
                   <p className="text-sm text-slate-500 dark:text-slate-400">
-                    🔎 <b>{t("Belgilar:")}</b> {topic.signals}
+                    🔎 <b>{t("Belgilar:")}</b> {t(topic.signals)}
                   </p>
 
                   <Button to={`/practice/${topic.testId}`} size="sm" variant="secondary">

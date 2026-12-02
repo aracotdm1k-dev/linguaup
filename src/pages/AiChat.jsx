@@ -7,6 +7,7 @@ import BackLink from '../components/ui/BackLink'
 import SpeakButton from '../components/flashcards/SpeakButton'
 import { aiScenarios } from '../data/aiScenarios'
 import { sendChat, getSpeakingReport } from '../services/aiService'
+import { aiErrorText } from '../utils/aiErrors'
 import { getLatestPlacement } from '../services/testService'
 import { logActivity } from '../services/activityService'
 import { reward, XP } from '../services/rewardService'
@@ -18,7 +19,7 @@ const MAX_USER_TURNS = 20 // bir sessiyadagi xabarlar chegarasi (xarajatni nazor
 const MIN_FOR_REPORT = 3
 
 export default function AiChat() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [scenario, setScenario] = useState(null)
   const [level, setLevel] = useState('B1')
   const [messages, setMessages] = useState([]) // { role, content, correction? }
@@ -59,7 +60,7 @@ export default function AiChat() {
     setLoading(true)
     try {
       // Serverga faqat role va content yuboriladi (tuzatishlar emas)
-      const data = await sendChat({ scenario: scenario.id, level, messages: next.map(({ role, content }) => ({ role, content })) })
+      const data = await sendChat({ scenario: scenario.id, level, lang, messages: next.map(({ role, content }) => ({ role, content })) })
       setMessages((list) => {
         const copy = [...list]
         copy[copy.length - 1] = { ...copy.at(-1), correction: data.correction } // tuzatish foydalanuvchi xabariga biriktiriladi
@@ -67,7 +68,7 @@ export default function AiChat() {
       })
       if (autoSpeak) speak(data.reply)
     } catch (e) {
-      setError(e.message)
+      setError(aiErrorText(t, e))
     } finally {
       setLoading(false)
     }
@@ -79,12 +80,12 @@ export default function AiChat() {
     setLoading(true)
     setError(null)
     try {
-      const data = await getSpeakingReport({ scenario: scenario.id, level, messages: messages.map(({ role, content }) => ({ role, content })) })
+      const data = await getSpeakingReport({ scenario: scenario.id, level, lang, messages: messages.map(({ role, content }) => ({ role, content })) })
       setReport(data)
       await logActivity('speaking')
       await reward(XP.SPEAKING_DONE + 10, { label: t("AI bilan suhbat yakunlandi") })
     } catch (e) {
-      setError(e.message)
+      setError(aiErrorText(t, e))
     } finally {
       setLoading(false)
     }
@@ -101,8 +102,8 @@ export default function AiChat() {
             <button key={s.id} type="button" onClick={() => begin(s)} className="group text-left">
               <Card className="h-full transition group-hover:-translate-y-0.5 group-hover:shadow-md">
                 <p className="text-3xl">{s.icon}</p>
-                <h3 className="mt-2 font-bold">{s.title}</h3>
-                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{s.text}</p>
+                <h3 className="mt-2 font-bold">{t(s.title)}</h3>
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t(s.text)}</p>
               </Card>
             </button>
           ))}
@@ -130,7 +131,7 @@ export default function AiChat() {
         </label>
       </div>
       <h1 className="mb-4 text-xl font-bold">
-        {scenario.icon} {scenario.title} <span className="text-sm font-medium text-slate-400">· {level}</span>
+        {scenario.icon} {t(scenario.title)} <span className="text-sm font-medium text-slate-400">· {level}</span>
       </h1>
 
       <div className="space-y-3" aria-live="polite">
@@ -151,7 +152,7 @@ export default function AiChat() {
                 <p>
                   ✏️ <span lang="en" className="font-semibold">{m.correction.corrected}</span>
                 </p>
-                <p className="mt-0.5 text-amber-800/80 dark:text-amber-200/80">{m.correction.tip_uz}</p>
+                <p className="mt-0.5 text-amber-800/80 dark:text-amber-200/80">{m.correction.tip}</p>
               </div>
             )}
             {m.correction && !m.correction.has_error && <p className="mt-1 text-xs text-emerald-600">{t("✓ Xatosiz")}</p>}
@@ -251,7 +252,7 @@ function ReportCard({ report, onRestart }) {
           </div>
         ))}
       </div>
-      <p>{report.summary_uz}</p>
+      <p>{report.summary}</p>
       <div>
         <h3 className="mb-1 font-bold text-emerald-600">{t("💪 Kuchli tomonlar")}</h3>
         <ul className="list-inside list-disc space-y-1 text-sm">{report.strengths.map((s) => <li key={s}>{s}</li>)}</ul>

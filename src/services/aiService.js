@@ -1,9 +1,9 @@
-import { tr } from '../i18n/core'
-
 // ─────────────────────────────────────────────────────────────
 // AI suhbat servisi: brauzer faqat o'zimizning /api/chat funksiyamizga
-// murojaat qiladi. Claude API kaliti brauzerga hech qachon tushmaydi.
+// murojaat qiladi. AI kaliti brauzerga hech qachon tushmaydi.
+// Xatolar kod bilan keladi (err.code) — utils/aiErrors.js ularni tilga o'giradi.
 // ─────────────────────────────────────────────────────────────
+import { tr } from '../i18n/core'
 
 async function post(body) {
   let res
@@ -14,19 +14,22 @@ async function post(body) {
       body: JSON.stringify(body),
     })
   } catch {
-    throw new Error(tr("Internet aloqasi yo'q yoki server javob bermadi."))
+    throw Object.assign(new Error(tr("Internet aloqasi yo'q yoki server javob bermadi.")), { code: 'NETWORK' })
   }
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || tr("Server xatosi ({status})", { status: res.status }))
+  if (!res.ok) {
+    throw Object.assign(new Error(data.error || tr('Server xatosi ({status})', { status: res.status })), { code: data.code, detail: data.detail })
+  }
   return data
 }
 
 // Keyingi javob + oxirgi gapdagi xato tuzatishi: { reply, correction }
-export function sendChat({ scenario, level, messages }) {
-  return post({ mode: 'chat', scenario, level, messages })
+// lang — foydalanuvchi interfeys tili: izohlar shu tilda yoziladi
+export function sendChat({ scenario, level, lang, messages }) {
+  return post({ mode: 'chat', scenario, level, lang, messages })
 }
 
 // Suhbat yakunidagi baho: { fluency, vocabulary, grammar, overall, strengths, improvements, ... }
-export function getSpeakingReport({ scenario, level, messages }) {
-  return post({ mode: 'report', scenario, level, messages })
+export function getSpeakingReport({ scenario, level, lang, messages }) {
+  return post({ mode: 'report', scenario, level, lang, messages })
 }

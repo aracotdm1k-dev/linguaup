@@ -24,7 +24,7 @@ export default function LevelPicker({ value, onChange, stats }) {
           >
             <span className="block text-base font-bold">{level}</span>
             <span className={`block text-[10px] sm:text-xs ${active ? 'text-brand-100' : 'text-slate-400'}`}>
-              {s ? `${s.learned}/${s.total}` : LEVEL_INFO[level].name}
+              {s ? `${s.learned}/${s.total}` : t(LEVEL_INFO[level].name)}
             </span>
           </button>
         )

@@ -15,7 +15,7 @@ const SKILLS = [
   { to: '/writing', icon: 'pen', title: 'Writing', text: tx("Essay + tahlil"), color: 'from-violet-500 to-purple-600' },
   { to: '/speaking', icon: 'mic', title: 'Speaking', text: tx("Savol + yozuv"), color: 'from-rose-500 to-pink-600' },
   { to: '/speaking/ai', icon: 'bolt', title: tx("AI suhbat"), text: tx("Jonli suhbat"), color: 'from-fuchsia-500 to-pink-600' },
-  { to: '/grammar', icon: 'book', title: tx("Grammatika"), text: "Qo'llanma", color: 'from-emerald-500 to-teal-600' },
+  { to: '/grammar', icon: 'book', title: tx("Grammatika"), text: tx("Qo'llanma"), color: 'from-emerald-500 to-teal-600' },
   { to: '/placement', icon: 'target', title: tx("Daraja testi"), text: tx("CEFR + IELTS"), color: 'from-amber-500 to-orange-600' },
 ]
 
@@ -65,7 +65,7 @@ export default function Practice() {
                 : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800'
             }`}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>

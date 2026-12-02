@@ -10,7 +10,7 @@
 //   ANTHROPIC_API_KEY → Claude (pullik)
 // Ikkalasi ham bo'lsa — Gemini. AI_PROVIDER=claude bilan Claude'ni tanlash mumkin.
 // ─────────────────────────────────────────────────────────────
-import { LEVELS, MAX_TURNS, MAX_CHARS, SCENARIOS, CHAT_SCHEMA, REPORT_SCHEMA, chatSystem, REPORT_SYSTEM, reportPrompt } from './_lib/prompts.js'
+import { LEVELS, MAX_TURNS, MAX_CHARS, SCENARIOS, CHAT_SCHEMA, REPORT_SCHEMA, chatSystem, reportSystem, reportPrompt, UI_LANGS } from './_lib/prompts.js'
 import { AiError } from './_lib/errors.js'
 import { askGemini } from './_lib/gemini.js'
 import { askClaude } from './_lib/claude.js'
@@ -37,34 +37,34 @@ function cleanMessages(raw) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: "Faqat POST so'rov qabul qilinadi." })
+  if (req.method !== 'POST') return res.status(405).json({ error: "Faqat POST so'rov qabul qilinadi.", code: 'BAD_REQUEST' })
 
   const ask = pickProvider()
   if (!ask) {
-    return res.status(503).json({ error: "AI hali sozlanmagan: serverda GEMINI_API_KEY yoki ANTHROPIC_API_KEY yo'q. README'dagi yo'riqnomani ko'ring." })
+    return res.status(503).json({ error: "AI hali sozlanmagan: serverda GEMINI_API_KEY yoki ANTHROPIC_API_KEY yo'q. README'dagi yo'riqnomani ko'ring.", code: 'NOT_CONFIGURED' })
   }
 
-  const { mode = 'chat', scenario = 'free', level = 'B1', messages } = req.body ?? {}
+  const { mode = 'chat', scenario = 'free', level = 'B1', lang = 'uz', messages } = req.body ?? {}
   const isReport = mode === 'report'
   const history = cleanMessages(messages)
   // Suhbatda oxirgi xabar foydalanuvchiniki bo'lishi kerak; baho uchun esa suhbat AI javobi bilan tugashi mumkin
   if (!history?.length || !history.some((m) => m.role === 'user') || (!isReport && history.at(-1).role !== 'user')) {
-    return res.status(400).json({ error: "Xabarlar noto'g'ri formatda." })
+    return res.status(400).json({ error: "Xabarlar noto'g'ri formatda.", code: 'BAD_REQUEST' })
   }
-  if (!SCENARIOS[scenario] || !LEVELS.includes(level)) return res.status(400).json({ error: "Noma'lum stsenariy yoki daraja." })
+  if (!SCENARIOS[scenario] || !LEVELS.includes(level) || !UI_LANGS[lang]) return res.status(400).json({ error: "Noma'lum stsenariy, daraja yoki til.", code: 'BAD_REQUEST' })
 
   try {
     const text = await ask({
       isReport,
-      system: isReport ? REPORT_SYSTEM : chatSystem(scenario, level),
+      system: isReport ? reportSystem(lang) : chatSystem(scenario, level, lang),
       messages: isReport ? [{ role: 'user', content: reportPrompt(scenario, level, history) }] : history,
       schema: isReport ? REPORT_SCHEMA : CHAT_SCHEMA,
     })
     return res.status(200).json(JSON.parse(text))
   } catch (error) {
-    if (error instanceof AiError) return res.status(error.status).json({ error: error.message })
-    if (error instanceof SyntaxError) return res.status(502).json({ error: "AI javobini o'qib bo'lmadi. Qayta urinib ko'ring." })
+    if (error instanceof AiError) return res.status(error.status).json({ error: error.message, code: error.code, detail: error.detail })
+    if (error instanceof SyntaxError) return res.status(502).json({ error: "AI javobini o'qib bo'lmadi. Qayta urinib ko'ring.", code: 'BAD_REPLY' })
     console.error(error)
-    return res.status(500).json({ error: 'Kutilmagan xatolik.' })
+    return res.status(500).json({ error: 'Kutilmagan xatolik.', code: 'UNEXPECTED' })
   }
 }

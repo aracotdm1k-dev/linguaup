@@ -28,9 +28,9 @@ export const CHAT_SCHEMA = {
       properties: {
         has_error: { type: 'boolean' },
         corrected: { type: 'string', description: "The learner's last message rewritten in correct, natural English. Empty if there was no error." },
-        tip_uz: { type: 'string', description: 'One short explanation of the main mistake, in Uzbek (Latin script). Empty if there was no error.' },
+        tip: { type: 'string', description: "One short explanation of the main mistake, in the learner's interface language. Empty if there was no error." },
       },
-      required: ['has_error', 'corrected', 'tip_uz'],
+      required: ['has_error', 'corrected', 'tip'],
       additionalProperties: false,
     },
   },
@@ -45,26 +45,28 @@ export const REPORT_SCHEMA = {
     vocabulary: { type: 'string', description: 'Estimated band for Lexical Resource' },
     grammar: { type: 'string', description: 'Estimated band for Grammatical Range and Accuracy' },
     overall: { type: 'string', description: 'Estimated overall band (pronunciation not assessed)' },
-    strengths: { type: 'array', items: { type: 'string' }, description: '2-3 strengths, in Uzbek' },
-    improvements: { type: 'array', items: { type: 'string' }, description: '2-4 concrete things to improve with an English example each, in Uzbek' },
+    strengths: { type: 'array', items: { type: 'string' }, description: "2-3 strengths, in the learner's interface language" },
+    improvements: { type: 'array', items: { type: 'string' }, description: "2-4 concrete things to improve with an English example each, in the learner's interface language" },
     useful_phrases: { type: 'array', items: { type: 'string' }, description: '3 English phrases the learner could have used' },
-    summary_uz: { type: 'string', description: 'Two or three encouraging sentences in Uzbek' },
+    summary: { type: 'string', description: "Two or three encouraging sentences in the learner's interface language" },
   },
-  required: ['fluency', 'vocabulary', 'grammar', 'overall', 'strengths', 'improvements', 'useful_phrases', 'summary_uz'],
+  required: ['fluency', 'vocabulary', 'grammar', 'overall', 'strengths', 'improvements', 'useful_phrases', 'summary'],
   additionalProperties: false,
 }
 
-export function chatSystem(scenario, level) {
+export const UI_LANGS = { uz: 'Uzbek (Latin script)', ru: 'Russian', en: 'English' }
+
+export function chatSystem(scenario, level, lang = 'uz') {
   return `${SCENARIOS[scenario]}
 
 The learner is a young person from Uzbekistan practising spoken English. Their level is about CEFR ${level}.
 - Write your reply in English at a level they can follow (simpler words for A1-A2, richer language for B2-C1).
 - Keep replies short: one to three sentences, usually ending with a question so they keep speaking. Their messages come from speech recognition, so ignore missing punctuation and capital letters.
-- In "correction", look only at the learner's latest message. Report real grammar or word-choice errors that a teacher would point out; do not flag punctuation, capitalisation or speech-recognition artefacts. Write tip_uz in Uzbek (Latin script), one sentence.
+- In "correction", look only at the learner's latest message. Report real grammar or word-choice errors that a teacher would point out; do not flag punctuation, capitalisation or speech-recognition artefacts. Write the tip in ${UI_LANGS[lang]}, one sentence.
 - Stay in your role and keep the conversation appropriate for students. If the learner writes in Uzbek or Russian, answer in simple English and encourage them to try in English.`
 }
 
-export const REPORT_SYSTEM = `You are an experienced IELTS Speaking examiner. Read the practice conversation and estimate the learner's speaking level from their messages only (labelled "user"). Pronunciation cannot be judged from text, so leave it out and estimate the overall band from the other three criteria. Be honest but encouraging: the learner is a teenager from Uzbekistan. Write feedback in Uzbek (Latin script) and keep English examples in English.`
+export const reportSystem = (lang = 'uz') => `You are an experienced IELTS Speaking examiner. Read the practice conversation and estimate the learner's speaking level from their messages only (labelled "user"). Pronunciation cannot be judged from text, so leave it out and estimate the overall band from the other three criteria. Be honest but encouraging: the learner is a teenager from Uzbekistan. Write the feedback in ${UI_LANGS[lang]} and keep English examples in English.`
 
 // Baho uchun butun suhbat bitta matnga aylantiriladi
 export function reportPrompt(scenario, level, history) {

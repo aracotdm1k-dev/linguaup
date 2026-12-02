@@ -1,3 +1,5 @@
+import { tx } from '../i18n/core'
+
 // ─────────────────────────────────────────────────────────────
 // So'zlar bazasi. Har bir yozuv: [so'z, transkripsiya, tarjima, misol gap]
 // Ixcham massiv shaklida yozilgan, pastda obyektlarga aylantiriladi.
@@ -7,11 +9,11 @@
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
 
 export const LEVEL_INFO = {
-  A1: { name: "Boshlang'ich", color: 'emerald' },
-  A2: { name: 'Elementar', color: 'teal' },
-  B1: { name: "O'rta", color: 'sky' },
-  B2: { name: "O'rtadan yuqori", color: 'indigo' },
-  C1: { name: 'Ilg\'or', color: 'violet' },
+  A1: { name: tx("Boshlang'ich"), color: 'emerald' },
+  A2: { name: tx("Elementar"), color: 'teal' },
+  B1: { name: tx("O'rta"), color: 'sky' },
+  B2: { name: tx("O'rtadan yuqori"), color: 'indigo' },
+  C1: { name: tx("Ilg'or"), color: 'violet' },
 }
 
 const raw = {

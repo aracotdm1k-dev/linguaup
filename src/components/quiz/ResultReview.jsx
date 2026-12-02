@@ -58,7 +58,7 @@ export default function ResultReview({ details }) {
                 {d.explanation && (
                   <p className="mt-1">
                     <span className="font-semibold">{t("Izoh:")} </span>
-                    {d.explanation}
+                    {t(d.explanation)}
                   </p>
                 )}
               </div>

@@ -1,14 +1,16 @@
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import ChartTooltip from './ChartTooltip'
 import { shortDate } from '../../utils/date'
+import { useT } from '../../hooks/useT'
 
 // Test natijalari tarixi grafigi (foizda).
 // Ranglar "currentColor" orqali Tailwind klassidan olinadi — dark mode'da ham to'g'ri ko'rinadi.
 export default function ScoreChart({ results }) {
+  const { t } = useT()
   const data = results.map((r, i) => ({
     n: i + 1,
     percent: r.percent,
-    title: r.title,
+    title: t(r.title),
     date: shortDate(r.date),
   }))
 

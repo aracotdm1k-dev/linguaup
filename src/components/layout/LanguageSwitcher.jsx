@@ -14,7 +14,7 @@ export default function LanguageSwitcher({ compact = false }) {
           aria-checked={l.code === lang}
           onClick={() => setLang(l.code)}
           title={l.label}
-          className={`rounded-lg px-2 py-1 text-xs font-bold transition ${
+          className={`rounded-lg px-1.5 py-1 text-xs font-bold transition sm:px-2 ${
             l.code === lang ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'
           }`}
         >
