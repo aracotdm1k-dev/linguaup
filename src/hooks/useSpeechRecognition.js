@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tr } from '../i18n/core'
 
 // ─────────────────────────────────────────────────────────────
 // Nutqni matnga aylantirish (Web Speech API — SpeechRecognition).
@@ -34,9 +35,9 @@ export function useSpeechRecognition({ lang = 'en-US', onFinal } = {}) {
       setInterim(finalText || text)
     }
     rec.onerror = (e) => {
-      if (e.error === 'not-allowed') setError('Mikrofonga ruxsat berilmadi.')
-      else if (e.error === 'no-speech') setError("Ovoz eshitilmadi. Qayta urinib ko'ring.")
-      else if (e.error !== 'aborted') setError('Nutqni tanib bo\'lmadi.')
+      if (e.error === 'not-allowed') setError(tr("Mikrofonga ruxsat berilmadi."))
+      else if (e.error === 'no-speech') setError(tr("Ovoz eshitilmadi. Qayta urinib ko'ring."))
+      else if (e.error !== 'aborted') setError(tr("Nutqni tanib bo'lmadi."))
     }
     rec.onend = () => {
       setListening(false)

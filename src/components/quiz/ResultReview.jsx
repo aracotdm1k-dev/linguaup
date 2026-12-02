@@ -17,8 +17,8 @@ export default function ResultReview({ details }) {
         <h2 className="text-lg font-bold">{t("Javoblar tahlili")}</h2>
         <div className="flex rounded-xl bg-slate-100 p-1 text-sm dark:bg-slate-800">
           {[
-            [true, `Xatolar (${mistakes.length})`],
-            [false, `Hammasi (${details.length})`],
+            [true, t("Xatolar ({length})", { length: mistakes.length })],
+            [false, t("Hammasi ({length})", { length: details.length })],
           ].map(([value, label]) => (
             <button
               key={label}

@@ -11,12 +11,13 @@ import { getVocabStats } from '../../services/vocabService'
 import { getBestTimes } from '../../services/gameService'
 import { formatTime } from '../../utils/quiz'
 import { useT } from '../../hooks/useT'
+import { tx } from '../../i18n/core'
 
 const MODES = [
-  { to: '/words/cards', icon: 'cards', color: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400', title: 'Kartalar', text: "Aylanuvchi kartalar va spaced repetition — asosiy yodlash usuli" },
-  { to: '/words/quiz', icon: 'test', color: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', title: 'Test', text: "To'g'ri tarjimani tanlang — 10 ta savol, javoblar ketma-ketligi (streak)" },
-  { to: '/words/spell', icon: 'pen', color: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400', title: 'Yozish', text: "Tarjimaga qarab inglizcha so'zni yozing — imloni mustahkamlaydi" },
-  { to: '/words/match', icon: 'bolt', color: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400', title: 'Moslashtirish', text: "6 juft so'zni vaqtga qarshi moslashtiring va rekordingizni yangilang" },
+  { to: '/words/cards', icon: 'cards', color: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400', title: tx("Kartalar"), text: tx("Aylanuvchi kartalar va spaced repetition — asosiy yodlash usuli") },
+  { to: '/words/quiz', icon: 'test', color: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', title: 'Test', text: tx("To'g'ri tarjimani tanlang — 10 ta savol, javoblar ketma-ketligi (streak)") },
+  { to: '/words/spell', icon: 'pen', color: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400', title: tx("Yozish"), text: tx("Tarjimaga qarab inglizcha so'zni yozing — imloni mustahkamlaydi") },
+  { to: '/words/match', icon: 'bolt', color: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400', title: tx("Moslashtirish"), text: tx("6 juft so'zni vaqtga qarshi moslashtiring va rekordingizni yangilang") },
 ]
 
 export default function WordsHub() {
@@ -54,8 +55,8 @@ export default function WordsHub() {
                 <Icon name={m.icon} />
               </div>
               <div>
-                <h3 className="font-bold">{m.title}</h3>
-                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{m.text}</p>
+                <h3 className="font-bold">{t(m.title)}</h3>
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t(m.text)}</p>
                 {m.to === '/words/match' && best[level] != null && (
                   <p className="mt-1 text-xs font-semibold text-amber-600">{t("Rekord (")}{level}): {formatTime(best[level])}</p>
                 )}

@@ -89,11 +89,11 @@ export default function PracticeTest() {
             <ScoreRing percent={result.percent} />
             <div className="flex-1">
               <h2 className="text-xl font-bold">
-                {result.percent >= 80 ? 'Zo\'r natija! 🎉' : result.percent >= 50 ? 'Yaxshi, davom eting! 💪' : "Mashq qilishda davom eting 📚"}
+                {result.percent >= 80 ? t("Zo'r natija! 🎉") : result.percent >= 50 ? t("Yaxshi, davom eting! 💪") : t("Mashq qilishda davom eting 📚")}
               </h2>
               <p className="mt-1 text-slate-500 dark:text-slate-400">
                 {result.total} {t("ta savoldan")} <b className="text-slate-800 dark:text-slate-100">{result.correct}</b> {t("tasiga to'g'ri javob berdingiz.")}
-                {result.timeUsed != null && ` Sarflangan vaqt: ${formatTime(result.timeUsed)}.`}
+                {result.timeUsed != null && ` ${t("Sarflangan vaqt: {time}.", { time: formatTime(result.timeUsed) })}`}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <Button onClick={start}>

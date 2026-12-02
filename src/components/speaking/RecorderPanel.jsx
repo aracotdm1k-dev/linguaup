@@ -34,7 +34,7 @@ export default function RecorderPanel({ maxSeconds = 60, onRecorded }) {
         type="button"
         onClick={recording ? stop : start}
         aria-pressed={recording}
-        aria-label={recording ? "Yozishni to'xtatish" : 'Javobni yozib olish'}
+        aria-label={recording ? t("Yozishni to'xtatish") : t("Javobni yozib olish")}
         className={`grid h-16 w-16 place-items-center rounded-full text-white shadow-lg transition hover:scale-105 ${
           recording ? 'animate-pulse bg-rose-600 shadow-rose-600/30' : 'bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-500/30'
         }`}
@@ -42,7 +42,7 @@ export default function RecorderPanel({ maxSeconds = 60, onRecorded }) {
         <Icon name={recording ? 'stop' : 'mic'} className="h-7 w-7" />
       </button>
       <p className="text-sm font-medium tabular-nums text-slate-500 dark:text-slate-400">
-        {recording ? `● Yozilmoqda ${formatTime(elapsed)} / ${formatTime(maxSeconds)}` : audioUrl ? 'Javobingizni eshiting:' : 'Bosing va gapiring'}
+        {recording ? t("● Yozilmoqda {p1} / {p2}", { p1: formatTime(elapsed), p2: formatTime(maxSeconds) }) : audioUrl ? t("Javobingizni eshiting:") : t("Bosing va gapiring")}
       </p>
       {audioUrl && !recording && <audio controls src={audioUrl} className="w-full max-w-sm" />}
       {error && <p className="text-sm text-rose-600">{error}</p>}

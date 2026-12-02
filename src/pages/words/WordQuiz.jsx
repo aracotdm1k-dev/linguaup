@@ -53,7 +53,7 @@ export default function WordQuiz() {
       setPicked(null)
     } else {
       setDone(true)
-      await reward(correct * XP.WORD_PRACTICE + 5, { label: "So'z testi yakunlandi" })
+      await reward(correct * XP.WORD_PRACTICE + 5, { label: t("So'z testi yakunlandi") })
     }
   }
 
@@ -91,7 +91,7 @@ export default function WordQuiz() {
 
           <Card className="py-8 text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {q.promptLang === 'en' ? "O'zbekcha tarjimasi qaysi?" : 'Inglizchasi qaysi?'}
+              {q.promptLang === 'en' ? t("O'zbekcha tarjimasi qaysi?") : t("Inglizchasi qaysi?")}
             </p>
             <div className="mt-2 flex items-center justify-center gap-1">
               <p className="text-3xl font-extrabold" lang={q.promptLang}>
@@ -110,10 +110,10 @@ export default function WordQuiz() {
           {picked && (
             <div className="flex items-center justify-between gap-3">
               <p className={`text-sm font-semibold ${picked === q.answerId ? 'text-emerald-600' : 'text-rose-600'}`}>
-                {picked === q.answerId ? "To'g'ri! ✓" : `${q.word.word} — ${q.word.translation}`}
+                {picked === q.answerId ? t("To'g'ri! ✓") : `${q.word.word} — ${q.word.translation}`}
               </p>
               <Button onClick={next}>
-                {index + 1 < questions.length ? 'Keyingi' : 'Natija'}
+                {index + 1 < questions.length ? t("Keyingi") : t("Natija")}
                 <Icon name="arrowRight" className="h-4 w-4" />
               </Button>
             </div>

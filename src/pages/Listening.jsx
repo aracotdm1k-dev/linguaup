@@ -138,7 +138,7 @@ export default function Listening() {
           {result && (
             <Card className={result.perfect ? '!bg-emerald-50 dark:!bg-emerald-500/10' : ''}>
               <p className="mb-2 text-sm font-semibold">
-                {result.perfect ? "Mukammal! Hammasi to'g'ri ✓" : `Aniqlik: ${result.accuracy}%`}
+                {result.perfect ? t("Mukammal! Hammasi to'g'ri ✓") : t("Aniqlik: {accuracy}%", { accuracy: result.accuracy })}
               </p>
               {/* To'g'ri so'zlar yashil, tushib qolgan yoki xato so'zlar qizil */}
               <p className="text-lg leading-relaxed" lang="en">
@@ -160,7 +160,7 @@ export default function Listening() {
           <div className="flex gap-2">
             {result ? (
               <Button className="flex-1" onClick={next}>
-                {index + 1 < sentences.length ? 'Keyingi gap' : 'Natija'} <Icon name="arrowRight" className="h-4 w-4" />
+                {index + 1 < sentences.length ? t("Keyingi gap") : t("Natija")} <Icon name="arrowRight" className="h-4 w-4" />
               </Button>
             ) : (
               <Button className="flex-1" onClick={check} disabled={!text.trim()}>

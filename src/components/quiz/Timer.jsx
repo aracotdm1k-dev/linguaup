@@ -1,8 +1,10 @@
 import Icon from '../ui/Icon'
 import { formatTime } from '../../utils/quiz'
+import { useT } from '../../hooks/useT'
 
 // Taymer ko'rinishi. Oxirgi 1 daqiqada qizil rangga o'tadi.
 export default function Timer({ seconds }) {
+  const { t } = useT()
   const urgent = seconds <= 60
   return (
     <div
@@ -12,7 +14,7 @@ export default function Timer({ seconds }) {
           : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
       }`}
       role="timer"
-      aria-label={`Qolgan vaqt: ${formatTime(seconds)}`}
+      aria-label={t("Qolgan vaqt: {p1}", { p1: formatTime(seconds) })}
     >
       <Icon name="clock" className="h-4 w-4" />
       {formatTime(seconds)}

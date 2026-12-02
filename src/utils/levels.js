@@ -1,3 +1,5 @@
+import { tx, tr } from '../i18n/core'
+
 // ─────────────────────────────────────────────────────────────
 // XP → foydalanuvchi darajasi (Level).
 // Har keyingi darajaga o'tish uchun oldingisidan 100 XP ko'proq kerak:
@@ -13,5 +15,5 @@ export function levelFromXP(xp) {
   return { level, current: xp - start, needed: next - start, total: xp }
 }
 
-const TITLES = ['Yangi boshlovchi', 'Izlanuvchi', "O'quvchi", 'Bilimdon', 'Tajribali', 'Usta', 'Ekspert', 'Afsona']
-export const levelTitle = (level) => TITLES[Math.min(level - 1, TITLES.length - 1)]
+const TITLES = [tx("Yangi boshlovchi"), tx("Izlanuvchi"), tx("O'quvchi"), tx("Bilimdon"), tx("Tajribali"), tx("Usta"), tx("Ekspert"), tx("Afsona")]
+export const levelTitle = (level) => tr(TITLES[Math.min(level - 1, TITLES.length - 1)])

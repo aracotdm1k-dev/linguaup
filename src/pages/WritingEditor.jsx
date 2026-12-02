@@ -28,7 +28,7 @@ export default function WritingEditor() {
   const total = (prompt?.minutes ?? 0) * 60
   const remaining = useTimer(total, {
     running: started && !finished,
-    onExpire: () => toast({ kind: 'info', title: '⏰ Vaqt tugadi', text: "Imtihonda shu yerda to'xtardingiz. Xohlasangiz, yakunlang." }),
+    onExpire: () => toast({ kind: 'info', title: t("⏰ Vaqt tugadi"), text: t("Imtihonda shu yerda to'xtardingiz. Xohlasangiz, yakunlang.") }),
   })
 
   // Saqlangan qoralamani yuklash
@@ -75,7 +75,7 @@ export default function WritingEditor() {
     })
     setFinished(essay)
     window.scrollTo(0, 0)
-    await reward(XP.WRITING_DONE, { label: 'Essay yakunlandi' })
+    await reward(XP.WRITING_DONE, { label: t("Essay yakunlandi") })
   }
 
   const enough = stats.words >= prompt.minWords
@@ -108,7 +108,7 @@ export default function WritingEditor() {
   return (
     <div>
       <BackLink to="/writing">{t("Writing")}</BackLink>
-      <PageHeader title={prompt.title} subtitle={`${prompt.task} · ${prompt.type} · kamida ${prompt.minWords} so'z`}>
+      <PageHeader title={prompt.title} subtitle={t("{task} · {type} · kamida {minWords} so'z", { task: prompt.task, type: prompt.type, minWords: prompt.minWords })}>
         {started ? <Timer seconds={remaining} /> : <span className="text-sm text-slate-400">⏱️ {prompt.minutes}{t(":00 — yozishni boshlaganingizda ishga tushadi")}</span>}
       </PageHeader>
 
@@ -147,7 +147,7 @@ export default function WritingEditor() {
           <Feedback stats={stats} minWords={prompt.minWords} />
 
           <Button size="lg" className="w-full" onClick={finish} disabled={stats.words < 50}>
-            {stats.words < 50 ? `Yakunlash uchun kamida 50 so'z yozing` : 'Yakunlash va saqlash'}
+            {stats.words < 50 ? t("Yakunlash uchun kamida 50 so'z yozing") : t("Yakunlash va saqlash")}
           </Button>
         </div>
 
@@ -209,19 +209,19 @@ export default function WritingEditor() {
 function Feedback({ stats, minWords }) {
   const { t } = useT()
   const tips = []
-  if (stats.words > 0 && stats.words < minWords) tips.push(`Yana ${minWords - stats.words} ta so'z kerak — imtihonda kam so'z uchun ball tushiriladi.`)
-  if (stats.words > 80 && stats.paragraphs < 3) tips.push("Matnni xatboshilarga bo'ling (bo'sh qator bilan): kirish, asosiy qismlar, xulosa.")
-  if (stats.words > 80 && stats.linkersUsed.length < 3) tips.push("Ko'proq bog'lovchilar ishlating: However, Moreover, For example...")
-  if (stats.avgSentence > 28) tips.push("Gaplaringiz juda uzun — ba'zilarini ikkiga bo'ling.")
-  if (stats.repeated.length) tips.push(`Ko'p takrorlangan so'zlar: ${stats.repeated.map(([w, n]) => `${w} (${n})`).join(', ')}. Sinonim toping.`)
+  if (stats.words > 0 && stats.words < minWords) tips.push(t("Yana {p1} ta so'z kerak — imtihonda kam so'z uchun ball tushiriladi.", { p1: minWords - stats.words }))
+  if (stats.words > 80 && stats.paragraphs < 3) tips.push(t("Matnni xatboshilarga bo'ling (bo'sh qator bilan): kirish, asosiy qismlar, xulosa."))
+  if (stats.words > 80 && stats.linkersUsed.length < 3) tips.push(t("Ko'proq bog'lovchilar ishlating: However, Moreover, For example..."))
+  if (stats.avgSentence > 28) tips.push(t("Gaplaringiz juda uzun — ba'zilarini ikkiga bo'ling."))
+  if (stats.repeated.length) tips.push(t("Ko'p takrorlangan so'zlar: {p1}. Sinonim toping.", { p1: stats.repeated.map(([w, n]) => `${w} (${n})`).join(', ') }))
 
   const items = [
     ["So'zlar", stats.words],
-    ['Gaplar', stats.sentences],
-    ['Xatboshilar', stats.paragraphs],
-    ["O'rtacha gap uzunligi", `${stats.avgSentence} so'z`],
+    [t("Gaplar"), stats.sentences],
+    [t("Xatboshilar"), stats.paragraphs],
+    [t("O'rtacha gap uzunligi"), `${stats.avgSentence} so'z`],
     ["Bog'lovchilar", stats.linkersUsed.length],
-    ["Turli so'zlar", `${stats.uniqueRatio}%`],
+    [t("Turli so'zlar"), `${stats.uniqueRatio}%`],
   ]
 
   return (

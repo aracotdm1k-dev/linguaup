@@ -74,12 +74,12 @@ export function Sidebar() {
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2" aria-label={t("Asosiy menyu")}>
         {sidebarGroups.map((group) => (
           <div key={group.title}>
-            <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.title}</p>
+            <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t(group.title)}</p>
             <div className="space-y-0.5">
               {group.items.map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/practice' || item.to === '/speaking'} className={linkCls}>
                   <Icon name={item.icon} className="h-[18px] w-[18px]" />
-                  {item.label}
+                  {t(item.label)}
                 </NavLink>
               ))}
             </div>
@@ -127,7 +127,7 @@ export function BottomNav() {
               }
             >
               <Icon name={item.icon} className="h-5 w-5" />
-              {item.label}
+              {t(item.label)}
             </NavLink>
           )
         })}

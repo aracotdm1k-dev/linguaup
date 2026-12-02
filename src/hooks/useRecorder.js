@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tr } from '../i18n/core'
 
 // ─────────────────────────────────────────────────────────────
 // Mikrofon orqali ovoz yozish (MediaRecorder API).
@@ -14,7 +15,7 @@ export function useRecorder() {
 
   const start = async () => {
     setError(null)
-    if (!supported) return setError("Brauzeringiz ovoz yozishni qo'llab-quvvatlamaydi.")
+    if (!supported) return setError(tr("Brauzeringiz ovoz yozishni qo'llab-quvvatlamaydi."))
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const rec = new MediaRecorder(stream)
@@ -32,7 +33,7 @@ export function useRecorder() {
       recorderRef.current = rec
       setRecording(true)
     } catch {
-      setError("Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering.")
+      setError(tr("Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering."))
     }
   }
 

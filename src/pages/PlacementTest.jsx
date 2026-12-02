@@ -54,7 +54,7 @@ export default function PlacementTest() {
       correct: graded.correct,
       total: graded.total,
     })
-    await reward(XP.PLACEMENT_DONE + graded.correct, { label: 'Daraja testi yakunlandi' })
+    await reward(XP.PLACEMENT_DONE + graded.correct, { label: t("Daraja testi yakunlandi") })
   }
 
   // Tavsiya etilgan darajadagi so'zlarni yodlashga o'tish

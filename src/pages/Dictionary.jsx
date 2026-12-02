@@ -45,15 +45,15 @@ export default function Dictionary() {
   }, [query, filter, saved, progress])
 
   const filters = [
-    ['saved', `⭐ Saqlangan (${saved.length})`],
-    ['hard', '😓 Qiyin'],
-    ['all', 'Hammasi'],
+    ['saved', t("⭐ Saqlangan ({length})", { length: saved.length })],
+    ['hard', t("😓 Qiyin")],
+    ['all', t("Hammasi")],
     ...LEVELS.map((l) => [l, l]),
   ]
 
   return (
     <div>
-      <PageHeader title={t("Mening lug'atim")} subtitle={`${allWords.length} ta so'z · yulduzcha bilan o'zingizga saqlang`} />
+      <PageHeader title={t("Mening lug'atim")} subtitle={t("{length} ta so'z · yulduzcha bilan o'zingizga saqlang", { length: allWords.length })} />
 
       <div className="relative mb-3">
         <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -84,7 +84,7 @@ export default function Dictionary() {
 
       {list.length === 0 ? (
         <Card className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-          {filter === 'saved' ? "Hali so'z saqlamagansiz. Kartalarda ⭐ ni bosing." : filter === 'hard' ? "Qiyin so'zlar yo'q — barakalla!" : 'Hech narsa topilmadi.'}
+          {filter === 'saved' ? t("Hali so'z saqlamagansiz. Kartalarda ⭐ ni bosing.") : filter === 'hard' ? t("Qiyin so'zlar yo'q — barakalla!") : t("Hech narsa topilmadi.")}
         </Card>
       ) : (
         <Card className="!p-0">

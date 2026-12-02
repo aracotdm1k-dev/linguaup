@@ -23,7 +23,7 @@ export default function Flashcard({ word, flipped, onFlip }) {
             onFlip()
           }
         }}
-        aria-label={flipped ? "Kartani orqaga qaytarish" : "Tarjimani ko'rish uchun aylantirish"}
+        aria-label={flipped ? t("Kartani orqaga qaytarish") : t("Tarjimani ko'rish uchun aylantirish")}
         className={`preserve-3d relative h-full w-full cursor-pointer rounded-3xl transition-transform duration-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 ${
           flipped ? 'rotate-y-180' : ''
         }`}

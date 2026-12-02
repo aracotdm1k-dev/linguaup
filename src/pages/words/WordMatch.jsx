@@ -12,6 +12,7 @@ import { useLevel } from '../../hooks/useLevel'
 import { saveMatchTime, getBestTimes } from '../../services/gameService'
 import { reward, XP } from '../../services/rewardService'
 import { useT } from '../../hooks/useT'
+import { tr } from '../../i18n/core'
 
 const PAIRS = 6
 
@@ -56,7 +57,7 @@ export default function WordMatch() {
     if (!finished || result) return
     const time = Math.max(1, Math.round((Date.now() - startedAt) / 1000))
     saveMatchTime(level, time).then((record) => setResult({ time, record }))
-    reward(XP.MATCH_DONE, { label: "Moslashtirish o'yini" })
+    reward(XP.MATCH_DONE, { label: tr("Moslashtirish o'yini") })
   }, [finished, result, startedAt, level])
 
   const restart = (l = level) => {
@@ -102,7 +103,7 @@ export default function WordMatch() {
           <Icon name="clock" className="h-4 w-4" /> {formatTime(elapsed)}
         </span>
         <span className="text-slate-500 dark:text-slate-400">
-          {best[level] != null ? `Rekord: ${formatTime(best[level])}` : 'Hali rekord yo\'q'} · {matched.length}/{PAIRS}
+          {best[level] != null ? `Rekord: ${formatTime(best[level])}` : t("Hali rekord yo'q")} · {matched.length}/{PAIRS}
         </span>
       </div>
 
@@ -111,7 +112,7 @@ export default function WordMatch() {
           <p className="text-5xl">{result.record ? '🏆' : '⏱️'}</p>
           <h2 className="mt-3 text-2xl font-bold">{formatTime(result.time)}</h2>
           <p className="mt-1 text-slate-500 dark:text-slate-400">
-            {result.record ? 'Yangi rekord! Ajoyib natija.' : `Rekordingiz: ${formatTime(best[level])}. Yana urinib ko'ring!`}
+            {result.record ? t("Yangi rekord! Ajoyib natija.") : t("Rekordingiz: {p1}. Yana urinib ko'ring!", { p1: formatTime(best[level]) })}
           </p>
           <p className="mt-1 font-semibold text-amber-500">+{XP.MATCH_DONE} XP</p>
           <Button className="mt-6" onClick={() => restart()}>

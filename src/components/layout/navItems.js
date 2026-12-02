@@ -1,11 +1,13 @@
+import { tx } from '../../i18n/core'
+
 // Navigatsiya bandlari bitta joyda.
 // sidebar — kompyuterdagi yon panel guruhlari; mobile — telefondagi pastki 5 ta band.
 export const sidebarGroups = [
   {
-    title: 'Asosiy',
+    title: tx("Asosiy"),
     items: [
-      { to: '/', label: 'Bugun', icon: 'home' },
-      { to: '/dashboard', label: 'Natijalar', icon: 'chart' },
+      { to: '/', label: tx("Bugun"), icon: 'home' },
+      { to: '/dashboard', label: tx("Natijalar"), icon: 'chart' },
     ],
   },
   {
@@ -13,26 +15,26 @@ export const sidebarGroups = [
     items: [
       { to: '/words', label: "So'zlar", icon: 'cards' },
       { to: '/dictionary', label: "Lug'atim", icon: 'star' },
-      { to: '/grammar', label: 'Grammatika', icon: 'book' },
+      { to: '/grammar', label: tx("Grammatika"), icon: 'book' },
     ],
   },
   {
-    title: 'Mashq',
+    title: tx("Mashq"),
     items: [
-      { to: '/practice', label: 'Testlar', icon: 'test' },
+      { to: '/practice', label: tx("Testlar"), icon: 'test' },
       { to: '/listening', label: 'Listening', icon: 'headphones' },
       { to: '/writing', label: 'Writing', icon: 'pen' },
       { to: '/speaking', label: 'Speaking', icon: 'mic' },
-      { to: '/speaking/ai', label: 'AI suhbat', icon: 'bolt' },
-      { to: '/placement', label: 'Daraja testi', icon: 'target' },
+      { to: '/speaking/ai', label: tx("AI suhbat"), icon: 'bolt' },
+      { to: '/placement', label: tx("Daraja testi"), icon: 'target' },
     ],
   },
 ]
 
 export const mobileItems = [
-  { to: '/', label: 'Bugun', icon: 'home' },
+  { to: '/', label: tx("Bugun"), icon: 'home' },
   { to: '/words', label: "So'zlar", icon: 'cards' },
-  { to: '/practice', label: 'Mashq', icon: 'grid', match: ['/practice', '/listening', '/writing', '/speaking', '/placement', '/grammar'] },
-  { to: '/dashboard', label: 'Natijalar', icon: 'chart' },
-  { to: '/profile', label: 'Profil', icon: 'user' },
+  { to: '/practice', label: tx("Mashq"), icon: 'grid', match: ['/practice', '/listening', '/writing', '/speaking', '/placement', '/grammar'] },
+  { to: '/dashboard', label: tx("Natijalar"), icon: 'chart' },
+  { to: '/profile', label: tx("Profil"), icon: 'user' },
 ]

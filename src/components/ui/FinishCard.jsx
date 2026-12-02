@@ -12,7 +12,7 @@ export default function FinishCard({ correct, total, xp, onRetry, backTo = '/wor
     <Card className="flex flex-col items-center gap-4 py-8 text-center">
       <ScoreRing percent={percent} label={`${correct}/${total}`} />
       <div>
-        <h2 className="text-xl font-bold">{percent >= 80 ? "Zo'r! 🎉" : percent >= 50 ? 'Yaxshi! 💪' : 'Mashq qilishda davom eting 📚'}</h2>
+        <h2 className="text-xl font-bold">{percent >= 80 ? t("Zo'r! 🎉") : percent >= 50 ? t("Yaxshi! 💪") : t("Mashq qilishda davom eting 📚")}</h2>
         {xp > 0 && <p className="mt-1 font-semibold text-amber-500">+{xp} XP</p>}
         {extra}
       </div>

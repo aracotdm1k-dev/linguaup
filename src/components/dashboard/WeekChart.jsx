@@ -13,7 +13,7 @@ export default function WeekChart({ days, goal }) {
   const data = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(today, i - 6)
     const words = days[dateKey(d)]?.words ?? 0
-    return { label: i === 6 ? 'Bugun' : WEEKDAYS[d.getDay()], words }
+    return { label: i === 6 ? t("Bugun") : WEEKDAYS[d.getDay()], words }
   })
 
   return (

@@ -62,7 +62,7 @@ export default function QuizRunner({ questions, duration = 0, passage, onFinish 
               key={q.id}
               type="button"
               onClick={() => setIndex(i)}
-              aria-label={`${i + 1}-savol${answers[i] !== null ? ' (javob berilgan)' : ''}`}
+              aria-label={answers[i] !== null ? t("{n}-savol (javob berilgan)", { n: i + 1 }) : t("{n}-savol", { n: i + 1 })}
               aria-current={i === index ? 'step' : undefined}
               className={`h-8 w-8 rounded-lg text-xs font-semibold transition ${
                 i === index

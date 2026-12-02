@@ -60,16 +60,16 @@ export default function Dashboard() {
           icon="🔥"
           label={t("Streak")}
           value={activity.streak}
-          hint={activity.streak > 0 ? 'kun ketma-ket' : 'Bugun boshlang!'}
+          hint={activity.streak > 0 ? t("kun ketma-ket") : t("Bugun boshlang!")}
           accent="text-orange-500"
         />
-        <StatCard icon="🧠" label={t("Yodlangan so'zlar")} value={vocab.learned} hint={`${vocab.mastered} tasi mustahkam`} />
+        <StatCard icon="🧠" label={t("Yodlangan so'zlar")} value={vocab.learned} hint={t("{mastered} tasi mustahkam", { mastered: vocab.mastered })} />
         <StatCard icon="📝" label={t("Testlar")} value={results.length} hint={t("topshirilgan")} accent="text-indigo-500" />
         <StatCard
           icon="🎯"
           label={t("O'rtacha natija")}
           value={avg != null ? `${avg}%` : '—'}
-          hint={placement ? `Daraja: ${placement.level} · IELTS ~${placement.band}` : 'Daraja testi topshirilmagan'}
+          hint={placement ? t("Daraja: {level} · IELTS ~{band}", { level: placement.level, band: placement.band }) : t("Daraja testi topshirilmagan")}
           accent={avg == null ? 'text-slate-400' : avg >= 80 ? 'text-emerald-500' : avg >= 50 ? 'text-amber-500' : 'text-rose-500'}
         />
       </div>

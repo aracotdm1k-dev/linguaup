@@ -1,3 +1,5 @@
+import { tr } from '../i18n/core'
+
 // ─────────────────────────────────────────────────────────────
 // AI suhbat servisi: brauzer faqat o'zimizning /api/chat funksiyamizga
 // murojaat qiladi. Claude API kaliti brauzerga hech qachon tushmaydi.
@@ -12,10 +14,10 @@ async function post(body) {
       body: JSON.stringify(body),
     })
   } catch {
-    throw new Error("Internet aloqasi yo'q yoki server javob bermadi.")
+    throw new Error(tr("Internet aloqasi yo'q yoki server javob bermadi."))
   }
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Server xatosi (${res.status})`)
+  if (!res.ok) throw new Error(data.error || tr("Server xatosi ({status})", { status: res.status }))
   return data
 }
 

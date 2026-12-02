@@ -10,11 +10,12 @@ import { part1Topics, cueCards, speakingPhrases } from '../data/speakingQuestion
 import { logActivity } from '../services/activityService'
 import { reward, XP } from '../services/rewardService'
 import { useT } from '../hooks/useT'
+import { tx } from '../i18n/core'
 
 const PARTS = [
-  [1, 'Part 1', 'Shaxsiy savollar'],
+  [1, 'Part 1', tx("Shaxsiy savollar")],
   [2, 'Part 2', 'Cue card'],
-  [3, 'Part 3', 'Muhokama'],
+  [3, 'Part 3', tx("Muhokama")],
 ]
 
 export default function Speaking() {
@@ -28,7 +29,7 @@ export default function Speaking() {
   const complete = async () => {
     setDone(true)
     await logActivity('speaking')
-    await reward(XP.SPEAKING_DONE, { label: 'Speaking mashqi' })
+    await reward(XP.SPEAKING_DONE, { label: t("Speaking mashqi") })
   }
 
   const restart = (patch = {}) => {
@@ -70,8 +71,8 @@ export default function Speaking() {
               part === n ? 'bg-rose-600 text-white shadow-md shadow-rose-600/20' : 'bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'
             }`}
           >
-            <span className="block font-bold">{label}</span>
-            <span className={`block text-[11px] ${part === n ? 'text-rose-100' : 'text-slate-400'}`}>{sub}</span>
+            <span className="block font-bold">{t(label)}</span>
+            <span className={`block text-[11px] ${part === n ? 'text-rose-100' : 'text-slate-400'}`}>{t(sub)}</span>
           </button>
         ))}
       </div>

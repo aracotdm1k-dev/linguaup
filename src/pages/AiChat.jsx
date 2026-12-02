@@ -82,7 +82,7 @@ export default function AiChat() {
       const data = await getSpeakingReport({ scenario: scenario.id, level, messages: messages.map(({ role, content }) => ({ role, content })) })
       setReport(data)
       await logActivity('speaking')
-      await reward(XP.SPEAKING_DONE + 10, { label: 'AI bilan suhbat yakunlandi' })
+      await reward(XP.SPEAKING_DONE + 10, { label: t("AI bilan suhbat yakunlandi") })
     } catch (e) {
       setError(e.message)
     } finally {
@@ -187,7 +187,7 @@ export default function AiChat() {
                 onClick={mic.listening ? mic.stop : mic.start}
                 disabled={loading || userTurns >= MAX_USER_TURNS}
                 aria-pressed={mic.listening}
-                aria-label={mic.listening ? "Tinglashni to'xtatish" : 'Gapirish'}
+                aria-label={mic.listening ? t("Tinglashni to'xtatish") : t("Gapirish")}
                 className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-md transition disabled:opacity-50 ${
                   mic.listening ? 'animate-pulse bg-rose-600' : 'bg-gradient-to-br from-rose-500 to-pink-600 hover:scale-105'
                 }`}
@@ -201,7 +201,7 @@ export default function AiChat() {
               disabled={loading || userTurns >= MAX_USER_TURNS}
               lang="en"
               aria-label={t("Xabar")}
-              placeholder={mic.supported ? 'Gapiring yoki yozing...' : 'Inglizcha yozing...'}
+              placeholder={mic.supported ? t("Gapiring yoki yozing...") : t("Inglizcha yozing...")}
               className="h-12 min-w-0 flex-1 rounded-full border-0 bg-white px-5 shadow-sm outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 dark:bg-slate-900 dark:ring-slate-800"
             />
             <Button type="submit" disabled={!input.trim() || loading} className="h-12 !rounded-full" aria-label={t("Yuborish")}>
@@ -217,7 +217,7 @@ export default function AiChat() {
               onClick={finish}
               disabled={userTurns < MIN_FOR_REPORT || loading}
               className="font-semibold text-brand-600 disabled:text-slate-400 dark:text-brand-400"
-              title={userTurns < MIN_FOR_REPORT ? `Baho uchun kamida ${MIN_FOR_REPORT} ta javob bering` : ''}
+              title={userTurns < MIN_FOR_REPORT ? t("Baho uchun kamida {MIN_FOR_REPORT} ta javob bering", { MIN_FOR_REPORT }) : ''}
             >
               {t("Yakunlash va baho olish →")}
             </button>

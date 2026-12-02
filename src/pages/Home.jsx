@@ -83,7 +83,7 @@ export default function Home() {
             <div className="flex-1">
               <p className="font-bold">{t("Kunlik maqsad")}</p>
               <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
-                {today.words >= goal ? 'Bajarildi! Ajoyib 🎉' : `Yana ${goal - today.words} ta so'z`}
+                {today.words >= goal ? t("Bajarildi! Ajoyib 🎉") : t("Yana {p1} ta so'z", { p1: goal - today.words })}
               </p>
               <LevelBadge level={progress.level} compact />
             </div>

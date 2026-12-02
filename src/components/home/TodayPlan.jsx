@@ -10,14 +10,14 @@ export default function TodayPlan({ today, goal, dueCount }) {
     {
       to: '/words/cards',
       icon: 'cards',
-      title: "So'z yodlash",
-      text: dueCount > 0 ? `${dueCount} ta so'z takrorlashni kutyapti` : `Kunlik maqsad: ${goal} ta so'z`,
+      title: t("So'z yodlash"),
+      text: dueCount > 0 ? t("{dueCount} ta so'z takrorlashni kutyapti", { dueCount }) : t("Kunlik maqsad: {goal} ta so'z", { goal }),
       done: today.words >= goal,
       progress: `${Math.min(today.words, goal)}/${goal}`,
     },
-    { to: '/practice', icon: 'test', title: 'Bitta test', text: 'Grammatika, lug\'at yoki reading', done: today.tests >= 1 },
-    { to: '/listening', icon: 'headphones', title: 'Listening diktant', text: "5 ta gapni eshitib yozing", done: today.listening >= 5, progress: `${Math.min(today.listening, 5)}/5` },
-    { to: '/speaking', icon: 'mic', title: 'Speaking', text: 'Bitta savolga 1 daqiqa javob', done: today.speaking >= 1 },
+    { to: '/practice', icon: 'test', title: t("Bitta test"), text: t("Grammatika, lug'at yoki reading"), done: today.tests >= 1 },
+    { to: '/listening', icon: 'headphones', title: t("Listening diktant"), text: t("5 ta gapni eshitib yozing"), done: today.listening >= 5, progress: `${Math.min(today.listening, 5)}/5` },
+    { to: '/speaking', icon: 'mic', title: 'Speaking', text: t("Bitta savolga 1 daqiqa javob"), done: today.speaking >= 1 },
   ]
   const doneCount = tasks.filter((t) => t.done).length
 

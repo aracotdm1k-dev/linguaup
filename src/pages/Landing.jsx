@@ -2,42 +2,43 @@ import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Icon from '../components/ui/Icon'
 import { useT } from '../hooks/useT'
+import { tx } from '../i18n/core'
 
 const features = [
   {
     icon: 'target',
-    title: 'Daraja testi',
-    text: "20 ta savol orqali CEFR darajangiz (A1–C1) va taxminiy IELTS ballingizni bilib oling.",
+    title: tx("Daraja testi"),
+    text: tx("20 ta savol orqali CEFR darajangiz (A1–C1) va taxminiy IELTS ballingizni bilib oling."),
     to: '/placement',
   },
   {
     icon: 'cards',
-    title: "So'z yodlash",
-    text: "Har bir darajada 30+ so'z: transkripsiya, tarjima, misol gap va talaffuz bilan.",
+    title: tx("So'z yodlash"),
+    text: tx("Har bir darajada 30+ so'z: transkripsiya, tarjima, misol gap va talaffuz bilan."),
     to: '/words',
   },
   {
     icon: 'test',
-    title: 'Mashq testlari',
-    text: "Grammatika, lug'at va reading. Har bir xato uchun o'zbekcha izoh.",
+    title: tx("Mashq testlari"),
+    text: tx("Grammatika, lug'at va reading. Har bir xato uchun o'zbekcha izoh."),
     to: '/practice',
   },
   {
     icon: 'headphones',
-    title: 'Listening va Speaking',
-    text: "Gaplarni eshitib yozing, IELTS Speaking savollariga ovoz chiqarib javob bering.",
+    title: tx("Listening va Speaking"),
+    text: tx("Gaplarni eshitib yozing, IELTS Speaking savollariga ovoz chiqarib javob bering."),
     to: '/listening',
   },
   {
     icon: 'pen',
     title: 'Writing',
-    text: "IELTS Task 2 mavzulari: taymer, so'z sanagich va baholash mezonlari.",
+    text: tx("IELTS Task 2 mavzulari: taymer, so'z sanagich va baholash mezonlari."),
     to: '/writing',
   },
   {
     icon: 'bolt',
-    title: 'XP va nishonlar',
-    text: "Har bir mashq uchun XP oling, darajangizni oshiring va nishonlar to'plang.",
+    title: tx("XP va nishonlar"),
+    text: tx("Har bir mashq uchun XP oling, darajangizni oshiring va nishonlar to'plang."),
     to: '/dashboard',
   },
 ]
@@ -85,8 +86,8 @@ export default function Landing() {
                   <Icon name={f.icon} />
                 </div>
                 <div>
-                  <h3 className="font-semibold">{f.title}</h3>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{f.text}</p>
+                  <h3 className="font-semibold">{t(f.title)}</h3>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t(f.text)}</p>
                   <Button to={f.to} variant="ghost" size="sm" className="-ml-3 mt-2 text-brand-600 dark:text-brand-400">
                     {t("O'tish")} <Icon name="arrowRight" className="h-4 w-4" />
                   </Button>
@@ -102,9 +103,9 @@ export default function Landing() {
         <h2 className="mb-4 text-xl font-bold">{t("3 qadamda boshlang")}</h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {[
-            ['Darajani aniqlang', "Daraja testini topshirib, qaysi so'zlardan boshlashni bilib oling."],
-            ['Har kuni mashq qiling', "Kunlik maqsad qo'ying va streakni uzmang."],
-            ["O'sishni kuzating", "Natijalar panelida rivojlanishingizni ko'ring."],
+            [t("Darajani aniqlang"), t("Daraja testini topshirib, qaysi so'zlardan boshlashni bilib oling.")],
+            [t("Har kuni mashq qiling"), t("Kunlik maqsad qo'ying va streakni uzmang.")],
+            [t("O'sishni kuzating"), t("Natijalar panelida rivojlanishingizni ko'ring.")],
           ].map(([title, text], i) => (
             <li key={title} className="rounded-2xl border border-dashed border-slate-300 p-5 dark:border-slate-700">
               <span className="text-sm font-bold text-brand-600 dark:text-brand-400">0{i + 1}</span>

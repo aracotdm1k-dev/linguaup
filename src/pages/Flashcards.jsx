@@ -99,7 +99,7 @@ export default function Flashcards() {
       <Button to="/words" variant="ghost" size="sm" className="-ml-3 mb-2">
         <Icon name="arrowLeft" className="h-4 w-4" /> {t("So'zlar")}
       </Button>
-      <PageHeader title={t("Kartalar")} subtitle={`${level} — ${LEVEL_INFO[level].name} daraja`} />
+      <PageHeader title={t("Kartalar")} subtitle={t("{level} — {name} daraja", { level, name: LEVEL_INFO[level].name })} />
 
       <div className="space-y-4">
         <LevelPicker value={level} onChange={setLevel} stats={stats} />
@@ -152,12 +152,12 @@ export default function Flashcards() {
           <Card className="py-10 text-center">
             <p className="text-5xl">🎉</p>
             <h2 className="mt-3 text-xl font-bold">
-              {sessionSize > 0 ? 'Sessiya tugadi!' : "Hozircha takrorlash uchun so'z yo'q"}
+              {sessionSize > 0 ? t("Sessiya tugadi!") : t("Hozircha takrorlash uchun so'z yo'q")}
             </h2>
             <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
               {sessionSize > 0
-                ? `${sessionSize} ta so'zni ko'rib chiqdingiz. Bilmagan so'zlaringiz tezroq, bilganlaringiz esa bir necha kundan keyin qaytadi.`
-                : "Bu darajadagi barcha so'zlar rejalashtirilgan vaqtda qaytadi. Xohlasangiz, hozir ham takrorlashingiz mumkin."}
+                ? t("{sessionSize} ta so'zni ko'rib chiqdingiz. Bilmagan so'zlaringiz tezroq, bilganlaringiz esa bir necha kundan keyin qaytadi.", { sessionSize })
+                : t("Bu darajadagi barcha so'zlar rejalashtirilgan vaqtda qaytadi. Xohlasangiz, hozir ham takrorlashingiz mumkin.")}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button onClick={reviewAll}>

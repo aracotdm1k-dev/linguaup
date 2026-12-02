@@ -65,7 +65,7 @@ export default function WordSpell() {
       inputRef.current?.focus()
     } else {
       setDone(true)
-      await reward(correct * 2 + 5, { label: 'Yozish mashqi yakunlandi' })
+      await reward(correct * 2 + 5, { label: t("Yozish mashqi yakunlandi") })
     }
   }
 
@@ -133,7 +133,7 @@ export default function WordSpell() {
               }`}
             >
               <span>
-                {result === 'ok' ? "To'g'ri! " : "To'g'ri javob: "}
+                {(result === 'ok' ? t("To'g'ri!") : t("To'g'ri javob:")) + ' '}
                 <b lang="en">{w.word}</b> <span className="font-mono text-xs">{w.ipa}</span>
               </span>
               <SpeakButton text={w.word} className="!p-1.5" />
@@ -147,7 +147,7 @@ export default function WordSpell() {
               </Button>
             )}
             <Button type="submit" className="flex-1">
-              {result ? (index + 1 < words.length ? 'Keyingi' : 'Natija') : 'Tekshirish'}
+              {result ? (index + 1 < words.length ? t("Keyingi") : t("Natija")) : t("Tekshirish")}
               <Icon name={result ? 'arrowRight' : 'check'} className="h-4 w-4" />
             </Button>
           </div>

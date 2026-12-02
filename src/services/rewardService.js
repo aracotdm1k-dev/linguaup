@@ -9,6 +9,7 @@ import { getVocabStats } from './vocabService'
 import { getTestResults, getLatestPlacement } from './testService'
 import { ACHIEVEMENTS } from '../utils/achievements'
 import { levelFromXP } from '../utils/levels'
+import { tr } from '../i18n/core'
 
 // Har bir harakat uchun XP miqdori
 export const XP = {
@@ -65,11 +66,11 @@ export async function reward(amount, { silent = false, label } = {}) {
   const after = before + amount
 
   // Kichik mukofotlar (masalan, +2 XP) har safar ko'rsatilmaydi — chalg'itmasligi uchun
-  if (!silent && amount >= 10) toast({ kind: 'xp', title: `+${amount} XP`, text: label })
+  if (!silent && amount >= 10) toast({ kind: 'xp', title: tr("+{amount} XP", { amount }), text: label })
 
   const lvlBefore = levelFromXP(before).level
   const lvlAfter = levelFromXP(after).level
-  if (lvlAfter > lvlBefore) toast({ kind: 'level', title: `Level ${lvlAfter}!`, text: 'Yangi darajaga chiqdingiz 🎉' })
+  if (lvlAfter > lvlBefore) toast({ kind: 'level', title: tr("Level {lvlAfter}!", { lvlAfter }), text: tr("Yangi darajaga chiqdingiz 🎉") })
 
   await checkAchievements()
   // Menyudagi XP/streak ko'rsatkichlari yangilanishi uchun
@@ -83,7 +84,7 @@ export async function checkAchievements() {
   for (const a of ACHIEVEMENTS) {
     if (!seen.has(a.id) && a.check(stats)) {
       seen.add(a.id)
-      toast({ kind: 'badge', title: `${a.icon} ${a.title}`, text: a.text })
+      toast({ kind: 'badge', title: `${a.icon} ${tr(a.title)}`, text: tr(a.text) })
     }
   }
   writeJSON(SEEN_KEY, [...seen])
