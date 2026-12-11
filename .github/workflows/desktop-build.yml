@@ -3,6 +3,8 @@ on:
   push:
     paths: ['desktop/**', '.github/workflows/desktop-build.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -17,3 +19,10 @@ jobs:
         with:
           name: E-imzo-Avto-parol-Setup
           path: desktop/dist/*.exe
+      - name: Publish release
+        shell: bash
+        working-directory: .
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete desktop-latest --yes --cleanup-tag || true
+          gh release create desktop-latest desktop/dist/*.exe --title "E-imzo Avto-parol (Windows)" --notes "Windows o'rnatuvchi" --target "${{ github.sha }}"
