@@ -17,8 +17,18 @@
   "build": {
     "appId": "uz.eimzo.avtoparol",
     "productName": "E-imzo Avto-parol",
-    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "assets/**"],
-    "win": { "target": "nsis", "icon": "assets/icon.png" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "assets/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
