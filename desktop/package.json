@@ -39,7 +39,6 @@
       "runAfterFinish": true,
       "installerSidebar": "assets/sidebar.bmp",
       "uninstallerSidebar": "assets/sidebar.bmp",
-      "installerIcon": "assets/icon.png",
       "language": "1091",
       "shortcutName": "E-imzo Avto-parol"
     }
