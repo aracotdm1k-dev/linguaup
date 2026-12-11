@@ -1,0 +1,156 @@
+const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, shell, nativeImage, nativeTheme, Notification } = require('electron');
+const path = require('path');
+const store = require('./lib/store');
+const keys = require('./lib/keys');
+const monitor = require('./lib/monitor');
+
+let win, tray, picker, quitting = false, locked = false, idleTimer;
+const icon = () => nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png'));
+
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => showMain());
+
+function showMain() { if (!win) return; win.show(); win.focus(); }
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 720, height: 640, minWidth: 640, minHeight: 560, show: false, backgroundColor: '#0e1311',
+    title: 'E-imzo Avto-parol', icon: icon(),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+  });
+  win.setMenuBarVisibility(false);
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
+  win.on('close', e => {
+    if (quitting) return;
+    e.preventDefault(); win.hide();
+    new Notification({ title: 'E-imzo Avto-parol', body: "Dastur tray'da ishlashda davom etadi." }).show();
+  });
+}
+
+function createTray() {
+  tray = new Tray(icon().resize({ width: 16, height: 16 }));
+  tray.setToolTip('E-imzo Avto-parol');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Ochish', click: showMain },
+    { label: 'Monitoringni to\'xtatish / yoqish', click: () => (monitor.active ? monitor.stop() : monitor.start(store.get().settings.dialogTitles)) },
+    { type: 'separator' },
+    { label: 'Chiqish', click: () => { quitting = true; app.quit(); } }
+  ]));
+  tray.on('double-click', showMain);
+}
+
+function applyAutostart() {
+  const s = store.get().settings;
+  app.setLoginItemSettings({ openAtLogin: !!s.autostart, args: ['--hidden'] });
+}
+function applyTheme() { nativeTheme.themeSource = { auto: 'system', light: 'light', dark: 'dark' }[store.get().settings.theme] || 'system'; }
+
+function push(ch, payload) { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); }
+function state() {
+  const d = store.get();
+  return { settings: d.settings, keys: keys.publicList(), stats: d.stats, hasPin: !!d.pin, locked, monitor: monitor.active, platform: process.platform, version: app.getVersion(), log: d.log.slice(0, 100) };
+}
+
+// ---- idle auto-lock ----
+function armLock() {
+  clearTimeout(idleTimer);
+  const m = store.get().settings.autoLock;
+  if (m > 0 && store.get().pin) idleTimer = setTimeout(() => { locked = true; push('state', state()); }, m * 60000);
+}
+
+// ---- "Qaysi kalit?" picker ----
+function askWhichKey(w) {
+  return new Promise(resolve => {
+    if (picker && !picker.isDestroyed()) return resolve(null);
+    picker = new BrowserWindow({
+      width: 520, height: 460, parent: win, modal: false, alwaysOnTop: true, resizable: false, minimizable: false,
+      title: 'Qaysi kalit?', backgroundColor: '#0a0d0c', icon: icon(),
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true }
+    });
+    picker.setMenuBarVisibility(false);
+    picker.loadFile(path.join(__dirname, 'renderer', 'picker.html'));
+    let done = false;
+    const finish = v => { if (done) return; done = true; ipcMain.removeListener('picker:choose', onChoose); resolve(v); if (!picker.isDestroyed()) picker.close(); };
+    const onChoose = (_e, name) => finish(name || null);
+    ipcMain.on('picker:choose', onChoose);
+    picker.on('closed', () => finish(null));
+  });
+}
+ipcMain.handle('picker:list', () => keys.publicList().filter(k => k.hasPw).map(k => ({ name: k.name, stir: k.stir })));
+
+function signature(w) { return (w.title + '|' + (w.text || '')).replace(/\s+/g, ' ').slice(0, 400); }
+
+async function onDialog(w) {
+  const d = store.get(), s = d.settings;
+  if (!s.autoFill) return;
+  const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
+  const sig = signature(w);
+  let key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || k.sigs.includes(sig)));
+  if (!key && s.askUnknown) {
+    const name = await askWhichKey(w);
+    key = d.keys.find(k => k.name === name);
+    if (key) { key.sigs.push(sig); store.save(); }
+  }
+  if (!key) return;
+  const pw = store.dec(key.pw);
+  if (!pw) return;
+  const ok = await monitor.type(w.hwnd, pw, s.autoEnter);
+  if (ok) { key.used = new Date().toISOString(); store.bump(); store.addLog(`Parol kiritildi: ${key.name}`); push('state', state()); }
+}
+
+// ---- IPC ----
+const guard = fn => (_e, ...a) => { armLock(); return fn(...a); };
+ipcMain.handle('state', guard(() => state()));
+ipcMain.handle('unlock', (_e, pin) => { if (store.checkPin(pin)) { locked = false; armLock(); return { ok: true, state: state() }; } return { ok: false }; });
+ipcMain.handle('setting', guard((k, v) => {
+  store.get().settings[k] = v; store.save();
+  if (k === 'autostart') applyAutostart();
+  if (k === 'theme') applyTheme();
+  if (k === 'autoLock') armLock();
+  if (k === 'keysDir') keys.scan();
+  if (k === 'dialogTitles') monitor.restart(v);
+  return state();
+}));
+ipcMain.handle('rescan', guard(() => { keys.scan(); return state(); }));
+ipcMain.handle('pickFolder', guard(async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
+  if (!r.canceled) { store.get().settings.keysDir = r.filePaths[0]; store.save(); keys.scan(); }
+  return state();
+}));
+ipcMain.handle('openFolder', guard(() => shell.openPath(store.get().settings.keysDir)));
+ipcMain.handle('addKeys', guard(async () => {
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'E-IMZO kalit', extensions: ['pfx', 'p12'] }] });
+  if (!r.canceled) keys.copyIn(r.filePaths);
+  return state();
+}));
+ipcMain.handle('dropKeys', guard(paths => { keys.copyIn(paths); return state(); }));
+ipcMain.handle('setPassword', guard((name, pw) => {
+  const k = store.get().keys.find(x => x.name === name);
+  if (k) { k.pw = store.enc(pw); k.source = 'manual'; store.save(); store.addLog(`Parol o'zgartirildi: ${name}`); }
+  return state();
+}));
+ipcMain.handle('reveal', guard((name, pin) => {
+  const d = store.get();
+  if (d.pin && d.settings.protectReveal && !store.checkPin(pin)) return null;
+  const k = d.keys.find(x => x.name === name);
+  return k ? store.dec(k.pw) : null;
+}));
+ipcMain.handle('deleteKey', guard(name => {
+  const d = store.get(); d.keys = d.keys.filter(k => k.name !== name); store.save(); store.addLog(`O'chirildi: ${name}`); return state();
+}));
+ipcMain.handle('setPin', guard(pin => { store.setPin(pin); return state(); }));
+ipcMain.handle('clearPin', guard(pin => { if (!store.checkPin(pin)) return null; store.clearPin(); return state(); }));
+ipcMain.handle('monitorToggle', guard(() => { monitor.active ? monitor.stop() : monitor.start(store.get().settings.dialogTitles); return state(); }));
+ipcMain.handle('openUrl', (_e, u) => { if (/^https:\/\//.test(u)) shell.openExternal(u); });
+
+app.whenReady().then(() => {
+  store.load(); applyTheme(); applyAutostart(); keys.scan();
+  createWindow(); createTray();
+  monitor.on('window', onDialog);
+  monitor.on('state', () => push('state', state()));
+  monitor.start(store.get().settings.dialogTitles);
+  armLock();
+});
+app.on('before-quit', () => { quitting = true; monitor.stop(); });
+app.on('window-all-closed', e => e.preventDefault());

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Qaysi kalit?</title>
+<style>body{margin:0;background:#0a0d0c;color:#e8f0ec;font:13px "Segoe UI",sans-serif;padding:16px;display:flex;flex-direction:column;gap:12px;height:100vh;box-sizing:border-box}
+input{background:#0e1311;color:#e8f0ec;border:2px solid #555;padding:8px;font:inherit}ul{flex:1;margin:0;padding:0;list-style:none;overflow:auto;border:2px solid #555;background:#0e1311}
+li{padding:3px 6px;cursor:pointer}li.on{background:#0a75d6;color:#fff}.a{display:flex;gap:8px;justify-content:flex-end}
+button{border:0;padding:9px 18px;border-radius:4px;font:inherit;cursor:pointer;background:#222c27;color:#e8f0ec}button.g{background:#3ddc84;color:#06150d;font-weight:700}</style></head>
+<body><div>Bu oyna qaysi kalitga tegishli? Tanlang: dastur eslab qoladi va keyingi safar o'zi taniydi.</div>
+<input id="f" placeholder="Kalit nomi yoki STIR bo'yicha qidirish..." autofocus><ul id="l"></ul>
+<div class="a"><button id="c">Bekor qilish</button><button class="g" id="o">Tanlash</button></div>
+<script>
+let all=[],cur=null;const l=document.getElementById('l'),f=document.getElementById('f');
+function draw(){const q=f.value.toUpperCase();const v=all.filter(k=>k.name.includes(q)||(k.stir||'').includes(q));if(!v.find(k=>k.name===cur))cur=v[0]&&v[0].name;
+l.innerHTML=v.map(k=>`<li data-n="${k.name}" class="${k.name===cur?'on':''}">${k.name}</li>`).join('');}
+l.onclick=e=>{if(e.target.dataset.n){cur=e.target.dataset.n;draw();}};l.ondblclick=()=>api.pickerChoose(cur);
+f.oninput=draw;document.getElementById('o').onclick=()=>api.pickerChoose(cur);document.getElementById('c').onclick=()=>api.pickerChoose(null);
+f.onkeydown=e=>{if(e.key==='Enter')api.pickerChoose(cur);if(e.key==='Escape')api.pickerChoose(null)};
+api.pickerList().then(x=>{all=x;draw()});
+</script></body></html>

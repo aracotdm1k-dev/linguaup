@@ -1,0 +1,88 @@
+// Watches for the E-IMZO password dialog (Windows only) via a long-running PowerShell
+// process and types the saved password into it. No network access is used anywhere.
+const { spawn, execFile } = require('child_process');
+const EventEmitter = require('events');
+
+const WATCH_PS = String.raw`
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public class W {
+  public delegate bool EP(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EP p, IntPtr l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  public static List<string> All() { var r = new List<string>();
+    EnumWindows((h,l)=>{ if(IsWindowVisible(h)){ var s=new StringBuilder(256); GetWindowText(h,s,256); if(s.Length>0){ uint pid; GetWindowThreadProcessId(h,out pid); r.Add(h.ToInt64()+"|"+pid+"|"+s);} } return true;},IntPtr.Zero); return r; }
+}
+"@
+$titles = $env:EIMZO_TITLES -split ';'
+$self = [int]$env:EIMZO_SELF
+$seen = @{}
+while ($true) {
+  foreach ($w in [W]::All()) {
+    $p = $w.Split('|',3); $h=$p[0]; $procId=[int]$p[1]; $t=$p[2]
+    if ($procId -eq $self -or $seen.ContainsKey($h)) { continue }
+    $hit = $false; foreach ($x in $titles) { if ($x -and $t -like "*$x*") { $hit = $true } }
+    if (-not $hit) { continue }
+    $seen[$h] = $true
+    $txt = ''
+    try {
+      $el = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr][int64]$h)
+      $all = $el.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+      $txt = (($all | ForEach-Object { $_.Current.Name }) -join ' ') 
+    } catch {}
+    $o = @{ hwnd = $h; title = $t; text = $txt } | ConvertTo-Json -Compress
+    [Console]::Out.WriteLine($o); [Console]::Out.Flush()
+  }
+  # forget closed windows
+  $cur = @{}; foreach ($w in [W]::All()) { $cur[$w.Split('|')[0]] = 1 }
+  foreach ($k in @($seen.Keys)) { if (-not $cur.ContainsKey($k)) { $seen.Remove($k) } }
+  Start-Sleep -Milliseconds 350
+}`;
+
+class Monitor extends EventEmitter {
+  constructor() { super(); this.proc = null; this.active = false; }
+
+  start(titles) {
+    if (process.platform !== 'win32' || this.proc) return;
+    this.proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', WATCH_PS], {
+      env: { ...process.env, EIMZO_TITLES: titles.join(';'), EIMZO_SELF: String(process.pid) }, windowsHide: true
+    });
+    this.active = true;
+    let buf = '';
+    this.proc.stdout.on('data', d => {
+      buf += d.toString();
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (line.startsWith('{')) { try { this.emit('window', JSON.parse(line)); } catch {} }
+      }
+    });
+    this.proc.on('exit', () => { this.proc = null; this.active = false; this.emit('state', false); });
+    this.emit('state', true);
+  }
+  stop() { if (this.proc) { this.proc.kill(); this.proc = null; } this.active = false; this.emit('state', false); }
+  restart(titles) { this.stop(); setTimeout(() => this.start(titles), 300); }
+
+  // Bring dialog to front and type password (+Enter). Password goes via env, never a command line.
+  type(hwnd, password, enter) {
+    if (process.platform !== 'win32') return Promise.resolve(false);
+    const ps = String.raw`
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class F { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); }
+"@
+$h=[IntPtr][int64]$env:EIMZO_H; [F]::ShowWindow($h,9) | Out-Null; [F]::SetForegroundWindow($h) | Out-Null
+Start-Sleep -Milliseconds 250
+$pw = $env:EIMZO_PW -replace '([+^%~(){}\[\]])','{$1}'
+[System.Windows.Forms.SendKeys]::SendWait($pw)
+if ($env:EIMZO_ENTER -eq '1') { Start-Sleep -Milliseconds 120; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }`;
+    return new Promise(res => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps],
+      { env: { ...process.env, EIMZO_H: String(hwnd), EIMZO_PW: password, EIMZO_ENTER: enter ? '1' : '0' }, windowsHide: true },
+      err => res(!err)));
+  }
+}
+module.exports = new Monitor();

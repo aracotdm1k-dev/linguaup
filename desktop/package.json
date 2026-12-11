@@ -1,0 +1,30 @@
+{
+  "name": "eimzo-avto-parol",
+  "productName": "E-imzo Avto-parol",
+  "version": "1.5.0",
+  "description": "E-IMZO kalit parolini bir marta saqlang — imzolashda parol o'zi yoziladi",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "dist": "npm run icon && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "uz.eimzo.avtoparol",
+    "productName": "E-imzo Avto-parol",
+    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "assets/**"],
+    "win": { "target": "nsis", "icon": "assets/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "language": "1033"
+    }
+  }
+}
