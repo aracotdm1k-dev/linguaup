@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "icon": "node scripts/make-icon.js",
+    "icon": "node scripts/make-icon.js && node scripts/make-sidebar.js",
     "dist": "npm run icon && electron-builder --win nsis"
   },
   "devDependencies": {
@@ -22,6 +22,7 @@
       "preload.js",
       "lib/**",
       "renderer/**",
+      "assets/**",
       "assets/**"
     ],
     "win": {
@@ -34,7 +35,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "language": "1033"
+      "menuCategory": true,
+      "runAfterFinish": true,
+      "installerSidebar": "assets/sidebar.bmp",
+      "uninstallerSidebar": "assets/sidebar.bmp",
+      "installerIcon": "assets/icon.png",
+      "language": "1091",
+      "shortcutName": "E-imzo Avto-parol"
     }
   }
 }
