@@ -7,7 +7,7 @@ const DEFAULTS = {
   settings: {
     autoFill: true, autoEnter: true, askUnknown: true, autostart: true,
     theme: 'auto', lang: 'uz', keysDir: 'C:\\DSKEYS', autoLock: 0, protectReveal: true,
-    dialogTitles: ['Отмена через', 'Cancel in', 'Bekor qilish', 'Введите пароль ключа']
+    dialogTitles: ['Отмена через', 'Cancel in', 'Bekor qilish', 'Введите пароль ключа', 'Внимание']
   },
   keys: [], pin: null, stats: { date: '', today: 0, total: 0 }, log: []
 };

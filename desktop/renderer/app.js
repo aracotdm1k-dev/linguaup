@@ -56,7 +56,7 @@ function viewKeys() {
     <span class="stat">${t('stats')(S.stats.today, S.stats.total, keys.length, noPw.length)}</span>
   </div>
   <div class="tbl"><table><thead><tr><th>${t('cName')}<th>${t('cCompany')}<th>${t('cStir')}<th>${t('cState')}<th>${t('cTerm')}<th>${t('cSrc')}<th>${t('cLearn')}</tr></thead><tbody>
-  ${list.map(k => `<tr data-n="${esc(k.name)}" class="${sel === k.name ? 'sel' : ''}"><td class="n">${esc(k.name)}<td>${esc(k.company)}<td>${esc(k.stir)}<td class="${k.hasPw ? 'ok' : 'bad'}">${k.hasPw ? t('pwReady') : t('pwNone')}<td><td>${k.source === 'file' ? t('srcFile') : k.source === 'manual' ? t('srcManual') : k.source === 'ocr' ? 'OCR' : t('srcNone')}<td>${k.sigs ? '✓' : '—'}</tr>`).join('')}
+  ${list.map(k => `<tr data-n="${esc(k.name)}" class="${sel === k.name ? 'sel' : ''}"><td class="n">${esc(k.name)}<td>${esc(k.company)}<td>${esc(k.stir)}<td class="${k.hasPw && !k.wrong ? 'ok' : 'bad'}">${k.wrong ? t('pwWrong') : k.hasPw ? t('pwReady') : t('pwNone')}<td><td>${k.source === 'file' ? t('srcFile') : k.source === 'manual' ? t('srcManual') : k.source === 'ocr' ? 'OCR' : t('srcNone')}<td>${k.sigs ? '✓' : '—'}</tr>`).join('')}
   </tbody></table></div>
   <div class="acts"><button class="b g" id="ad">${t('add')}</button><button class="b" id="sp">${t('setPw')}</button><button class="b" id="sh">${t('show')}</button><button class="b" id="cp">${t('copy')}</button><button class="b" id="ln">${t('learn')}</button><button class="b r del" id="dl">${t('del')}</button></div>`;
   $('#mt').onclick = async () => { if (!sel) return info(t('enterNow'), `<div class="note">${t('pickFirst')}</div>`); info(t('enterNow'), `<div class="note">${t('typeHint')}</div>`); api.typeNow(sel); };
