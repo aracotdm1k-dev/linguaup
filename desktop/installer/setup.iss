@@ -69,7 +69,7 @@ begin
   for i := 1 to 4 do
   begin
     Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM "{#AppExe}"', '', SW_HIDE, ewWaitUntilTerminated, rc);
-    Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), '-NoProfile -WindowStyle Hidden -Command "Get-Process | Where-Object { $_.Path -like ''*EimzoAvtoParol*'' } | Stop-Process -Force"', '', SW_HIDE, ewWaitUntilTerminated, rc);
+    Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), '-NoProfile -WindowStyle Hidden -Command "Get-Process | Where-Object { $_.Path -like ''*\EimzoAvtoParol\*'' -and $_.Id -ne $PID } | Stop-Process -Force"', '', SW_HIDE, ewWaitUntilTerminated, rc);
     Sleep(1000);
   end;
 end;
