@@ -4,7 +4,7 @@ const store = require('./lib/store');
 const keys = require('./lib/keys');
 const monitor = require('./lib/monitor');
 
-let win, tray, picker, quitting = false, locked = false, idleTimer;
+let learnTarget = null, win, tray, picker, quitting = false, locked = false, idleTimer;
 const icon = () => nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png'));
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -14,7 +14,7 @@ function showMain() { if (!win) return; win.show(); win.focus(); }
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 720, height: 640, minWidth: 640, minHeight: 560, show: false, backgroundColor: '#0e1311',
+    width: 940, height: 780, minWidth: 760, minHeight: 620, show: false, backgroundColor: '#0e1311',
     title: 'E-imzo Avto-parol', icon: icon(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
@@ -86,7 +86,9 @@ async function onDialog(w) {
   if (!s.autoFill) return;
   const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
   const sig = signature(w);
-  let key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || k.sigs.includes(sig)));
+  let key = learnTarget && d.keys.find(k => k.name === learnTarget);
+  if (key) { key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
+  if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || k.sigs.includes(sig)));
   if (!key && s.askUnknown) {
     const name = await askWhichKey(w);
     key = d.keys.find(k => k.name === name);
@@ -142,6 +144,13 @@ ipcMain.handle('deleteKey', guard(name => {
 ipcMain.handle('setPin', guard(pin => { store.setPin(pin); return state(); }));
 ipcMain.handle('clearPin', guard(pin => { if (!store.checkPin(pin)) return null; store.clearPin(); return state(); }));
 ipcMain.handle('monitorToggle', guard(() => { monitor.active ? monitor.stop() : monitor.start(store.get().settings.dialogTitles); return state(); }));
+ipcMain.handle('learn', guard(n => { learnTarget = n; }));
+ipcMain.handle('typeNow', guard(async n => {
+  const k = store.get().keys.find(x => x.name === n); if (!k) return;
+  await new Promise(r => setTimeout(r, 3000));
+  const ok = await monitor.type(0, store.dec(k.pw), false);
+  if (ok) { store.bump(); store.addLog(`Qo'lda kiritildi: ${n}`); push('state', state()); }
+}));
 ipcMain.handle('openUrl', (_e, u) => { if (/^https:\/\//.test(u)) shell.openExternal(u); });
 
 app.whenReady().then(() => {

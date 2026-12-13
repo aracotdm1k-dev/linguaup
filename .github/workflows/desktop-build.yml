@@ -15,14 +15,22 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: npm run dist
+      - name: Inno Setup installer
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          & $iscc installer\setup.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: E-imzo-Avto-parol-Setup
-          path: desktop/dist/*.exe
+          path: desktop/installer/Output/*.exe
       - name: Publish release
         shell: bash
         working-directory: .
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release delete desktop-latest --yes --cleanup-tag || true
-          gh release create desktop-latest desktop/dist/*.exe --title "E-imzo Avto-parol (Windows)" --notes "Windows o'rnatuvchi" --target "${{ github.sha }}"
+          gh release create desktop-latest desktop/installer/Output/*.exe --title "E-imzo Avto-parol (Windows)" --notes "Windows o'rnatuvchi" --target "${{ github.sha }}"

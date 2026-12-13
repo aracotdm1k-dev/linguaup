@@ -1,0 +1,59 @@
+#define AppName "E-imzo Avto-parol"
+#define AppVer "1.5.0"
+#define AppExe "E-imzo Avto-parol.exe"
+
+[Setup]
+AppId={{6E1B7A52-4C0D-4E8B-9C41-EIMZO0AVTO01}
+AppName={#AppName}
+AppVersion={#AppVer}
+DefaultDirName={autopf}\EimzoAvtoParol
+DefaultGroupName={#AppName}
+OutputBaseFilename=EimzoAvtoParol-Setup-{#AppVer}
+OutputDir=Output
+SetupIconFile=..\assets\icon.ico
+WizardImageFile=..\assets\sidebar.bmp
+WizardSmallImageFile=..\assets\small.bmp
+UninstallDisplayIcon={app}\{#AppExe}
+Compression=lzma2
+SolidCompression=yes
+PrivilegesRequired=admin
+ArchitecturesInstallIn64BitMode=x64compatible
+WizardStyle=modern
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[Messages]
+SetupWindowTitle=O'rnatish - %1
+SetupAppTitle=O'rnatish
+ButtonBack=< &Orqaga
+ButtonNext=&Keyingi >
+ButtonInstall=&O'rnatish
+ButtonCancel=Bekor qilish
+ButtonFinish=&Tugatish
+ButtonBrowse=&Tanlash...
+WizardReady=O'rnatishga tayyor
+ReadyLabel1=%1 ni kompyuteringizga o'rnatishga tayyor.
+FinishedHeadingLabel=O'rnatish tugadi
+FinishedLabelNoIcons=%1 o'rnatildi.
+FinishedLabel=%1 o'rnatildi.%n%nChiqish uchun "Tugatish" ni bosing.
+ClickFinish=Chiqish uchun "Tugatish" ni bosing.
+ExitSetupTitle=O'rnatishdan chiqish
+ExitSetupMessage=O'rnatish tugallanmadi. Hozir chiqsangiz, dastur o'rnatilmaydi.%n%nChiqishni xohlaysizmi?
+
+[Tasks]
+Name: "desktopicon"; Description: "Ish stolida yorliq yaratish"; GroupDescription: "Qo'shimcha vazifalar:"
+Name: "autostart"; Description: "Autostart (Windows)"; GroupDescription: "Qo'shimcha vazifalar:"
+
+[Files]
+Source: "..\dist\win-unpacked\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+
+[Icons]
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"" --hidden"; Tasks: autostart; Flags: uninsdeletevalue
+
+[Run]
+Filename: "{app}\{#AppExe}"; Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent

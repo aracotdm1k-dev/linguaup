@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "icon": "node scripts/make-icon.js && node scripts/make-sidebar.js",
-    "dist": "npm run icon && electron-builder --win nsis"
+    "dist": "npm run icon && electron-builder --win dir"
   },
   "devDependencies": {
     "electron": "^33.2.0",

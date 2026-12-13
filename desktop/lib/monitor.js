@@ -75,7 +75,7 @@ Add-Type @"
 using System; using System.Runtime.InteropServices;
 public class F { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); }
 "@
-$h=[IntPtr][int64]$env:EIMZO_H; [F]::ShowWindow($h,9) | Out-Null; [F]::SetForegroundWindow($h) | Out-Null
+if ($env:EIMZO_H -ne '0') { $h=[IntPtr][int64]$env:EIMZO_H; [F]::ShowWindow($h,9) | Out-Null; [F]::SetForegroundWindow($h) | Out-Null }
 Start-Sleep -Milliseconds 250
 $pw = $env:EIMZO_PW -replace '([+^%~(){}\[\]])','{$1}'
 [System.Windows.Forms.SendKeys]::SendWait($pw)

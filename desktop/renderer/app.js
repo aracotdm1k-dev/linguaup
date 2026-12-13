@@ -46,20 +46,21 @@ function viewKeys() {
   const ql = q.trim().toUpperCase(); if (ql) list = list.filter(k => k.name.toUpperCase().includes(ql) || (k.stir || '').includes(ql) || (k.company || '').toUpperCase().includes(ql));
   const mon = S.monitor;
   $('#view').innerHTML = `
-  <div class="banner how"><span>${t('how')}</span></div>
-  <div class="banner mon ${mon ? '' : 'off'}"><span>● ${mon ? t('monOn') : (S.platform === 'win32' ? t('monOff') : t('winOnly'))}</span><button class="b ${mon ? '' : 'g'}" id="mt">${mon ? t('stop') : t('start')}</button></div>
-  <div class="bar"><input id="q" placeholder="${t('searchPh')}" value="${esc(q)}"><button class="b" id="rs">⟳ ${{ uz: 'Yangilash', ru: 'Обновить', en: 'Refresh' }[S.settings.lang]}</button></div>
+  ${S.settings.hideHow ? '' : `<div class="banner how"><span>${t('how')}</span><button class="x" id="hx">✕</button></div>`}
+  <div class="banner mon ${mon ? '' : 'off'}"><span>● ${mon ? t('monOn') : (S.platform === 'win32' ? t('monOff') : t('winOnly'))}</span><button class="b g" id="mt">${t('enterNow')}</button></div>
+  <div class="bar"><input id="q" placeholder="" value="${esc(q)}"><button class="b" id="rs">⌕ ${t('search')}</button></div>
   <div class="pills">
     <button class="pill ${filter === 'all' ? 'on' : ''}" data-f="all">${t('all')} (${keys.length})</button>
     <button class="pill ${filter === 'nopw' ? 'on' : ''}" data-f="nopw">${t('noPw')} (${noPw.length})</button>
     <button class="pill ${filter === 'untr' ? 'on' : ''}" data-f="untr">${t('unused')} (${untr.length})</button>
     <span class="stat">${t('stats')(S.stats.today, S.stats.total, keys.length, noPw.length)}</span>
   </div>
-  <div class="tbl"><table><thead><tr><th>${t('cName')}<th>${t('cCompany')}<th>${t('cStir')}<th>${t('cState')}<th>${t('cSrc')}<th>${t('cLearn')}</tr></thead><tbody>
-  ${list.map(k => `<tr data-n="${esc(k.name)}" class="${sel === k.name ? 'sel' : ''}"><td class="n">${esc(k.name)}<td>${esc(k.company)}<td>${esc(k.stir)}<td class="${k.hasPw ? 'ok' : 'bad'}">${k.hasPw ? t('pwReady') : t('pwNone')}<td>${k.source === 'file' ? t('srcFile') : k.source === 'manual' ? t('srcManual') : t('srcNone')}<td>${k.sigs ? '✓' : '—'}</tr>`).join('')}
+  <div class="tbl"><table><thead><tr><th>${t('cName')}<th>${t('cCompany')}<th>${t('cStir')}<th>${t('cState')}<th>${t('cTerm')}<th>${t('cSrc')}<th>${t('cLearn')}</tr></thead><tbody>
+  ${list.map(k => `<tr data-n="${esc(k.name)}" class="${sel === k.name ? 'sel' : ''}"><td class="n">${esc(k.name)}<td>${esc(k.company)}<td>${esc(k.stir)}<td class="${k.hasPw ? 'ok' : 'bad'}">${k.hasPw ? t('pwReady') : t('pwNone')}<td><td>${k.source === 'file' ? t('srcFile') : k.source === 'manual' ? t('srcManual') : t('srcNone')}<td>${k.sigs ? '✓' : '—'}</tr>`).join('')}
   </tbody></table></div>
-  <div class="acts"><button class="b g" id="ad">${t('add')}</button><button class="b" id="sp">${t('setPw')}</button><button class="b" id="sh">${t('show')}</button><button class="b" id="cp">${t('copy')}</button><button class="b" id="jr">${t('journal')}</button><button class="b r del" id="dl">${t('del')}</button></div>`;
-  $('#mt').onclick = async () => { S = await api.monitorToggle(); render(); };
+  <div class="acts"><button class="b g" id="ad">${t('add')}</button><button class="b" id="sp">${t('setPw')}</button><button class="b" id="sh">${t('show')}</button><button class="b" id="cp">${t('copy')}</button><button class="b" id="ln">${t('learn')}</button><button class="b r del" id="dl">${t('del')}</button></div>`;
+  $('#mt').onclick = async () => { if (!sel) return info(t('enterNow'), `<div class="note">${t('pickFirst')}</div>`); info(t('enterNow'), `<div class="note">${t('typeHint')}</div>`); api.typeNow(sel); };
+  if ($('#hx')) $('#hx').onclick = () => setting('hideHow', true);
   $('#q').oninput = e => { q = e.target.value; const p = e.target.selectionStart; viewKeys(); $('#q').focus(); $('#q').setSelectionRange(p, p); };
   $('#rs').onclick = async () => { S = await api.rescan(); render(); };
   document.querySelectorAll('.pill').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
@@ -73,7 +74,7 @@ function viewKeys() {
   };
   $('#sh').onclick = async () => { const pw = await reveal(); if (pw !== null) info(sel, `<input readonly value="${esc(pw)}" onfocus="this.select()">`); };
   $('#cp').onclick = async () => { const pw = await reveal(); if (pw) navigator.clipboard.writeText(pw); };
-  $('#jr').onclick = () => info(t('log'), `<div class="logbox">${S.log.map(l => `<div>${new Date(l.t).toLocaleString()} — ${esc(l.msg)}</div>`).join('') || '—'}</div>`);
+  $('#ln').onclick = async () => { if (!sel) return; await api.learn(sel); info(t('learn'), `<div class="note">${t('learnHint')}</div>`); };
   $('#dl').onclick = async () => { if (sel) { S = await api.deleteKey(sel); sel = null; render(); } };
 }
 
@@ -87,8 +88,12 @@ function viewSettings() {
   <div class="sec">${t('secSys')}</div><div class="card">${tg('autostart', t('autostart'))}</div>
   <div class="sec">${t('secView')}</div><div class="card"><div class="seg">${[['auto', 'themeAuto'], ['light', 'themeLight'], ['dark', 'themeDark']].map(([v, l]) => `<button class="b ${s.theme === v ? 'on g' : ''}" data-th="${v}">${t(l)}</button>`).join('')}</div></div>
   <div class="sec">${t('secDir')}</div><div class="card"><div class="rowp"><input id="dir" value="${esc(s.keysDir)}"><button class="b" id="ch">${t('choose')}</button><button class="b" id="od">${t('openDir')}</button><button class="b g" id="ap">${t('rescan')}</button></div><div class="note">${t('dirNote')}</div></div>
-  <div class="note" style="color:var(--g)">${t('secure100')}</div>`;
+  <div class="seg" style="margin-top:2px"><button class="b" id="jr">${t('journal')}</button><button class="b" id="tm">${t('terms')}</button><button class="b" id="up">${t('update')} (v${S.version})</button></div>
+  <div class="note" style="color:var(--g);background:#10331f;border-radius:6px;padding:10px 12px">${t('secure100')}</div>`;
   bindToggles();
+  $('#jr').onclick = () => info(t('log'), `<div class="logbox">${S.log.map(l => `<div>${new Date(l.t).toLocaleString()} — ${esc(l.msg)}</div>`).join('') || '—'}</div>`);
+  $('#tm').onclick = () => info(t('terms'), `<div class="logbox">${t('termsText')}</div>`);
+  $('#up').onclick = () => { api.openUrl('https://github.com/aracotdm1k-dev/linguaup/releases/tag/desktop-latest'); };
   document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => setting('theme', b.dataset.th));
   $('#ch').onclick = async () => { S = await api.pickFolder(); render(); };
   $('#od').onclick = () => api.openFolder();
@@ -108,6 +113,7 @@ function viewSecurity() {
   $('#pc').onclick = async () => { const v = await ask(t('pinPrompt')); if (v !== null) { const r = await api.clearPin(v); if (r) { S = r; render(); } else info(t('wrong'), ''); } };
 }
 
+$('#help').onclick = () => info('?', `<div class="note">${t('how')}</div><div class="note">${t('dirNote')}</div>`);
 $('#lang').onchange = e => setting('lang', e.target.value);
 let dragN = 0;
 addEventListener('dragenter', e => { e.preventDefault(); dragN++; $('#drop').classList.add('on'); });

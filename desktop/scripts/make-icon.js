@@ -27,3 +27,10 @@ const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(N, 0); ihdr.writeUInt32BE(N, 4
 const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 const out = path.join(__dirname, '..', 'assets', 'icon.png');
 fs.writeFileSync(out, png); console.log('wrote', out);
+
+// icon.ico (PNG-in-ICO) for the Inno Setup installer
+const icoHdr = Buffer.alloc(22);
+icoHdr.writeUInt16LE(1, 2); icoHdr.writeUInt16LE(1, 4);
+icoHdr[6] = 0; icoHdr[7] = 0; icoHdr.writeUInt16LE(1, 10); icoHdr.writeUInt16LE(32, 12);
+icoHdr.writeUInt32LE(png.length, 14); icoHdr.writeUInt32LE(22, 18);
+fs.writeFileSync(path.join(__dirname, '..', 'assets', 'icon.ico'), Buffer.concat([icoHdr, png]));

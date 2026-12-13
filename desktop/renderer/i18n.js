@@ -1,5 +1,7 @@
 window.I18N = {
   uz: {
+    pickFirst: "Avval jadvaldan kalitni tanlang.", typeHint: "3 soniya ichida parol kiritiladigan oynani bosing — parol shu yerga yoziladi.", learnHint: "Endi E-imzo parol oynasini oching — dastur uni shu kalitga bog'laydi va keyingi safar o'zi taniydi.",
+    terms: 'Foydalanuvchi shartnomasi', update: 'Yangilash', termsText: "Dastur kalit parollarini faqat shu kompyuterda saqlaydi va hech qayerga yubormaydi. Foydalanuvchi o'z kalitlari va parollari uchun o'zi javobgar. Dasturdan faqat o'zingizga tegishli kalitlar uchun foydalaning.",
     sub: "Bir marta saqlang — imzolashda parol o'zi yoziladi",
     tabKeys: 'Kalitlarim', tabSettings: 'Sozlamalar', tabSecurity: 'Xavfsizlik',
     how: "Qanday ishlaydi? 1) Kalitlar topildi → 2) Parolsiz kalitga parol kiriting → 3) Didox/Soliqda imzolang!",
@@ -25,6 +27,8 @@ window.I18N = {
     log: 'Amallar jurnali', close: 'Yopish', winOnly: 'Avto-yozish faqat Windows’da ishlaydi'
   },
   ru: {
+    pickFirst: 'Сначала выберите ключ в таблице.', typeHint: 'В течение 3 секунд щёлкните окно, куда нужно ввести пароль — он будет введён туда.', learnHint: 'Теперь откройте окно пароля E-imzo — программа привяжет его к этому ключу и в следующий раз распознает сама.',
+    terms: 'Пользовательское соглашение', update: 'Обновить', termsText: 'Программа хранит пароли ключей только на этом компьютере и никуда не отправляет. Пользователь сам отвечает за свои ключи и пароли. Используйте программу только для принадлежащих вам ключей.',
     sub: 'Сохраните один раз — пароль при подписании вводится сам',
     tabKeys: 'Мои ключи', tabSettings: 'Настройки', tabSecurity: 'Безопасность',
     how: 'Как это работает? 1) Ключи найдены → 2) Введите пароль для ключа без пароля → 3) Подписывайте в Didox/Soliq!',
@@ -50,6 +54,8 @@ window.I18N = {
     log: 'Журнал действий', close: 'Закрыть', winOnly: 'Автоввод работает только в Windows'
   },
   en: {
+    pickFirst: 'Select a key in the table first.', typeHint: 'Within 3 seconds, click the window where the password should go — it will be typed there.', learnHint: 'Now open the E-imzo password window — the app links it to this key and recognises it next time.',
+    terms: 'Terms of use', update: 'Update', termsText: 'The app stores key passwords only on this computer and sends them nowhere. You are responsible for your own keys and passwords. Use it only for keys that belong to you.',
     sub: 'Save once — the password types itself when you sign',
     tabKeys: 'My keys', tabSettings: 'Settings', tabSecurity: 'Security',
     how: 'How it works: 1) Keys found → 2) Enter a password for keys without one → 3) Sign in Didox/Soliq!',
