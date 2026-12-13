@@ -88,6 +88,14 @@ async function onDialog(w) {
   const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
   const sig = signature(w), hasText = (w.text || '').trim().length > 10;
   store.addLog(`Oyna topildi: "${w.title}" (matn: ${(w.text || '').length} belgi)`);
+  // Dialog shows the key path, e.g. "D:\\DS3106135520002 12345678.pfx": name and password come straight from it
+  const pm = (w.text || '').match(/DS\d{9,}(?:\s*[\s_\-.]\s*([^\s\\\/]+?))?\s*\.pfx/i);
+  if (pm) {
+    const nm = (pm[0].match(/^DS\d+/i) || [])[0].toUpperCase();
+    let k = d.keys.find(x => x.name === nm);
+    if (!k) { k = { name: nm, stir: nm.slice(2, 11), company: '', file: '', pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
+    if (pm[1] && !k.pw) { k.pw = store.enc(pm[1]); k.source = 'file'; store.save(); }
+  }
   let key = learnTarget && d.keys.find(k => k.name === learnTarget);
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
   if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
@@ -98,8 +106,8 @@ async function onDialog(w) {
     if (r) {
       let k = d.keys.find(x => x.name.toUpperCase() === r.name.toUpperCase());
       if (!k) { k = { name: r.name.toUpperCase(), stir: (r.name.match(/^DS(\d{9})/i) || [])[1] || '', company: '', file: '', pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
-      if (r.pw) { k.pw = store.enc(r.pw); k.source = 'manual'; }
       if (k.pw) { key = k; if (hasText) k.sigs.push(sig); }
+      else new Notification({ title: 'E-imzo Avto-parol', body: `${k.name}: parol yo'q. Fayl nomini «${k.name} parol.pfx» qiling yoki «Kalitlarim»da kiriting.` }).show();
       store.save();
     }
   }

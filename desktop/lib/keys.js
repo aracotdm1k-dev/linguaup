@@ -16,11 +16,16 @@ function scan() {
   const d = store.get(), dir = d.settings.keysDir;
   let files = [];
   try { files = fs.readdirSync(dir).filter(f => /\.(pfx|p12)$/i.test(f)); } catch { /* folder missing */ }
-  for (const f of files) {
-    const p = parseName(f);
+  const found = files.map(f => path.join(dir, f));
+  for (let c = 67; c <= 90; c++) { // other drives: C:\\ ... Z:\\ roots (e.g. D:\\DS3061935550011.pfx)
+    const root = String.fromCharCode(c) + ':\\';
+    try { for (const f of fs.readdirSync(root)) if (/^DS\d+.*\.(pfx|p12)$/i.test(f)) found.push(path.join(root, f)); } catch { /* no such drive */ }
+  }
+  for (const full of found) {
+    const f = path.basename(full), p = parseName(f);
     let k = d.keys.find(x => x.name === p.name);
-    if (!k) { k = { name: p.name, stir: p.stir, company: '', file: path.join(dir, f), pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
-    k.file = path.join(dir, f);
+    if (!k) { k = { name: p.name, stir: p.stir, company: '', file: full, pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
+    k.file = full;
     if (!k.pw && p.pw) { k.pw = store.enc(p.pw); k.source = 'file'; }
   }
   store.save();
