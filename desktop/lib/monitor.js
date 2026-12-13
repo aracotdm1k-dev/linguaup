@@ -2,8 +2,20 @@
 // process and types the saved password into it. No network access is used anywhere.
 const { spawn, execFile } = require('child_process');
 const EventEmitter = require('events');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+// Scripts run from real .ps1 files: passing multi-line scripts via -Command is fragile on Windows.
+function scriptFile(name, body) {
+  const f = path.join(os.tmpdir(), name);
+  fs.writeFileSync(f, '\ufeff' + body, 'utf8');
+  return f;
+}
+const PS_ARGS = f => ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f];
 
 const WATCH_PS = String.raw`
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 Add-Type @"
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
@@ -75,10 +87,11 @@ class Monitor extends EventEmitter {
 
   start(titles) {
     if (process.platform !== 'win32' || this.proc) return;
-    this.proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', WATCH_PS], {
+    this.proc = spawn('powershell.exe', PS_ARGS(scriptFile('eimzo-watch.ps1', WATCH_PS)), {
       env: { ...process.env, EIMZO_TITLES: titles.join(';'), EIMZO_SELF: String(process.pid) }, windowsHide: true
     });
     this.active = true;
+    this.proc.stderr.on('data', d => this.emit('log', 'Monitor xatosi: ' + d.toString().trim().slice(0, 300)));
     let buf = '';
     this.proc.stdout.on('data', d => {
       buf += d.toString();
@@ -88,7 +101,8 @@ class Monitor extends EventEmitter {
         if (line.startsWith('{')) { try { this.emit('window', JSON.parse(line)); } catch {} }
       }
     });
-    this.proc.on('exit', () => { this.proc = null; this.active = false; this.emit('state', false); });
+    this.proc.on('exit', code => {
+      this.emit('log', 'Monitor to\'xtadi (kod ' + code + ')'); this.proc = null; this.active = false; this.emit('state', false); });
     this.emit('state', true);
   }
   stop() { if (this.proc) { this.proc.kill(); this.proc = null; } this.active = false; this.emit('state', false); }
@@ -100,16 +114,16 @@ class Monitor extends EventEmitter {
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type @"
 using System; using System.Runtime.InteropServices;
-public class F { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); }
+public class F { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, int f, int e); }
 "@
-if ($env:EIMZO_H -ne '0') { $h=[IntPtr][int64]$env:EIMZO_H; [F]::ShowWindow($h,9) | Out-Null; [F]::SetForegroundWindow($h) | Out-Null }
+if ($env:EIMZO_H -ne '0') { [F]::keybd_event(0x12,0,0,0); [F]::keybd_event(0x12,0,2,0); $h=[IntPtr][int64]$env:EIMZO_H; [F]::ShowWindow($h,9) | Out-Null; [F]::SetForegroundWindow($h) | Out-Null }
 Start-Sleep -Milliseconds 250
 $pw = $env:EIMZO_PW -replace '([+^%~(){}\[\]])','{$1}'
 [System.Windows.Forms.SendKeys]::SendWait($pw)
 if ($env:EIMZO_ENTER -eq '1') { Start-Sleep -Milliseconds 120; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }`;
-    return new Promise(res => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps],
+    return new Promise(res => execFile('powershell.exe', PS_ARGS(scriptFile('eimzo-type.ps1', ps)),
       { env: { ...process.env, EIMZO_H: String(hwnd), EIMZO_PW: password, EIMZO_ENTER: enter ? '1' : '0' }, windowsHide: true },
-      err => res(!err)));
+      (err, _o, stderr) => { if (err) this.emit('log', 'Yozish xatosi: ' + String(stderr || err.message).trim().slice(0, 300)); res(!err); }));
   }
 }
 module.exports = new Monitor();

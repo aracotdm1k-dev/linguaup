@@ -91,6 +91,8 @@ async function onDialog(w) {
   let key = learnTarget && d.keys.find(k => k.name === learnTarget);
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
   if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
+  const withPw = d.keys.filter(k => k.pw);
+  if (!key && !hasText && withPw.length === 1) key = withPw[0]; // one saved key: no need to ask
   if (!key && s.askUnknown) {
     const r = await askWhichKey();
     if (r) {
@@ -162,6 +164,7 @@ app.whenReady().then(() => {
   store.load(); applyTheme(); applyAutostart(); keys.scan();
   createWindow(); createTray();
   monitor.on('window', onDialog);
+  monitor.on('log', m => store.addLog(m));
   monitor.on('state', () => push('state', state()));
   monitor.start(store.get().settings.dialogTitles);
   armLock();
