@@ -23,9 +23,9 @@ jobs:
           if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
           & $iscc installer\setup.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: Portable zip
+      - name: Single-file exe
         shell: pwsh
-        run: Compress-Archive -Path dist\win-unpacked\* -DestinationPath installer\Output\EimzoAvtoParol-portable.zip
+        run: Copy-Item dist\EimzoAvtoParol.exe installer\Output\EimzoAvtoParol.exe
       - uses: actions/upload-artifact@v4
         with:
           name: E-imzo-Avto-parol-Setup
