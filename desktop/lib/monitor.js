@@ -45,7 +45,9 @@ function Ocr($h) {
     $w=$r.R-$r.L; $hh=$r.B-$r.T; if ($w -lt 50 -or $hh -lt 50) { return '' }
     $bmp = New-Object System.Drawing.Bitmap $w,$hh
     $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($r.L,$r.T,0,0,$bmp.Size); $g.Dispose()
-    $f = [System.IO.Path]::Combine($env:TEMP, 'eimzo_ocr.png'); $bmp.Save($f); $bmp.Dispose()
+    $big = New-Object System.Drawing.Bitmap ($w*2),($hh*2)
+    $g2 = [System.Drawing.Graphics]::FromImage($big); $g2.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic; $g2.DrawImage($bmp,0,0,($w*2),($hh*2)); $g2.Dispose(); $bmp.Dispose()
+    $f = [System.IO.Path]::Combine($env:TEMP, 'eimzo_ocr.png'); $big.Save($f); $big.Dispose()
     $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($f)) ([Windows.Storage.StorageFile])
     $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
     $dec = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
@@ -72,7 +74,7 @@ while ($true) {
       $all = $el.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
       $txt = (($all | ForEach-Object { $_.Current.Name }) -join ' ') 
     } catch {}
-    if ($txt.Trim().Length -lt 10) { Start-Sleep -Milliseconds 500; $txt = (Ocr $h) -replace '\s+',' ' }
+    if ($txt -notmatch 'DS\d{9}') { Start-Sleep -Milliseconds 500; $txt = ($txt + ' ' + (Ocr $h)) -replace '\s+',' ' }
     $o = @{ hwnd = $h; title = $t; text = $txt } | ConvertTo-Json -Compress
     [Console]::Out.WriteLine($o); [Console]::Out.Flush()
   }

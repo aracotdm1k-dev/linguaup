@@ -78,11 +78,11 @@ function askWhichKey() {
   return new Promise(resolve => {
     if (picker && !picker.isDestroyed()) return resolve(null);
     picker = new BrowserWindow({
-      width: 520, height: 460, parent: win, modal: false, alwaysOnTop: true, resizable: false, minimizable: false,
+      width: 520, height: 460, alwaysOnTop: true, center: true, resizable: false, minimizable: false,
       title: 'Qaysi kalit?', backgroundColor: '#0a0d0c', icon: icon(),
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true }
     });
-    picker.setMenuBarVisibility(false);
+    picker.setMenuBarVisibility(false); picker.show(); picker.focus();
     picker.loadFile(path.join(__dirname, 'renderer', 'picker.html'));
     let done = false;
     const finish = v => { if (done) return; done = true; ipcMain.removeListener('picker:choose', onChoose); resolve(v); if (!picker.isDestroyed()) picker.close(); };
@@ -109,8 +109,8 @@ async function onDialog(w) {
     return;
   }
   const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
-  const sig = signature(w), hasText = (w.text || '').trim().length > 10;
-  store.addLog(`Oyna topildi: "${w.title}" (matn: ${(w.text || '').length} belgi)`);
+  const sig = signature(w), hasText = /DS\d{9}/i.test(w.text || '');
+  store.addLog(`Oyna topildi: "${w.title}" (matn: ${(w.text || '').length} belgi) «${(w.text || '').replace(/\d{4,}/g, m => m.slice(0, 3) + '…').slice(0, 140)}»`);
   // Dialog shows the key path, e.g. "D:\\DS3106135520002 12345678.pfx": name and password come straight from it
   const pm = (w.text || '').match(/DS\d{9,}(?:\s*[\s_\-.]\s*([^\s\\\/]+?))?\s*\.pfx/i);
   if (pm) {
