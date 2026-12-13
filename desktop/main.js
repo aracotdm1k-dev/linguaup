@@ -72,12 +72,12 @@ function askWhichKey() {
     picker.loadFile(path.join(__dirname, 'renderer', 'picker.html'));
     let done = false;
     const finish = v => { if (done) return; done = true; ipcMain.removeListener('picker:choose', onChoose); resolve(v); if (!picker.isDestroyed()) picker.close(); };
-    const onChoose = (_e, name) => finish(name || null);
+    const onChoose = (_e, r) => finish(r && r.name ? r : null);
     ipcMain.on('picker:choose', onChoose);
     picker.on('closed', () => finish(null));
   });
 }
-ipcMain.handle('picker:list', () => keys.publicList().filter(k => k.hasPw).map(k => ({ name: k.name, stir: k.stir })));
+ipcMain.handle('picker:list', () => keys.publicList().map(k => ({ name: k.name, stir: k.stir, hasPw: k.hasPw })));
 
 // title carries a countdown ("Отмена через 59 секунд"), so digits are dropped
 function signature(w) { return (w.title.replace(/\d+/g, '#') + '|' + (w.text || '')).replace(/\s+/g, ' ').slice(0, 400); }
@@ -87,15 +87,21 @@ async function onDialog(w) {
   if (!s.autoFill) return;
   const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
   const sig = signature(w), hasText = (w.text || '').trim().length > 10;
+  store.addLog(`Oyna topildi: "${w.title}" (matn: ${(w.text || '').length} belgi)`);
   let key = learnTarget && d.keys.find(k => k.name === learnTarget);
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
   if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
   if (!key && s.askUnknown) {
-    const name = await askWhichKey();
-    key = d.keys.find(k => k.name === name);
-    if (key && hasText) { key.sigs.push(sig); store.save(); }
+    const r = await askWhichKey();
+    if (r) {
+      let k = d.keys.find(x => x.name.toUpperCase() === r.name.toUpperCase());
+      if (!k) { k = { name: r.name.toUpperCase(), stir: (r.name.match(/^DS(\d{9})/i) || [])[1] || '', company: '', file: '', pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
+      if (r.pw) { k.pw = store.enc(r.pw); k.source = 'manual'; }
+      if (k.pw) { key = k; if (hasText) k.sigs.push(sig); }
+      store.save();
+    }
   }
-  if (!key) return;
+  if (!key) { new Notification({ title: 'E-imzo Avto-parol', body: 'Parol oynasi topildi, lekin kalit/parol aniqlanmadi.' }).show(); return; }
   const pw = store.dec(key.pw);
   if (!pw) return;
   const ok = await monitor.type(w.hwnd, pw, s.autoEnter);

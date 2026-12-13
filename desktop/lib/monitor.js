@@ -13,10 +13,37 @@ public class W {
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  [DllImport("user32.dll", EntryPoint="GetWindowRect")] public static extern bool GetRect(IntPtr h, out RECT r);
   public static List<string> All() { var r = new List<string>();
     EnumWindows((h,l)=>{ if(IsWindowVisible(h)){ var s=new StringBuilder(256); GetWindowText(h,s,256); if(s.Length>0){ uint pid; GetWindowThreadProcessId(h,out pid); r.Add(h.ToInt64()+"|"+pid+"|"+s);} } return true;},IntPtr.Zero); return r; }
 }
 "@
+[W]::SetProcessDPIAware() | Out-Null
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
+$null=[Windows.Graphics.Imaging.BitmapDecoder,Windows.Foundation,ContentType=WindowsRuntime]
+$null=[Windows.Storage.StorageFile,Windows.Foundation,ContentType=WindowsRuntime]
+function Await($op,$type){ $m=([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name.StartsWith('IAsyncOperation') })[0].MakeGenericMethod($type); $t=$m.Invoke($null,@($op)); $t.Wait(-1) | Out-Null; $t.Result }
+function Ocr($h) {
+  try {
+    $r = New-Object W+RECT; [W]::GetRect([IntPtr][int64]$h, [ref]$r) | Out-Null
+    $w=$r.R-$r.L; $hh=$r.B-$r.T; if ($w -lt 50 -or $hh -lt 50) { return '' }
+    $bmp = New-Object System.Drawing.Bitmap $w,$hh
+    $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($r.L,$r.T,0,0,$bmp.Size); $g.Dispose()
+    $f = [System.IO.Path]::Combine($env:TEMP, 'eimzo_ocr.png'); $bmp.Save($f); $bmp.Dispose()
+    $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($f)) ([Windows.Storage.StorageFile])
+    $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+    $dec = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    $sb = Await ($dec.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $eng = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+    $res = Await ($eng.RecognizeAsync($sb)) ([Windows.Media.Ocr.OcrResult])
+    $stream.Dispose(); Remove-Item $f -ErrorAction SilentlyContinue
+    return $res.Text
+  } catch { return '' }
+}
 $titles = $env:EIMZO_TITLES -split ';'
 $self = [int]$env:EIMZO_SELF
 $seen = @{}
@@ -33,6 +60,7 @@ while ($true) {
       $all = $el.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
       $txt = (($all | ForEach-Object { $_.Current.Name }) -join ' ') 
     } catch {}
+    if ($txt.Trim().Length -lt 10) { Start-Sleep -Milliseconds 500; $txt = (Ocr $h) -replace '\s+',' ' }
     $o = @{ hwnd = $h; title = $t; text = $txt } | ConvertTo-Json -Compress
     [Console]::Out.WriteLine($o); [Console]::Out.Flush()
   }
