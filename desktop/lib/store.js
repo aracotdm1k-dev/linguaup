@@ -7,7 +7,7 @@ const DEFAULTS = {
   settings: {
     autoFill: true, autoEnter: true, askUnknown: true, autostart: true,
     theme: 'auto', lang: 'uz', keysDir: 'C:\\DSKEYS', autoLock: 0, protectReveal: true,
-    dialogTitles: ['Parol', 'Пароль', 'Password', 'ЭЦП', 'E-IMZO', 'E-imzo']
+    dialogTitles: ['Отмена через', 'Cancel in', 'Bekor qilish', 'Введите пароль ключа']
   },
   keys: [], pin: null, stats: { date: '', today: 0, total: 0 }, log: []
 };
@@ -19,6 +19,7 @@ function load() {
   file = path.join(app.getPath('userData'), 'data.json');
   try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { data = {}; }
   data = { ...clone(DEFAULTS), ...data, settings: { ...DEFAULTS.settings, ...(data.settings || {}) } };
+  data.settings.dialogTitles = DEFAULTS.settings.dialogTitles.slice(); // old builds saved wrong titles
   return data;
 }
 function save() {

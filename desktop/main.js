@@ -79,20 +79,21 @@ function askWhichKey(w) {
 }
 ipcMain.handle('picker:list', () => keys.publicList().filter(k => k.hasPw).map(k => ({ name: k.name, stir: k.stir })));
 
-function signature(w) { return (w.title + '|' + (w.text || '')).replace(/\s+/g, ' ').slice(0, 400); }
+// title carries a countdown ("Отмена через 59 секунд"), so digits are dropped
+function signature(w) { return (w.title.replace(/\d+/g, '#') + '|' + (w.text || '')).replace(/\s+/g, ' ').slice(0, 400); }
 
 async function onDialog(w) {
   const d = store.get(), s = d.settings;
   if (!s.autoFill) return;
   const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
-  const sig = signature(w);
+  const sig = signature(w), hasText = (w.text || '').trim().length > 10;
   let key = learnTarget && d.keys.find(k => k.name === learnTarget);
-  if (key) { key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
-  if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || k.sigs.includes(sig)));
+  if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
+  if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
   if (!key && s.askUnknown) {
     const name = await askWhichKey(w);
     key = d.keys.find(k => k.name === name);
-    if (key) { key.sigs.push(sig); store.save(); }
+    if (key && hasText) { key.sigs.push(sig); store.save(); }
   }
   if (!key) return;
   const pw = store.dec(key.pw);
