@@ -64,10 +64,20 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /T /IM ""{#AppExe}"""; Flags: ru
 
 [Code]
 procedure KillApp();
-var rc: Integer;
+var rc, i: Integer;
 begin
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM "{#AppExe}"', '', SW_HIDE, ewWaitUntilTerminated, rc);
-  Sleep(800);
+  for i := 1 to 4 do
+  begin
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM "{#AppExe}"', '', SW_HIDE, ewWaitUntilTerminated, rc);
+    Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), '-NoProfile -WindowStyle Hidden -Command "Get-Process | Where-Object { $_.Path -like ''*EimzoAvtoParol*'' } | Stop-Process -Force"', '', SW_HIDE, ewWaitUntilTerminated, rc);
+    Sleep(1000);
+  end;
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  KillApp();
+  Result := True;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
