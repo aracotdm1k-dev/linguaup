@@ -19,6 +19,8 @@ function load() {
   file = path.join(app.getPath('userData'), 'data.json');
   try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { data = {}; }
   data = { ...clone(DEFAULTS), ...data, settings: { ...DEFAULTS.settings, ...(data.settings || {}) } };
+  // drop passwords that older builds guessed from the dialog image (OCR can misread characters)
+  for (const k of data.keys) if (k.source === 'file' && !k.file) { k.pw = ''; k.source = ''; }
   data.settings.dialogTitles = DEFAULTS.settings.dialogTitles.slice(); // old builds saved wrong titles
   return data;
 }

@@ -94,7 +94,7 @@ async function onDialog(w) {
     const nm = (pm[0].match(/^DS\d+/i) || [])[0].toUpperCase();
     let k = d.keys.find(x => x.name === nm);
     if (!k) { k = { name: nm, stir: nm.slice(2, 11), company: '', file: '', pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
-    if (pm[1] && !k.pw) { k.pw = store.enc(pm[1]); k.source = 'file'; store.save(); }
+    if (pm[1] && !k.pw) { k.pw = store.enc(pm[1]); k.source = 'ocr'; store.save(); }
   }
   let key = learnTarget && d.keys.find(k => k.name === learnTarget);
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }

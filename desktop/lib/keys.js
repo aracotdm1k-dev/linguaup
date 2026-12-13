@@ -26,7 +26,7 @@ function scan() {
     let k = d.keys.find(x => x.name === p.name);
     if (!k) { k = { name: p.name, stir: p.stir, company: '', file: full, pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
     k.file = full;
-    if (!k.pw && p.pw) { k.pw = store.enc(p.pw); k.source = 'file'; }
+    if (p.pw && k.source !== 'manual') { k.pw = store.enc(p.pw); k.source = 'file'; } // real file name beats OCR
   }
   store.save();
   return d.keys;
