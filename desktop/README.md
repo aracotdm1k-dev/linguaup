@@ -7,7 +7,7 @@ Windows uchun Electron dastur: E-IMZO kalit parolini bir marta saqlang — imzol
 cd desktop
 npm install
 npm start          # ishlab chiqish rejimi
-npm run dist       # dist/ ichida o'rnatuvchi .exe (NSIS)
+npm run dist       # dist/win-unpacked (o'rnatuvchi .exe ni CI Inno Setup bilan yig'adi)
 ```
 
 ## Imkoniyatlar

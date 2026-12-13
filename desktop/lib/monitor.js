@@ -64,7 +64,6 @@ class Monitor extends EventEmitter {
     this.emit('state', true);
   }
   stop() { if (this.proc) { this.proc.kill(); this.proc = null; } this.active = false; this.emit('state', false); }
-  restart(titles) { this.stop(); setTimeout(() => this.start(titles), 300); }
 
   // Bring dialog to front and type password (+Enter). Password goes via env, never a command line.
   type(hwnd, password, enter) {

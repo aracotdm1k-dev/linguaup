@@ -2,7 +2,7 @@
   "name": "eimzo-avto-parol",
   "productName": "E-imzo Avto-parol",
   "version": "1.5.0",
-  "description": "E-IMZO kalit parolini bir marta saqlang — imzolashda parol o'zi yoziladi",
+  "description": "E-IMZO kalit parolini bir marta saqlang \u2014 imzolashda parol o'zi yoziladi",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -22,25 +22,11 @@
       "preload.js",
       "lib/**",
       "renderer/**",
-      "assets/**",
       "assets/**"
     ],
     "win": {
-      "target": "nsis",
-      "icon": "assets/icon.png",
-      "signAndEditExecutable": false
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "menuCategory": true,
-      "runAfterFinish": true,
-      "installerSidebar": "assets/sidebar.bmp",
-      "uninstallerSidebar": "assets/sidebar.bmp",
-      "language": "1091",
-      "shortcutName": "E-imzo Avto-parol"
+      "target": "dir",
+      "icon": "assets/icon.png"
     }
   },
   "author": "E-imzo Avto-parol"

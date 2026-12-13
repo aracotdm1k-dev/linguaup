@@ -46,4 +46,4 @@ function publicList() {
   }));
 }
 
-module.exports = { scan, copyIn, parseName, publicList };
+module.exports = { scan, copyIn, publicList };

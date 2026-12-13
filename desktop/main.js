@@ -60,7 +60,7 @@ function armLock() {
 }
 
 // ---- "Qaysi kalit?" picker ----
-function askWhichKey(w) {
+function askWhichKey() {
   return new Promise(resolve => {
     if (picker && !picker.isDestroyed()) return resolve(null);
     picker = new BrowserWindow({
@@ -91,7 +91,7 @@ async function onDialog(w) {
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
   if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
   if (!key && s.askUnknown) {
-    const name = await askWhichKey(w);
+    const name = await askWhichKey();
     key = d.keys.find(k => k.name === name);
     if (key && hasText) { key.sigs.push(sig); store.save(); }
   }
@@ -112,7 +112,6 @@ ipcMain.handle('setting', guard((k, v) => {
   if (k === 'theme') applyTheme();
   if (k === 'autoLock') armLock();
   if (k === 'keysDir') keys.scan();
-  if (k === 'dialogTitles') monitor.restart(v);
   return state();
 }));
 ipcMain.handle('rescan', guard(() => { keys.scan(); return state(); }));
@@ -144,7 +143,6 @@ ipcMain.handle('deleteKey', guard(name => {
 }));
 ipcMain.handle('setPin', guard(pin => { store.setPin(pin); return state(); }));
 ipcMain.handle('clearPin', guard(pin => { if (!store.checkPin(pin)) return null; store.clearPin(); return state(); }));
-ipcMain.handle('monitorToggle', guard(() => { monitor.active ? monitor.stop() : monitor.start(store.get().settings.dialogTitles); return state(); }));
 ipcMain.handle('learn', guard(n => { learnTarget = n; }));
 ipcMain.handle('typeNow', guard(async n => {
   const k = store.get().keys.find(x => x.name === n); if (!k) return;
