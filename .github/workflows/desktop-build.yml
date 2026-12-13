@@ -23,14 +23,17 @@ jobs:
           if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
           & $iscc installer\setup.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Portable zip
+        shell: pwsh
+        run: Compress-Archive -Path dist\win-unpacked\* -DestinationPath installer\Output\EimzoAvtoParol-portable.zip
       - uses: actions/upload-artifact@v4
         with:
           name: E-imzo-Avto-parol-Setup
-          path: desktop/installer/Output/*.exe
+          path: desktop/installer/Output/*
       - name: Publish release
         shell: bash
         working-directory: .
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release delete desktop-latest --yes --cleanup-tag || true
-          gh release create desktop-latest desktop/installer/Output/*.exe --title "E-imzo Avto-parol (Windows)" --notes "Windows o'rnatuvchi" --target "${{ github.sha }}"
+          gh release create desktop-latest desktop/installer/Output/* --title "E-imzo Avto-parol (Windows)" --notes "Windows o'rnatuvchi" --target "${{ github.sha }}"

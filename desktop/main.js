@@ -7,10 +7,20 @@ const monitor = require('./lib/monitor');
 let lastKey = null, lastTyped = 0, learnTarget = null, win, tray, picker, quitting = false, locked = false, idleTimer;
 const icon = () => nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png'));
 
+app.disableHardwareAcceleration(); // fixes invisible/blank windows on some laptop GPUs
+const fs = require('fs');
+function crashLog(e) {
+  try { fs.appendFileSync(path.join(app.getPath('userData'), 'startup.log'), `${new Date().toISOString()} ${e && e.stack || e}\n`); } catch { /* ignore */ }
+}
+process.on('uncaughtException', e => { crashLog(e); try { dialog.showErrorBox('E-imzo Avto-parol', String(e && e.message || e)); } catch { /* ignore */ } });
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => showMain());
 
-function showMain() { if (!win) return; win.show(); win.focus(); }
+function showMain() {
+  if (!win || win.isDestroyed()) createWindow();
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -20,7 +30,11 @@ function createWindow() {
   });
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
+  const hidden = process.argv.includes('--hidden');
+  win.once('ready-to-show', () => { if (!hidden) win.show(); });
+  if (!hidden) setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) win.show(); }, 3000);
+  win.webContents.on('render-process-gone', (_e, d) => crashLog('renderer gone: ' + d.reason));
+  win.webContents.on('did-fail-load', (_e, c, m) => crashLog('load failed: ' + c + ' ' + m));
   win.on('close', e => {
     if (quitting) return;
     e.preventDefault(); win.hide();

@@ -3,7 +3,7 @@
 #define AppExe "E-imzo Avto-parol.exe"
 
 [Setup]
-AppId={{6E1B7A52-4C0D-4E8B-9C41-EIMZO0AVTO01}
+AppId={{B3F1C2A4-7D5E-4A19-8E26-5C0D9A71E3F2}
 AppName={#AppName}
 AppVersion={#AppVer}
 DefaultDirName={autopf}\EimzoAvtoParol
@@ -16,7 +16,7 @@ WizardSmallImageFile=..\assets\small.bmp
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2
 SolidCompression=yes
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
 CloseApplications=no
@@ -43,15 +43,15 @@ ExitSetupTitle=O'rnatishdan chiqish
 ExitSetupMessage=O'rnatish tugallanmadi. Hozir chiqsangiz, dastur o'rnatilmaydi.%n%nChiqishni xohlaysizmi?
 
 [Tasks]
-Name: "desktopicon"; Description: "Ish stolida yorliq yaratish"; GroupDescription: "Qo'shimcha vazifalar:"
+Name: "desktopicon"; Description: "Ish stolida yorliq yaratish"; GroupDescription: "Qo'shimcha vazifalar:"; Flags: checkedonce
 Name: "autostart"; Description: "Autostart (Windows)"; GroupDescription: "Qo'shimcha vazifalar:"
 
 [Files]
 Source: "..\dist\win-unpacked\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"" --hidden"; Tasks: autostart; Flags: uninsdeletevalue
