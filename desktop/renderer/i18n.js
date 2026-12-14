@@ -1,5 +1,9 @@
 window.I18N = {
   uz: {
+    chToday: 'Bugun', chTotal: 'Jami', chKeys: 'Kalit', diag: 'Diagnostika',
+    heroOk: 'Hammasi tayyor', heroOkSub: "Soliq yoki boshqa saytda E-IMZO oynasi chiqishi bilan parol o'zi yoziladi.",
+    heroNeed: n => `${n} ta kalitga parol kerak`, heroNeedSub: "Kalit nomiga parolni qo'shing: «DS... parol.pfx» yoki jadvaldan tanlab «Parol kiritish».", heroOffSub: "Avto-yozish ishlamaydi. Dasturni qayta ishga tushiring.",
+    emptyT: 'Kalit topilmadi', emptyS: "Kalit (.pfx) fayllarni shu oynaga tashlang yoki «Kalit qo'shish» ni bosing.",
     pwWrong: "Parol noto'g'ri",
     pickFirst: "Avval jadvaldan kalitni tanlang.", typeHint: "3 soniya ichida parol kiritiladigan oynani bosing — parol shu yerga yoziladi.", learnHint: "Endi E-imzo parol oynasini oching — dastur uni shu kalitga bog'laydi va keyingi safar o'zi taniydi.",
     terms: 'Foydalanuvchi shartnomasi', update: 'Yangilash', termsText: "Dastur kalit parollarini faqat shu kompyuterda saqlaydi va hech qayerga yubormaydi. Foydalanuvchi o'z kalitlari va parollari uchun o'zi javobgar. Dasturdan faqat o'zingizga tegishli kalitlar uchun foydalaning.",
@@ -28,6 +32,10 @@ window.I18N = {
     log: 'Amallar jurnali', close: 'Yopish', winOnly: 'Avto-yozish faqat Windows’da ishlaydi'
   },
   ru: {
+    chToday: 'Сегодня', chTotal: 'Всего', chKeys: 'Ключей', diag: 'Диагностика',
+    heroOk: 'Всё готово', heroOkSub: 'Когда на Soliq или другом сайте появится окно E-IMZO, пароль введётся сам.',
+    heroNeed: n => `Нужен пароль для ключей: ${n}`, heroNeedSub: 'Добавьте пароль к имени файла: «DS... пароль.pfx» или выберите ключ и нажмите «Ввести пароль».', heroOffSub: 'Автоввод не работает. Перезапустите программу.',
+    emptyT: 'Ключи не найдены', emptyS: 'Перетащите файлы ключей (.pfx) в окно или нажмите «Добавить ключ».',
     pwWrong: 'Пароль неверный',
     pickFirst: 'Сначала выберите ключ в таблице.', typeHint: 'В течение 3 секунд щёлкните окно, куда нужно ввести пароль — он будет введён туда.', learnHint: 'Теперь откройте окно пароля E-imzo — программа привяжет его к этому ключу и в следующий раз распознает сама.',
     terms: 'Пользовательское соглашение', update: 'Обновить', termsText: 'Программа хранит пароли ключей только на этом компьютере и никуда не отправляет. Пользователь сам отвечает за свои ключи и пароли. Используйте программу только для принадлежащих вам ключей.',
@@ -56,6 +64,10 @@ window.I18N = {
     log: 'Журнал действий', close: 'Закрыть', winOnly: 'Автоввод работает только в Windows'
   },
   en: {
+    chToday: 'Today', chTotal: 'Total', chKeys: 'Keys', diag: 'Diagnostics',
+    heroOk: 'All set', heroOkSub: 'When the E-IMZO window appears on Soliq or any other site, the password types itself.',
+    heroNeed: n => `${n} key(s) need a password`, heroNeedSub: 'Add the password to the file name: “DS... password.pfx”, or pick a key and press “Set password”.', heroOffSub: 'Auto-typing is not running. Restart the app.',
+    emptyT: 'No keys found', emptyS: 'Drop key (.pfx) files into this window or press “Add key”.',
     pwWrong: 'Wrong password',
     pickFirst: 'Select a key in the table first.', typeHint: 'Within 3 seconds, click the window where the password should go — it will be typed there.', learnHint: 'Now open the E-imzo password window — the app links it to this key and recognises it next time.',
     terms: 'Terms of use', update: 'Update', termsText: 'The app stores key passwords only on this computer and sends them nowhere. You are responsible for your own keys and passwords. Use it only for keys that belong to you.',

@@ -123,6 +123,10 @@ async function onDialog(w) {
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
   if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
   const withPw = d.keys.filter(k => k.pw);
+  if (!key && !hasText) { // OCR failed: the key E-IMZO just opened has a fresh access time
+    const fresh = withPw.filter(k => { try { return k.file && Date.now() - require('fs').statSync(k.file).atimeMs < 30000; } catch { return false; } });
+    if (fresh.length === 1) key = fresh[0];
+  }
   if (!key && !hasText && withPw.length === 1) key = withPw[0]; // one saved key: no need to ask
   if (!key && s.askUnknown) {
     const r = await askWhichKey();
@@ -139,7 +143,7 @@ async function onDialog(w) {
   const pw = store.dec(key.pw);
   if (!pw) return;
   const ok = await monitor.type(w.hwnd, pw, s.autoEnter);
-  if (ok) { lastKey = key; lastTyped = Date.now(); key.used = new Date().toISOString(); store.bump(); store.addLog(`Parol kiritildi: ${key.name}`); push('state', state()); }
+  if (ok) { new Notification({ title: 'E-imzo Avto-parol', body: `Parol kiritildi: ${key.name}` }).show(); lastKey = key; lastTyped = Date.now(); key.used = new Date().toISOString(); store.bump(); store.addLog(`Parol kiritildi: ${key.name}`); push('state', state()); }
 }
 
 // ---- IPC ----
@@ -183,6 +187,7 @@ ipcMain.handle('deleteKey', guard(name => {
 }));
 ipcMain.handle('setPin', guard(pin => { store.setPin(pin); return state(); }));
 ipcMain.handle('clearPin', guard(pin => { if (!store.checkPin(pin)) return null; store.clearPin(); return state(); }));
+ipcMain.handle('selfTest', guard(() => monitor.selfTest()));
 ipcMain.handle('learn', guard(n => { learnTarget = n; }));
 ipcMain.handle('typeNow', guard(async n => {
   const k = store.get().keys.find(x => x.name === n); if (!k) return;
@@ -199,6 +204,8 @@ app.whenReady().then(() => {
   monitor.on('log', m => store.addLog(m));
   monitor.on('state', () => push('state', state()));
   monitor.start(store.get().settings.dialogTitles);
+  setInterval(() => { keys.scan(); push('state', state()); }, 30000);
+  win.on('focus', () => { keys.scan(); push('state', state()); });
   armLock();
 });
 app.on('before-quit', () => { quitting = true; monitor.stop(); });

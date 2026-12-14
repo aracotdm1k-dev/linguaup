@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld('api', {
   pickFolder: inv('pickFolder'), openFolder: inv('openFolder'), addKeys: inv('addKeys'),
   dropKeys: files => ipcRenderer.invoke('dropKeys', [...files].map(f => webUtils.getPathForFile(f))),
   setPassword: inv('setPassword'), reveal: inv('reveal'), deleteKey: inv('deleteKey'),
-  setPin: inv('setPin'), clearPin: inv('clearPin'), typeNow: inv('typeNow'), learn: inv('learn'), openUrl: inv('openUrl'),
+  setPin: inv('setPin'), clearPin: inv('clearPin'), typeNow: inv('typeNow'), selfTest: inv('selfTest'), learn: inv('learn'), openUrl: inv('openUrl'),
   pickerList: inv('picker:list'), pickerChoose: r => ipcRenderer.send('picker:choose', r),
   onState: cb => ipcRenderer.on('state', (_e, s) => cb(s))
 });

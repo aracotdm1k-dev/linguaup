@@ -44,23 +44,28 @@ function viewKeys() {
   const keys = S.keys, noPw = keys.filter(k => !k.hasPw), untr = keys.filter(k => !k.sigs);
   let list = keys.filter(k => filter === 'all' || (filter === 'nopw' && !k.hasPw) || (filter === 'untr' && !k.sigs));
   const ql = q.trim().toUpperCase(); if (ql) list = list.filter(k => k.name.toUpperCase().includes(ql) || (k.stir || '').includes(ql) || (k.company || '').toUpperCase().includes(ql));
-  const mon = S.monitor;
+  const mon = S.monitor, bad = keys.filter(k => !k.hasPw || k.wrong).length;
+  const heroState = !mon ? 'off' : bad ? 'warn' : 'ok';
+  const heroTitle = !mon ? (S.platform === 'win32' ? t('monOff') : t('winOnly')) : bad ? t('heroNeed')(bad) : t('heroOk');
+  const heroSub = !mon ? t('heroOffSub') : bad ? t('heroNeedSub') : t('heroOkSub');
   $('#view').innerHTML = `
-  ${S.settings.hideHow ? '' : `<div class="banner how"><span>${t('how')}</span><button class="x" id="hx">✕</button></div>`}
-  <div class="banner mon ${mon ? '' : 'off'}"><span>● ${mon ? t('monOn') : (S.platform === 'win32' ? t('monOff') : t('winOnly'))}</span><button class="b g" id="mt">${t('enterNow')}</button></div>
+  <div class="hero ${heroState}">
+    <div class="orb"><span></span></div>
+    <div class="hero-t"><b>${heroTitle}</b><small>${heroSub}</small></div>
+    <div class="chips"><div><b>${S.stats.today}</b><i>${t('chToday')}</i></div><div><b>${S.stats.total}</b><i>${t('chTotal')}</i></div><div><b>${keys.length}</b><i>${t('chKeys')}</i></div></div>
+    <button class="b g" id="mt">${t('enterNow')}</button>
+  </div>
   <div class="bar"><input id="q" placeholder="" value="${esc(q)}"><button class="b" id="rs">⌕ ${t('search')}</button></div>
   <div class="pills">
     <button class="pill ${filter === 'all' ? 'on' : ''}" data-f="all">${t('all')} (${keys.length})</button>
     <button class="pill ${filter === 'nopw' ? 'on' : ''}" data-f="nopw">${t('noPw')} (${noPw.length})</button>
     <button class="pill ${filter === 'untr' ? 'on' : ''}" data-f="untr">${t('unused')} (${untr.length})</button>
-    <span class="stat">${t('stats')(S.stats.today, S.stats.total, keys.length, noPw.length)}</span>
   </div>
   <div class="tbl"><table><thead><tr><th>${t('cName')}<th>${t('cCompany')}<th>${t('cStir')}<th>${t('cState')}<th>${t('cTerm')}<th>${t('cSrc')}<th>${t('cLearn')}</tr></thead><tbody>
-  ${list.map(k => `<tr data-n="${esc(k.name)}" class="${sel === k.name ? 'sel' : ''}"><td class="n">${esc(k.name)}<td>${esc(k.company)}<td>${esc(k.stir)}<td class="${k.hasPw && !k.wrong ? 'ok' : 'bad'}">${k.wrong ? t('pwWrong') : k.hasPw ? t('pwReady') : t('pwNone')}<td><td>${k.source === 'file' ? t('srcFile') : k.source === 'manual' ? t('srcManual') : k.source === 'ocr' ? 'OCR' : t('srcNone')}<td>${k.sigs ? '✓' : '—'}</tr>`).join('')}
-  </tbody></table></div>
+  ${list.map(k => `<tr data-n="${esc(k.name)}" class="${sel === k.name ? 'sel' : ''}"><td class="n">${esc(k.name)}<td>${esc(k.company)}<td>${esc(k.stir)}<td><span class="chip ${k.hasPw && !k.wrong ? 'ok' : 'bad'}">${k.wrong ? t('pwWrong') : k.hasPw ? t('pwReady') : t('pwNone')}</span><td><td>${k.source === 'file' ? t('srcFile') : k.source === 'manual' ? t('srcManual') : k.source === 'ocr' ? 'OCR' : t('srcNone')}<td>${k.sigs ? '✓' : '—'}</tr>`).join('')}
+  </tbody></table>${list.length ? '' : `<div class="empty"><b>${t('emptyT')}</b><span>${t('emptyS')}</span></div>`}</div>
   <div class="acts"><button class="b g" id="ad">${t('add')}</button><button class="b" id="sp">${t('setPw')}</button><button class="b" id="sh">${t('show')}</button><button class="b" id="cp">${t('copy')}</button><button class="b" id="ln">${t('learn')}</button><button class="b r del" id="dl">${t('del')}</button></div>`;
   $('#mt').onclick = async () => { if (!sel) return info(t('enterNow'), `<div class="note">${t('pickFirst')}</div>`); info(t('enterNow'), `<div class="note">${t('typeHint')}</div>`); api.typeNow(sel); };
-  if ($('#hx')) $('#hx').onclick = () => setting('hideHow', true);
   $('#q').oninput = e => { q = e.target.value; const p = e.target.selectionStart; viewKeys(); $('#q').focus(); $('#q').setSelectionRange(p, p); };
   $('#rs').onclick = async () => { S = await api.rescan(); render(); };
   document.querySelectorAll('.pill').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
@@ -88,10 +93,11 @@ function viewSettings() {
   <div class="sec">${t('secSys')}</div><div class="card">${tg('autostart', t('autostart'))}</div>
   <div class="sec">${t('secView')}</div><div class="card"><div class="seg">${[['auto', 'themeAuto'], ['light', 'themeLight'], ['dark', 'themeDark']].map(([v, l]) => `<button class="b ${s.theme === v ? 'on g' : ''}" data-th="${v}">${t(l)}</button>`).join('')}</div></div>
   <div class="sec">${t('secDir')}</div><div class="card"><div class="rowp"><input id="dir" value="${esc(s.keysDir)}"><button class="b" id="ch">${t('choose')}</button><button class="b" id="od">${t('openDir')}</button><button class="b g" id="ap">${t('rescan')}</button></div><div class="note">${t('dirNote')}</div></div>
-  <div class="seg" style="margin-top:2px"><button class="b" id="jr">${t('journal')}</button><button class="b" id="tm">${t('terms')}</button><button class="b" id="up">${t('update')} (v${S.version})</button></div>
+  <div class="seg" style="margin-top:2px"><button class="b" id="jr">${t('journal')}</button><button class="b" id="tm">${t('terms')}</button><button class="b" id="dg">${t('diag')}</button><button class="b" id="up">${t('update')} (v${S.version})</button></div>
   <div class="note" style="color:var(--g);background:#10331f;border-radius:6px;padding:10px 12px">${t('secure100')}</div>`;
   bindToggles();
   $('#jr').onclick = () => info(t('log'), `<div class="logbox">${S.log.map(l => `<div>${new Date(l.t).toLocaleString()} — ${esc(l.msg)}</div>`).join('') || '—'}</div>`);
+  $('#dg').onclick = async () => { info(t('diag'), `<pre class="logbox" id="dgout">…</pre>`); $('#dgout').textContent = `v${S.version} · ${S.platform}\n` + await api.selfTest(); };
   $('#tm').onclick = () => info(t('terms'), `<div class="logbox">${t('termsText')}</div>`);
   $('#up').onclick = () => { api.openUrl('https://github.com/aracotdm1k-dev/linguaup/releases/tag/desktop-latest'); };
   document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => setting('theme', b.dataset.th));

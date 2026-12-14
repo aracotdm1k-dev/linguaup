@@ -38,25 +38,44 @@ Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
 $null=[Windows.Graphics.Imaging.BitmapDecoder,Windows.Foundation,ContentType=WindowsRuntime]
 $null=[Windows.Storage.StorageFile,Windows.Foundation,ContentType=WindowsRuntime]
+$null=[Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime]
 function Await($op,$type){ $m=([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name.StartsWith('IAsyncOperation') })[0].MakeGenericMethod($type); $t=$m.Invoke($null,@($op)); $t.Wait(-1) | Out-Null; $t.Result }
+function Engine {
+  $e = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+  if (-not $e) { foreach ($c in 'en-US','ru','uz-Latn-UZ','en') { try { $l = New-Object Windows.Globalization.Language $c; $e = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($l); if ($e) { break } } catch {} } }
+  return $e
+}
+function OcrBmp($bmp) {
+  $f = [System.IO.Path]::Combine($env:TEMP, 'eimzo_ocr.png'); $bmp.Save($f)
+  $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($f)) ([Windows.Storage.StorageFile])
+  $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+  $dec = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
+  $sb = Await ($dec.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+  $eng = Engine
+  $res = Await ($eng.RecognizeAsync($sb)) ([Windows.Media.Ocr.OcrResult])
+  $stream.Dispose(); Remove-Item $f -ErrorAction SilentlyContinue
+  return $res.Text
+}
+function Scale($src, $x, $y, $w, $h, $k) {
+  $dst = New-Object System.Drawing.Bitmap ([int]($w*$k)),([int]($h*$k))
+  $g = [System.Drawing.Graphics]::FromImage($dst); $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+  $g.DrawImage($src, (New-Object System.Drawing.Rectangle 0,0,$dst.Width,$dst.Height), $x, $y, $w, $h, [System.Drawing.GraphicsUnit]::Pixel); $g.Dispose()
+  return $dst
+}
 function Ocr($h) {
+  $out = ''
   try {
     $r = New-Object W+RECT; [W]::GetRect([IntPtr][int64]$h, [ref]$r) | Out-Null
     $w=$r.R-$r.L; $hh=$r.B-$r.T; if ($w -lt 50 -or $hh -lt 50) { return '' }
     $bmp = New-Object System.Drawing.Bitmap $w,$hh
     $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($r.L,$r.T,0,0,$bmp.Size); $g.Dispose()
-    $big = New-Object System.Drawing.Bitmap ($w*2),($hh*2)
-    $g2 = [System.Drawing.Graphics]::FromImage($big); $g2.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic; $g2.DrawImage($bmp,0,0,($w*2),($hh*2)); $g2.Dispose(); $bmp.Dispose()
-    $f = [System.IO.Path]::Combine($env:TEMP, 'eimzo_ocr.png'); $big.Save($f); $big.Dispose()
-    $file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($f)) ([Windows.Storage.StorageFile])
-    $stream = Await ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
-    $dec = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
-    $sb = Await ($dec.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-    $eng = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
-    $res = Await ($eng.RecognizeAsync($sb)) ([Windows.Media.Ocr.OcrResult])
-    $stream.Dispose(); Remove-Item $f -ErrorAction SilentlyContinue
-    return $res.Text
-  } catch { return '' }
+    foreach ($job in @(@(0,0,$w,$hh,2), @(0,[int]($hh*0.12),$w,[int]($hh*0.42),3))) {
+      try { $img = Scale $bmp $job[0] $job[1] $job[2] $job[3] $job[4]; $out += ' ' + (OcrBmp $img); $img.Dispose() } catch {}
+      if ($out -match 'DS\d{9}') { break }
+    }
+    $bmp.Dispose()
+  } catch {}
+  return $out
 }
 $titles = $env:EIMZO_TITLES -split ';'
 $self = [int]$env:EIMZO_SELF
@@ -84,6 +103,20 @@ while ($true) {
   Start-Sleep -Milliseconds 350
 }`;
 
+const TEST_PS = String.raw`
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
+$null=[Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime]
+"PowerShell " + $PSVersionTable.PSVersion
+try {
+  $e = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+  if (-not $e) { $l = New-Object Windows.Globalization.Language 'en-US'; $e = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($l) }
+  if ($e) { "OCR: ishlaydi (" + $e.RecognizerLanguage.LanguageTag + ")" } else { "OCR: til paketi yo'q" }
+  "OCR tillari: " + (([Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages | ForEach-Object { $_.LanguageTag }) -join ', ')
+} catch { "OCR xatosi: " + $_.Exception.Message }
+`;
+
 class Monitor extends EventEmitter {
   constructor() { super(); this.proc = null; this.active = false; }
 
@@ -106,6 +139,11 @@ class Monitor extends EventEmitter {
     this.proc.on('exit', code => {
       this.emit('log', 'Monitor to\'xtadi (kod ' + code + ')'); this.proc = null; this.active = false; this.emit('state', false); });
     this.emit('state', true);
+  }
+  selfTest() {
+    if (process.platform !== 'win32') return Promise.resolve('Windows emas: sinov mumkin emas');
+    return new Promise(res => execFile('powershell.exe', PS_ARGS(scriptFile('eimzo-test.ps1', TEST_PS)), { windowsHide: true, timeout: 20000 },
+      (err, out, se) => res((String(out || '') + (err ? '\n' + String(se || err.message).slice(0, 300) : '')).trim())));
   }
   stop() { if (this.proc) { this.proc.kill(); this.proc = null; } this.active = false; this.emit('state', false); }
 
