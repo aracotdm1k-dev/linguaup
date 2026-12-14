@@ -39,3 +39,4 @@ jobs:
         run: |
           gh release delete desktop-latest --yes --cleanup-tag || true
           gh release create desktop-latest desktop/installer/Output/* --title "E-imzo Avto-parol (Windows)" --notes "Windows o'rnatuvchi" --target "${{ github.sha }}"
+          gh release edit desktop-latest --draft=false --latest
