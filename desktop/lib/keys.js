@@ -1,4 +1,6 @@
 const fs = require('fs');
+const fsp = fs.promises;
+const os = require('os');
 const path = require('path');
 const store = require('./store');
 
@@ -12,24 +14,56 @@ function parseName(file) {
   return { name, pw, stir: digits.length >= 9 ? digits.slice(0, 9) : '' };
 }
 
-function scan() {
-  const d = store.get(), dir = d.settings.keysDir;
-  let files = [];
-  try { files = fs.readdirSync(dir).filter(f => /\.(pfx|p12)$/i.test(f)); } catch { /* folder missing */ }
-  const found = files.map(f => path.join(dir, f));
-  for (let c = 67; c <= 90; c++) { // other drives: C:\\ ... Z:\\ roots (e.g. D:\\DS3061935550011.pfx)
-    const root = String.fromCharCode(c) + ':\\';
-    try { for (const f of fs.readdirSync(root)) if (/^DS\d+.*\.(pfx|p12)$/i.test(f)) found.push(path.join(root, f)); } catch { /* no such drive */ }
-  }
+const SKIP = /^(windows|program files|program files \(x86\)|programdata|\$recycle\.bin|system volume information|appdata|node_modules|recovery|msocache|perflogs|steamlibrary|steamapps|intel|amd|nvidia|drivers|\.\w+)$/i;
+const KEY_RE = /^DS\d+.*\.(pfx|p12)$/i;
+
+// Merge found key files into the saved list (a password in the file name beats anything guessed).
+function absorb(found) {
+  const d = store.get();
   for (const full of found) {
     const f = path.basename(full), p = parseName(f);
     let k = d.keys.find(x => x.name === p.name);
     if (!k) { k = { name: p.name, stir: p.stir, company: '', file: full, pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
     k.file = full;
-    if (p.pw && k.source !== 'manual' && store.dec(k.pw) !== p.pw) { k.pw = store.enc(p.pw); k.source = 'file'; k.wrong = false; } // real file name beats OCR
+    if (p.pw && k.source !== 'manual' && store.dec(k.pw) !== p.pw) { k.pw = store.enc(p.pw); k.source = 'file'; k.wrong = false; }
   }
   store.save();
   return d.keys;
+}
+
+// Quick: only the configured keys folder.
+function scan() {
+  const dir = store.get().settings.keysDir;
+  let files = [];
+  try { files = fs.readdirSync(dir).filter(f => KEY_RE.test(f)).map(f => path.join(dir, f)); } catch { /* folder missing */ }
+  return absorb(files);
+}
+
+async function walk(dir, depth, out, deadline) {
+  if (depth < 0 || Date.now() > deadline) return;
+  let ents;
+  try { ents = await fsp.readdir(dir, { withFileTypes: true }); } catch { return; }
+  const subs = [];
+  for (const e of ents) {
+    if (e.isFile()) { if (KEY_RE.test(e.name)) out.push(path.join(dir, e.name)); }
+    else if (e.isDirectory() && !SKIP.test(e.name)) subs.push(path.join(dir, e.name));
+  }
+  for (const sd of subs) await walk(sd, depth - 1, out, deadline);
+}
+
+// Deep: every drive (C:, D:, ...) and the user's Desktop/Documents/Downloads, in the background, time-boxed.
+let scanning = false;
+async function scanAll() {
+  if (scanning) return store.get().keys;
+  scanning = true;
+  try {
+    const out = [], deadline = Date.now() + 12000, home = os.homedir();
+    const roots = [[store.get().settings.keysDir, 4]];
+    for (const sub of ['Desktop', 'Documents', 'Downloads', 'OneDrive']) roots.push([path.join(home, sub), 4]);
+    for (let c = 67; c <= 90; c++) roots.push([String.fromCharCode(c) + ':\\', c === 67 ? 2 : 4]);
+    for (const [r, depth] of roots) await walk(r, depth, out, deadline);
+    return absorb([...new Set(out)]);
+  } finally { scanning = false; }
 }
 
 function copyIn(paths) {
@@ -51,4 +85,4 @@ function publicList() {
   }));
 }
 
-module.exports = { scan, copyIn, publicList };
+module.exports = { scan, scanAll, copyIn, publicList };

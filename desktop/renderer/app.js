@@ -83,14 +83,14 @@ function viewKeys() {
   $('#dl').onclick = async () => { if (sel) { S = await api.deleteKey(sel); sel = null; render(); } };
 }
 
-const tg = (k, label) => `<div class="row"><span>${label}</span><button class="tg ${S.settings[k] ? 'on' : ''}" data-k="${k}"></button></div>`;
+const tg = (k, label, desc) => `<div class="row"><span class="lbl">${label}${desc ? `<small>${desc}</small>` : ''}</span><button class="tg ${S.settings[k] ? 'on' : ''}" data-k="${k}"></button></div>`;
 function bindToggles() { document.querySelectorAll('.tg').forEach(b => b.onclick = () => setting(b.dataset.k, !S.settings[b.dataset.k])); }
 
 function viewSettings() {
   const s = S.settings;
   $('#view').innerHTML = `
-  <div class="sec">${t('secAuto')}</div><div class="card">${tg('autoFill', t('fill'))}${tg('autoEnter', t('enter'))}${tg('askUnknown', t('ask'))}</div>
-  <div class="sec">${t('secSys')}</div><div class="card">${tg('autostart', t('autostart'))}</div>
+  <div class="sec">${t('secAuto')}</div><div class="card">${tg('autoFill', t('fill'), t('dFill'))}${tg('autoEnter', t('enter'), t('dEnter'))}${tg('askUnknown', t('ask'), t('dAsk'))}</div>
+  <div class="sec">${t('secSys')}</div><div class="card">${tg('autostart', t('autostart'), t('dAuto'))}</div>
   <div class="sec">${t('secView')}</div><div class="card"><div class="seg">${[['auto', 'themeAuto'], ['light', 'themeLight'], ['dark', 'themeDark']].map(([v, l]) => `<button class="b ${s.theme === v ? 'on g' : ''}" data-th="${v}">${t(l)}</button>`).join('')}</div></div>
   <div class="sec">${t('secDir')}</div><div class="card"><div class="rowp"><input id="dir" value="${esc(s.keysDir)}"><button class="b" id="ch">${t('choose')}</button><button class="b" id="od">${t('openDir')}</button><button class="b g" id="ap">${t('rescan')}</button></div><div class="note">${t('dirNote')}</div></div>
   <div class="seg" style="margin-top:2px"><button class="b" id="jr">${t('journal')}</button><button class="b" id="tm">${t('terms')}</button><button class="b" id="dg">${t('diag')}</button><button class="b" id="up">${t('update')} (v${S.version})</button></div>

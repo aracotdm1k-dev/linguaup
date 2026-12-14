@@ -14,6 +14,28 @@ function scriptFile(name, body) {
 }
 const PS_ARGS = f => ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f];
 
+const CFG = path.join(os.tmpdir(), 'eimzo-cfg.txt');
+const TYPER_PS = String.raw`
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class F { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, int f, int e); }
+"@
+while (($line = [Console]::In.ReadLine()) -ne $null) {
+  $id = 0
+  try {
+    $c = $line | ConvertFrom-Json; $id = $c.id
+    if ($c.hwnd -ne '0') { [F]::keybd_event(0x12,0,0,0); [F]::keybd_event(0x12,0,2,0); $h=[IntPtr][int64]$c.hwnd; [F]::ShowWindow($h,9) | Out-Null; [F]::SetForegroundWindow($h) | Out-Null; Start-Sleep -Milliseconds 80 }
+    $pw = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($c.pw)) -replace '([+^%~(){}\[\]])','{$1}'
+    [System.Windows.Forms.SendKeys]::SendWait($pw)
+    if ($c.enter) { Start-Sleep -Milliseconds 40; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }
+    [Console]::Out.WriteLine('{"id":' + $id + ',"ok":true}')
+  } catch { [Console]::Out.WriteLine('{"id":' + $id + ',"ok":false,"err":"' + ($_.Exception.Message -replace '[\r\n"\\]',' ') + '"}') }
+  [Console]::Out.Flush()
+}
+`;
+
 const WATCH_PS = String.raw`
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
@@ -93,14 +115,15 @@ while ($true) {
       $all = $el.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
       $txt = (($all | ForEach-Object { $_.Current.Name }) -join ' ') 
     } catch {}
-    if ($txt -notmatch 'DS\d{9}') { Start-Sleep -Milliseconds 500; $txt = ($txt + ' ' + (Ocr $h)) -replace '\s+',' ' }
+    $n = 99; try { $n = [int](Get-Content $env:EIMZO_CFG -ErrorAction Stop) } catch {}
+    if ($n -gt 1 -and $txt -notmatch 'DS\d{9}') { Start-Sleep -Milliseconds 250; $txt = ($txt + ' ' + (Ocr $h)) -replace '\s+',' ' }
     $o = @{ hwnd = $h; title = $t; text = $txt } | ConvertTo-Json -Compress
     [Console]::Out.WriteLine($o); [Console]::Out.Flush()
   }
   # forget closed windows
   $cur = @{}; foreach ($w in [W]::All()) { $cur[$w.Split('|')[0]] = 1 }
   foreach ($k in @($seen.Keys)) { if (-not $cur.ContainsKey($k)) { $seen.Remove($k) } }
-  Start-Sleep -Milliseconds 350
+  Start-Sleep -Milliseconds 150
 }`;
 
 const TEST_PS = String.raw`
@@ -118,13 +141,14 @@ try {
 `;
 
 class Monitor extends EventEmitter {
-  constructor() { super(); this.proc = null; this.active = false; }
+  constructor() { super(); this.proc = null; this.typer = null; this.active = false; this.pending = new Map(); this.seq = 0; }
 
   start(titles) {
     if (process.platform !== 'win32' || this.proc) return;
     this.proc = spawn('powershell.exe', PS_ARGS(scriptFile('eimzo-watch.ps1', WATCH_PS)), {
-      env: { ...process.env, EIMZO_TITLES: titles.join(';'), EIMZO_SELF: String(process.pid) }, windowsHide: true
+      env: { ...process.env, EIMZO_TITLES: titles.join(';'), EIMZO_SELF: String(process.pid), EIMZO_CFG: CFG }, windowsHide: true
     });
+    this.startTyper();
     this.active = true;
     this.proc.stderr.on('data', d => this.emit('log', 'Monitor xatosi: ' + d.toString().trim().slice(0, 300)));
     let buf = '';
@@ -145,25 +169,40 @@ class Monitor extends EventEmitter {
     return new Promise(res => execFile('powershell.exe', PS_ARGS(scriptFile('eimzo-test.ps1', TEST_PS)), { windowsHide: true, timeout: 20000 },
       (err, out, se) => res((String(out || '') + (err ? '\n' + String(se || err.message).slice(0, 300) : '')).trim())));
   }
-  stop() { if (this.proc) { this.proc.kill(); this.proc = null; } this.active = false; this.emit('state', false); }
+  stop() { if (this.proc) { this.proc.kill(); this.proc = null; } if (this.typer) { this.typer.kill(); this.typer = null; } this.active = false; this.emit('state', false); }
 
-  // Bring dialog to front and type password (+Enter). Password goes via env, never a command line.
+  // Persistent typer: one PowerShell process, started once, fed through stdin (password never touches argv/env).
+  startTyper() {
+    if (process.platform !== 'win32' || this.typer) return;
+    this.typer = spawn('powershell.exe', PS_ARGS(scriptFile('eimzo-type.ps1', TYPER_PS)), { windowsHide: true });
+    let buf = '';
+    this.typer.stdout.on('data', d => {
+      buf += d.toString();
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('{')) continue;
+        try { const r = JSON.parse(line); const cb = this.pending.get(r.id); if (cb) { this.pending.delete(r.id); if (!r.ok) this.emit('log', 'Yozish xatosi: ' + r.err); cb(!!r.ok); } } catch { /* ignore */ }
+      }
+    });
+    this.typer.stderr.on('data', d => this.emit('log', 'Yozish xatosi: ' + d.toString().trim().slice(0, 300)));
+    this.typer.on('exit', () => { this.typer = null; for (const cb of this.pending.values()) cb(false); this.pending.clear(); });
+  }
+
+  // Bring the dialog to front (if hwnd given) and type the password (+Enter).
   type(hwnd, password, enter) {
     if (process.platform !== 'win32') return Promise.resolve(false);
-    const ps = String.raw`
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type @"
-using System; using System.Runtime.InteropServices;
-public class F { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, int f, int e); }
-"@
-if ($env:EIMZO_H -ne '0') { [F]::keybd_event(0x12,0,0,0); [F]::keybd_event(0x12,0,2,0); $h=[IntPtr][int64]$env:EIMZO_H; [F]::ShowWindow($h,9) | Out-Null; [F]::SetForegroundWindow($h) | Out-Null }
-Start-Sleep -Milliseconds 250
-$pw = $env:EIMZO_PW -replace '([+^%~(){}\[\]])','{$1}'
-[System.Windows.Forms.SendKeys]::SendWait($pw)
-if ($env:EIMZO_ENTER -eq '1') { Start-Sleep -Milliseconds 120; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }`;
-    return new Promise(res => execFile('powershell.exe', PS_ARGS(scriptFile('eimzo-type.ps1', ps)),
-      { env: { ...process.env, EIMZO_H: String(hwnd), EIMZO_PW: password, EIMZO_ENTER: enter ? '1' : '0' }, windowsHide: true },
-      (err, _o, stderr) => { if (err) this.emit('log', 'Yozish xatosi: ' + String(stderr || err.message).trim().slice(0, 300)); res(!err); }));
+    this.startTyper();
+    return new Promise(res => {
+      const id = ++this.seq;
+      this.pending.set(id, res);
+      this.typer.stdin.write(JSON.stringify({ id, hwnd: String(hwnd || 0), pw: Buffer.from(password, 'utf8').toString('base64'), enter: !!enter }) + '\n');
+      setTimeout(() => { if (this.pending.delete(id)) res(false); }, 8000);
+    });
   }
+
+  // Number of known keys: with a single key the watcher skips OCR and types at once.
+  setKeyCount(n) { try { fs.writeFileSync(CFG, String(n)); } catch { /* ignore */ } }
 }
+
 module.exports = new Monitor();

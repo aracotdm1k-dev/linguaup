@@ -60,6 +60,10 @@ function applyAutostart() {
 }
 function applyTheme() { nativeTheme.themeSource = { auto: 'system', light: 'light', dark: 'dark' }[store.get().settings.theme] || 'system'; }
 
+// Deep background scan (all drives) + tell the watcher how many keys exist.
+function refreshKeys() {
+  return keys.scanAll().then(() => { monitor.setKeyCount(store.get().keys.length); push('state', state()); }).catch(() => {});
+}
 function push(ch, payload) { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); }
 function state() {
   const d = store.get();
@@ -158,7 +162,7 @@ ipcMain.handle('setting', guard((k, v) => {
   if (k === 'keysDir') keys.scan();
   return state();
 }));
-ipcMain.handle('rescan', guard(() => { keys.scan(); return state(); }));
+ipcMain.handle('rescan', guard(async () => { await refreshKeys(); return state(); }));
 ipcMain.handle('pickFolder', guard(async () => {
   const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
   if (!r.canceled) { store.get().settings.keysDir = r.filePaths[0]; store.save(); keys.scan(); }
@@ -198,14 +202,14 @@ ipcMain.handle('typeNow', guard(async n => {
 ipcMain.handle('openUrl', (_e, u) => { if (/^https:\/\//.test(u)) shell.openExternal(u); });
 
 app.whenReady().then(() => {
-  store.load(); applyTheme(); applyAutostart(); keys.scan();
+  store.load(); applyTheme(); applyAutostart(); keys.scan(); monitor.setKeyCount(store.get().keys.length);
   createWindow(); createTray();
   monitor.on('window', onDialog);
   monitor.on('log', m => store.addLog(m));
   monitor.on('state', () => push('state', state()));
   monitor.start(store.get().settings.dialogTitles);
-  setInterval(() => { keys.scan(); push('state', state()); }, 30000);
-  win.on('focus', () => { keys.scan(); push('state', state()); });
+  refreshKeys(); setInterval(refreshKeys, 60000);
+  win.on('focus', refreshKeys);
   armLock();
 });
 app.on('before-quit', () => { quitting = true; monitor.stop(); });

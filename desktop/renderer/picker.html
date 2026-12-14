@@ -5,18 +5,18 @@
 input{background:#0e1311;color:#e8f0ec;border:2px solid #555;padding:8px;font:inherit}ul{flex:1;margin:0;padding:0;list-style:none;overflow:auto;border:2px solid #555;background:#0e1311;min-height:80px}
 li{padding:3px 6px;cursor:pointer}li.on{background:#0a75d6;color:#fff}li i{opacity:.6;font-style:normal;float:right}.a{display:flex;gap:8px;justify-content:flex-end}
 button{border:0;padding:9px 18px;border-radius:4px;font:inherit;cursor:pointer;background:#222c27;color:#e8f0ec}button.g{background:#3ddc84;color:#06150d;font-weight:700}small{color:#8aa097}</style></head>
-<body><div>Bu oyna qaysi kalitga tegishli? Tanlang — dastur eslab qoladi, keyingi safar o'zi yozadi.</div>
+<body><div>Bu oyna qaysi kalitga tegishli? Kalit ustiga bir marta bosing — parol o'zi yoziladi.</div>
 <input id="f" placeholder="Kalit nomi yoki STIR bo'yicha qidirish..." autofocus><ul id="l"></ul>
 <small id="h"></small>
-<div class="a"><button id="c">Bekor qilish</button><button class="g" id="o">Tanlash</button></div>
+<div class="a"><button id="c">Bekor qilish</button></div>
 <script>
 let all=[],cur=null;const l=document.getElementById('l'),f=document.getElementById('f'),h=document.getElementById('h');
 function draw(){const q=f.value.toUpperCase();const v=all.filter(k=>k.name.includes(q)||(k.stir||'').includes(q));if(!v.find(k=>k.name===cur))cur=v[0]&&v[0].name;
 l.innerHTML=v.map(k=>`<li data-n="${k.name}" class="${k.name===cur?'on':''}">${k.name}${k.hasPw?'':'<i>parol yo\'q</i>'}</li>`).join('');
 const k=all.find(x=>x.name===cur);h.textContent=k&&!k.hasPw?"Bu kalit uchun parol yo'q: fayl nomini «DS... parol.pfx» qiling yoki «Kalitlarim»da kiriting.":"";}
 function ok(){const typed=f.value.trim();const name=cur||(/^DS\d+/i.test(typed)?typed:null);if(!name)return;api.pickerChoose({name});}
-l.onclick=e=>{if(e.target.closest('li')){cur=e.target.closest('li').dataset.n;draw();}};l.ondblclick=ok;
-f.oninput=draw;document.getElementById('o').onclick=ok;document.getElementById('c').onclick=()=>api.pickerChoose(null);
+l.onclick=e=>{if(e.target.closest('li')){cur=e.target.closest('li').dataset.n;ok();}};
+f.oninput=draw;document.getElementById('c').onclick=()=>api.pickerChoose(null);
 document.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')api.pickerChoose(null)};
 api.pickerList().then(x=>{all=x;draw()});
 </script></body></html>
