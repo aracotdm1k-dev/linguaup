@@ -100,16 +100,42 @@ ipcMain.handle('picker:list', () => keys.publicList().map(k => ({ name: k.name, 
 // title carries a countdown ("Отмена через 59 секунд"), so digits are dropped
 function signature(w) { return (w.title.replace(/\d+/g, '#') + '|' + (w.text || '')).replace(/\s+/g, ' ').slice(0, 400); }
 
+function markWrong(key) {
+  if (key.wrong) return;
+  key.wrong = true; key.verified = false; store.save(); store.addLog(`Parol noto'g'ri: ${key.name}`);
+  push('state', state());
+}
+
+// Small window: asks for the right password once (wrong or never saved); never captures keystrokes elsewhere.
+let askWin = null, askCtx = null;
+function askPassword(key, reason) {
+  return new Promise(resolve => {
+    if (askWin && !askWin.isDestroyed()) return resolve(null);
+    askCtx = { name: key.name, reason, lang: store.get().settings.lang };
+    askWin = new BrowserWindow({
+      width: 460, height: 320, alwaysOnTop: true, center: true, resizable: false, minimizable: false,
+      title: 'E-imzo Avto-parol', backgroundColor: '#0b100e', icon: icon(),
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true }
+    });
+    askWin.setMenuBarVisibility(false);
+    askWin.loadFile(path.join(__dirname, 'renderer', 'askpw.html'));
+    askWin.show(); askWin.focus();
+    let done = false;
+    const finish = v => { if (done) return; done = true; ipcMain.removeListener('askpw:submit', onSubmit); resolve(v); if (!askWin.isDestroyed()) askWin.close(); };
+    const onSubmit = (_e, pw) => finish(pw || null);
+    ipcMain.on('askpw:submit', onSubmit);
+    askWin.on('closed', () => finish(null));
+  });
+}
+ipcMain.handle('askpw:info', () => askCtx);
+
 async function onDialog(w) {
   const d = store.get(), s = d.settings;
   if (!s.autoFill) return;
   // E-IMZO error box: "keystore password was incorrect" -> flag the key, never retype it
   if (/Внимание/i.test(w.title)) {
-    if (/неправильный пароль|password was incorrect/i.test(w.text || '') && lastKey && Date.now() - lastTyped < 15000) {
-      lastKey.wrong = true; store.save(); store.addLog(`Parol noto'g'ri: ${lastKey.name}`);
-      new Notification({ title: 'E-imzo Avto-parol', body: `${lastKey.name}: parol noto'g'ri. «Kalitlarim»da to'g'ri parolni kiriting.` }).show();
-      push('state', state());
-    }
+    const txt = (w.text || '').trim();
+    if (lastKey && Date.now() - lastTyped < 15000 && (!txt || /неправильный пароль|password was incorrect/i.test(txt))) markWrong(lastKey);
     return;
   }
   const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
@@ -125,29 +151,34 @@ async function onDialog(w) {
   }
   let key = learnTarget && d.keys.find(k => k.name === learnTarget);
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
-  if (!key) key = d.keys.find(k => k.pw && (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
-  const withPw = d.keys.filter(k => k.pw);
+  if (!key) key = d.keys.find(k => (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
   if (!key && !hasText) { // OCR failed: the key E-IMZO just opened has a fresh access time
-    const fresh = withPw.filter(k => { try { return k.file && Date.now() - require('fs').statSync(k.file).atimeMs < 30000; } catch { return false; } });
+    const fresh = d.keys.filter(k => { try { return k.file && Date.now() - require('fs').statSync(k.file).atimeMs < 30000; } catch { return false; } });
     if (fresh.length === 1) key = fresh[0];
   }
-  if (!key && !hasText && withPw.length === 1) key = withPw[0]; // one saved key: no need to ask
+  if (!key && !hasText && d.keys.length === 1) key = d.keys[0]; // only one key on this PC: no need to ask
   if (!key && s.askUnknown) {
     const r = await askWhichKey();
     if (r) {
       let k = d.keys.find(x => x.name.toUpperCase() === r.name.toUpperCase());
       if (!k) { k = { name: r.name.toUpperCase(), stir: (r.name.match(/^DS(\d{9})/i) || [])[1] || '', company: '', file: '', pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
-      if (k.pw) { key = k; if (hasText) k.sigs.push(sig); }
-      else new Notification({ title: 'E-imzo Avto-parol', body: `${k.name}: parol yo'q. Fayl nomini «${k.name} parol.pfx» qiling yoki «Kalitlarim»da kiriting.` }).show();
+      key = k; if (hasText) k.sigs.push(sig);
       store.save();
     }
   }
-  if (key && key.wrong) { new Notification({ title: 'E-imzo Avto-parol', body: `${key.name}: parol noto'g'ri deb belgilangan. «Kalitlarim»da yangi parol kiriting.` }).show(); return; }
-  if (!key) { new Notification({ title: 'E-imzo Avto-parol', body: 'Parol oynasi topildi, lekin kalit/parol aniqlanmadi.' }).show(); return; }
+  if (!key) { new Notification({ title: 'E-imzo Avto-parol', body: 'Parol oynasi topildi, lekin kalit aniqlanmadi.' }).show(); return; }
+  // E-IMZO asked again right after we typed: that password was not accepted - never retype it
+  if (lastKey === key && Date.now() - lastTyped < 20000) markWrong(key);
+  if (key.wrong || !key.pw) {
+    const npw = await askPassword(key, key.wrong ? 'wrong' : 'missing');
+    if (!npw) return;
+    key.pw = store.enc(npw); key.source = 'manual'; key.wrong = false; key.verified = false; store.save();
+    store.addLog(`Parol kiritildi (qo'lda): ${key.name}`); push('state', state());
+  }
   const pw = store.dec(key.pw);
   if (!pw) return;
   const ok = await monitor.type(w.hwnd, pw, s.autoEnter);
-  if (ok) { new Notification({ title: 'E-imzo Avto-parol', body: `Parol kiritildi: ${key.name}` }).show(); lastKey = key; lastTyped = Date.now(); key.used = new Date().toISOString(); store.bump(); store.addLog(`Parol kiritildi: ${key.name}`); push('state', state()); }
+  if (ok) { new Notification({ title: 'E-imzo Avto-parol', body: `Parol kiritildi: ${key.name}` }).show(); lastKey = key; lastTyped = Date.now(); const t0 = lastTyped; setTimeout(() => { if (lastKey === key && lastTyped === t0 && !key.wrong && !key.verified) { key.verified = true; store.save(); push('state', state()); } }, 7000); key.used = new Date().toISOString(); store.bump(); store.addLog(`Parol kiritildi: ${key.name}`); push('state', state()); }
 }
 
 // ---- IPC ----

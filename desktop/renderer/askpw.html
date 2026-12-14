@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Parol</title>
+<style>body{margin:0;background:#0b100e;color:#e8f0ec;font:13.5px "Segoe UI",system-ui,sans-serif;padding:22px;display:flex;flex-direction:column;gap:12px;height:100vh;box-sizing:border-box}
+h2{margin:0;font-size:18px}h2 span{color:#34d399}p{margin:0;color:#9db3a9;line-height:1.5}
+.k{background:#121a16;border:1px solid #1f2c26;border-radius:8px;padding:8px 12px;font-weight:700;letter-spacing:.02em}
+input[type=password],input[type=text]{background:#121a16;color:#e8f0ec;border:1px solid #2b3d35;border-radius:8px;padding:10px 12px;font:inherit;width:100%;box-sizing:border-box}
+input:focus{outline:2px solid #34d399;border-color:transparent}label{color:#9db3a9;font-size:12px;display:flex;gap:6px;align-items:center}
+.a{display:flex;gap:8px;justify-content:flex-end;margin-top:auto}button{border:0;padding:10px 18px;border-radius:9px;font:inherit;cursor:pointer;background:#1b2420;color:#e8f0ec}
+button.g{background:linear-gradient(135deg,#34d399,#10b981);color:#06150d;font-weight:700}</style></head>
+<body><h2 id="t"></h2><div class="k" id="k"></div><p id="m"></p>
+<input id="p" type="password" autofocus autocomplete="off"><label><input type="checkbox" id="s"> <span id="sl"></span></label>
+<div class="a"><button id="c"></button><button class="g" id="o"></button></div>
+<script>
+const T={uz:{wrong:["Parol noto'g'ri","Saqlangan parol E-IMZO tomonidan qabul qilinmadi. To'g'ri parolni bir marta kiriting — dastur eslab qoladi va keyingi safar o'zi yozadi."],missing:["Parol kerak","Bu kalit uchun parol saqlanmagan. Bir marta kiriting — dastur eslab qoladi va keyingi safar o'zi yozadi."],show:"Parolni ko'rsatish",ok:"Saqlash va yozish",no:"Bekor qilish"},
+ru:{wrong:["Пароль неверный","Сохранённый пароль не принят E-IMZO. Введите верный пароль один раз — программа запомнит и в следующий раз введёт сама."],missing:["Нужен пароль","Для этого ключа пароль не сохранён. Введите один раз — программа запомнит и дальше введёт сама."],show:"Показать пароль",ok:"Сохранить и ввести",no:"Отмена"},
+en:{wrong:["Wrong password","The saved password was rejected by E-IMZO. Enter the correct one once — the app remembers it and types it next time."],missing:["Password needed","No password is saved for this key. Enter it once — the app remembers it and types it from then on."],show:"Show password",ok:"Save and type",no:"Cancel"}};
+const $=i=>document.getElementById(i);
+api.askpwInfo().then(c=>{const L=T[c.lang]||T.uz,x=L[c.reason]||L.missing;$('t').innerHTML=x[0];$('k').textContent=c.name;$('m').textContent=x[1];$('sl').textContent=L.show;$('o').textContent=L.ok;$('c').textContent=L.no;document.title=x[0];});
+const go=()=>{const v=$('p').value;if(v)api.askpwSubmit(v)};
+$('o').onclick=go;$('c').onclick=()=>api.askpwSubmit(null);$('s').onchange=e=>$('p').type=e.target.checked?'text':'password';
+document.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')api.askpwSubmit(null)};$('p').focus();
+</script></body></html>

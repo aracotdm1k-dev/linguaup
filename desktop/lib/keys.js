@@ -25,7 +25,7 @@ function absorb(found) {
     let k = d.keys.find(x => x.name === p.name);
     if (!k) { k = { name: p.name, stir: p.stir, company: '', file: full, pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
     k.file = full;
-    if (p.pw && k.source !== 'manual' && store.dec(k.pw) !== p.pw) { k.pw = store.enc(p.pw); k.source = 'file'; k.wrong = false; }
+    if (p.pw && k.source !== 'manual' && store.dec(k.pw) !== p.pw) { k.pw = store.enc(p.pw); k.source = 'file'; k.wrong = false; k.verified = false; }
   }
   store.save();
   return d.keys;
@@ -81,7 +81,7 @@ function copyIn(paths) {
 
 function publicList() {
   return store.get().keys.map(k => ({
-    name: k.name, stir: k.stir, company: k.company, hasPw: !!k.pw, wrong: !!k.wrong, source: k.source, sigs: k.sigs.length, used: k.used
+    name: k.name, stir: k.stir, company: k.company, hasPw: !!k.pw, wrong: !!k.wrong, verified: !!k.verified, source: k.source, sigs: k.sigs.length, used: k.used
   }));
 }
 
