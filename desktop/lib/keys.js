@@ -53,18 +53,25 @@ async function walk(dir, depth, out, deadline) {
 
 // Deep: every drive (C:, D:, ...) and the user's Desktop/Documents/Downloads, in the background, time-boxed.
 let scanning = false;
-async function scanAll() {
+async function scanAll(onProgress) {
   if (scanning) return store.get().keys;
   scanning = true;
   try {
-    const out = [], deadline = Date.now() + 12000, home = os.homedir();
-    const roots = [[store.get().settings.keysDir, 4]];
-    for (const sub of ['Desktop', 'Documents', 'Downloads', 'OneDrive']) roots.push([path.join(home, sub), 4]);
-    for (let c = 67; c <= 90; c++) roots.push([String.fromCharCode(c) + ':\\', c === 67 ? 2 : 4]);
-    for (const [r, depth] of roots) await walk(r, depth, out, deadline);
-    return absorb([...new Set(out)]);
+    const home = os.homedir(), found = new Set(), roots = [[store.get().settings.keysDir, 5]];
+    for (let c = 68; c <= 90; c++) roots.push([String.fromCharCode(c) + ':\\', 6]); // D:, E:, ... first
+    for (const sub of ['Desktop', 'Documents', 'Downloads']) roots.push([path.join(home, sub), 5]);
+    roots.push([String.fromCharCode(67) + ':\\', 3], [path.join(home, 'OneDrive'), 4]);
+    for (const [r, depth] of roots) {
+      const out = [];
+      await walk(r, depth, out, Date.now() + 10000); // each root gets its own 10 s budget
+      if (out.length) { out.forEach(f => found.add(f)); absorb([...found]); if (onProgress) onProgress(); }
+    }
+    return absorb([...found]);
   } finally { scanning = false; }
 }
+
+// One known file (e.g. the path read from the E-IMZO dialog): its real name gives the exact password.
+function addFile(full) { return absorb([full]); }
 
 function copyIn(paths) {
   const dir = store.get().settings.keysDir;
@@ -85,4 +92,4 @@ function publicList() {
   }));
 }
 
-module.exports = { scan, scanAll, copyIn, publicList };
+module.exports = { scan, scanAll, addFile, copyIn, publicList };

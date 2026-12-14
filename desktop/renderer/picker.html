@@ -1,22 +1,29 @@
 <!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Qaysi kalit?</title>
-<style>body{margin:0;background:#0a0d0c;color:#e8f0ec;font:13px "Segoe UI",sans-serif;padding:16px;display:flex;flex-direction:column;gap:10px;height:100vh;box-sizing:border-box}
-input{background:#0e1311;color:#e8f0ec;border:2px solid #555;padding:8px;font:inherit}ul{flex:1;margin:0;padding:0;list-style:none;overflow:auto;border:2px solid #555;background:#0e1311;min-height:80px}
-li{padding:3px 6px;cursor:pointer}li.on{background:#0a75d6;color:#fff}li i{opacity:.6;font-style:normal;float:right}.a{display:flex;gap:8px;justify-content:flex-end}
-button{border:0;padding:9px 18px;border-radius:4px;font:inherit;cursor:pointer;background:#222c27;color:#e8f0ec}button.g{background:#3ddc84;color:#06150d;font-weight:700}small{color:#8aa097}</style></head>
-<body><div>Bu oyna qaysi kalitga tegishli? Kalit ustiga bir marta bosing — parol o'zi yoziladi.</div>
+<style>body{margin:0;background:#0b100e;color:#e8f0ec;font:13.5px "Segoe UI",system-ui,sans-serif;padding:18px;display:flex;flex-direction:column;gap:10px;height:100vh;box-sizing:border-box}
+h2{margin:0;font-size:17px}h2 span{color:#34d399}p{margin:0;color:#9db3a9;line-height:1.45}.warn{color:#e6b84a}
+input{background:#121a16;color:#e8f0ec;border:1px solid #2b3d35;border-radius:8px;padding:9px 12px;font:inherit}input:focus{outline:2px solid #34d399;border-color:transparent}
+ul{flex:1;margin:0;padding:4px;list-style:none;overflow:auto;border:1px solid #1f2c26;border-radius:10px;background:#0f1612;min-height:80px}
+li{padding:8px 10px;cursor:pointer;border-radius:7px;display:flex;justify-content:space-between;gap:8px}li:hover{background:#17221d}li.on{background:#10b98126;outline:1px solid #34d399}
+li i{font-style:normal;font-size:11.5px;padding:1px 8px;border-radius:999px;background:#e6b84a22;color:#e6b84a}li i.ok{background:#10b9811f;color:#34d399}
+.a{display:flex;gap:8px;justify-content:space-between}button{border:0;padding:9px 16px;border-radius:9px;font:inherit;cursor:pointer;background:#1b2420;color:#e8f0ec}button:hover{filter:brightness(1.2)}</style></head>
+<body><h2 id="t">Qaysi <span>kalit?</span></h2><p id="m"></p>
 <input id="f" placeholder="Kalit nomi yoki STIR bo'yicha qidirish..." autofocus><ul id="l"></ul>
-<small id="h"></small>
-<div class="a"><button id="c">Bekor qilish</button></div>
+<div class="a"><button id="mn"></button><button id="c"></button></div>
 <script>
-let all=[],cur=null;const l=document.getElementById('l'),f=document.getElementById('f'),h=document.getElementById('h');
-function draw(){const q=f.value.toUpperCase();const v=all.filter(k=>k.name.includes(q)||(k.stir||'').includes(q));if(!v.find(k=>k.name===cur))cur=v[0]&&v[0].name;
-l.innerHTML=v.map(k=>`<li data-n="${k.name}" class="${k.name===cur?'on':''}">${k.name}${k.hasPw?'':'<i>parol yo\'q</i>'}</li>`).join('');
-const k=all.find(x=>x.name===cur);h.textContent=k&&!k.hasPw?"Bu kalit uchun parol yo'q: fayl nomini «DS... parol.pfx» qiling yoki «Kalitlarim»da kiriting.":"";}
-function ok(){const typed=f.value.trim();const name=cur||(/^DS\d+/i.test(typed)?typed:null);if(!name)return;api.pickerChoose({name});}
-l.onclick=e=>{if(e.target.closest('li')){cur=e.target.closest('li').dataset.n;ok();}};
-f.oninput=draw;document.getElementById('c').onclick=()=>api.pickerChoose(null);
-document.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')api.pickerChoose(null)};
-api.pickerList().then(x=>{all=x;draw()});
+const T={uz:{unknown:"Bu oyna qaysi kalitga tegishli? Kalit ustiga bir marta bosing — parol o'zi yoziladi.",wrong:"Saqlangan parol qabul qilinmadi. To'g'ri kalitni tanlang (yoki fayl nomiga to'g'ri parolni yozing).",missing:"Bu kalit uchun parol yo'q. Boshqa kalitni tanlang yoki fayl nomiga parol yozing.",nopw:"parol yo'q",bad:"parol noto'g'ri",ok:"tayyor",manual:"Parolni qo'lda kiritish",cancel:"Bekor qilish",ph:"Kalit nomi yoki STIR bo'yicha qidirish..."},
+ru:{unknown:"К какому ключу относится это окно? Щёлкните ключ — пароль введётся сам.",wrong:"Сохранённый пароль не принят. Выберите верный ключ (или впишите верный пароль в имя файла).",missing:"Для этого ключа нет пароля. Выберите другой ключ или впишите пароль в имя файла.",nopw:"нет пароля",bad:"пароль неверный",ok:"готов",manual:"Ввести пароль вручную",cancel:"Отмена",ph:"Поиск по имени ключа или ИНН..."},
+en:{unknown:"Which key is this window for? Click a key — the password types itself.",wrong:"The saved password was rejected. Pick the right key (or put the right password in the file name).",missing:"This key has no password. Pick another key or add the password to the file name.",nopw:"no password",bad:"wrong password",ok:"ready",manual:"Enter password manually",cancel:"Cancel",ph:"Search by key name or TIN..."}};
+let all=[],cur=null,L=T.uz;const $=i=>document.getElementById(i),l=$('l'),f=$('f');
+function draw(){const q=f.value.toUpperCase();const v=all.filter(k=>k.name.includes(q)||(k.stir||'').includes(q));
+l.innerHTML=v.map(k=>`<li data-n="${k.name}" class="${k.name===cur?'on':''}">${k.name}<i class="${k.hasPw&&!k.wrong?'ok':''}">${k.wrong?L.bad:k.hasPw?L.ok:L.nopw}</i></li>`).join('');}
+function pick(name,manual){api.pickerChoose({name,manual:!!manual})}
+l.onclick=e=>{const li=e.target.closest('li');if(li)pick(li.dataset.n)};
+f.oninput=draw;$('c').onclick=()=>api.pickerChoose(null);
+$('mn').onclick=()=>{if(cur)pick(cur,true)};
+document.onkeydown=e=>{if(e.key==='Escape')api.pickerChoose(null);if(e.key==='Enter'){const v=all.filter(k=>k.name.includes(f.value.toUpperCase()));if(v.length===1)pick(v[0].name)}};
+Promise.all([api.pickerList(),api.pickerCtx()]).then(([x,c])=>{L=T[c.lang]||T.uz;all=x;cur=c.suggest||null;
+$('m').textContent=L[c.reason]||L.unknown;if(c.reason==='wrong'||c.reason==='missing')$('m').className='warn';
+$('mn').textContent=L.manual;$('c').textContent=L.cancel;f.placeholder=L.ph;draw();const on=l.querySelector('li.on');if(on)on.scrollIntoView({block:'center'});});
 </script></body></html>

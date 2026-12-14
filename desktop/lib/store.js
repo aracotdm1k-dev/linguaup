@@ -9,7 +9,7 @@ const DEFAULTS = {
     theme: 'auto', lang: 'uz', keysDir: 'C:\\DSKEYS', autoLock: 0, protectReveal: true,
     dialogTitles: ['Отмена через', 'Cancel in', 'Bekor qilish', 'Введите пароль ключа', 'Внимание']
   },
-  keys: [], pin: null, stats: { date: '', today: 0, total: 0 }, log: []
+  keys: [], aliases: {}, pin: null, stats: { date: '', today: 0, total: 0 }, log: []
 };
 
 let file, data;

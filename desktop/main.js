@@ -77,17 +77,20 @@ function armLock() {
   if (m > 0 && store.get().pin) idleTimer = setTimeout(() => { locked = true; push('state', state()); }, m * 60000);
 }
 
-// ---- "Qaysi kalit?" picker ----
-function askWhichKey() {
+// ---- "Qaysi kalit?" picker: the list of ALL keys; one click = type that key's password ----
+let pickerCtx = null;
+function askWhichKey(ctx = {}) {
   return new Promise(resolve => {
     if (picker && !picker.isDestroyed()) return resolve(null);
+    pickerCtx = ctx;
     picker = new BrowserWindow({
-      width: 520, height: 460, alwaysOnTop: true, center: true, resizable: false, minimizable: false,
+      width: 520, height: 520, alwaysOnTop: true, center: true, resizable: false, minimizable: false,
       title: 'Qaysi kalit?', backgroundColor: '#0a0d0c', icon: icon(),
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true }
     });
-    picker.setMenuBarVisibility(false); picker.show(); picker.focus();
+    picker.setMenuBarVisibility(false);
     picker.loadFile(path.join(__dirname, 'renderer', 'picker.html'));
+    picker.show(); picker.focus();
     let done = false;
     const finish = v => { if (done) return; done = true; ipcMain.removeListener('picker:choose', onChoose); resolve(v); if (!picker.isDestroyed()) picker.close(); };
     const onChoose = (_e, r) => finish(r && r.name ? r : null);
@@ -95,9 +98,9 @@ function askWhichKey() {
     picker.on('closed', () => finish(null));
   });
 }
-ipcMain.handle('picker:list', () => keys.publicList().map(k => ({ name: k.name, stir: k.stir, hasPw: k.hasPw })));
+ipcMain.handle('picker:list', () => keys.publicList().map(k => ({ name: k.name, stir: k.stir, hasPw: k.hasPw, wrong: k.wrong })));
+ipcMain.handle('picker:ctx', () => ({ ...(pickerCtx || {}), lang: store.get().settings.lang }));
 
-// title carries a countdown ("Отмена через 59 секунд"), so digits are dropped
 function signature(w) { return (w.title.replace(/\d+/g, '#') + '|' + (w.text || '')).replace(/\s+/g, ' ').slice(0, 400); }
 
 function markWrong(key) {
@@ -129,6 +132,10 @@ function askPassword(key, reason) {
 }
 ipcMain.handle('askpw:info', () => askCtx);
 
+const NAME_RE = /DS\d{9,}(?:\s*[\s_\-.]\s*([^\s\\\/]+?))?\s*\.pfx/i;
+const PATH_RE = /[A-Za-z]:\\[^\r\n]*?DS\d{9,}[^\\\/\r\n]*?\.(?:pfx|p12)/i;
+const notify = body => new Notification({ title: 'E-imzo Avto-parol', body }).show();
+
 async function onDialog(w) {
   const d = store.get(), s = d.settings;
   if (!s.autoFill) return;
@@ -138,47 +145,61 @@ async function onDialog(w) {
     if (lastKey && Date.now() - lastTyped < 15000 && (!txt || /неправильный пароль|password was incorrect/i.test(txt))) markWrong(lastKey);
     return;
   }
-  const hay = (w.title + ' ' + (w.text || '')).toUpperCase();
-  const sig = signature(w), hasText = /DS\d{9}/i.test(w.text || '');
-  store.addLog(`Oyna topildi: "${w.title}" (matn: ${(w.text || '').length} belgi) «${(w.text || '').replace(/\d{4,}/g, m => m.slice(0, 3) + '…').slice(0, 140)}»`);
-  // Dialog shows the key path, e.g. "D:\\DS3106135520002 12345678.pfx": name and password come straight from it
-  const pm = (w.text || '').match(/DS\d{9,}(?:\s*[\s_\-.]\s*([^\s\\\/]+?))?\s*\.pfx/i);
-  if (pm) {
-    const nm = (pm[0].match(/^DS\d+/i) || [])[0].toUpperCase();
-    let k = d.keys.find(x => x.name === nm);
-    if (!k) { k = { name: nm, stir: nm.slice(2, 11), company: '', file: '', pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
-    if (pm[1] && !k.pw) { k.pw = store.enc(pm[1]); k.source = 'ocr'; store.save(); }
-  }
+  const text = w.text || '';
+  const hasText = /DS\d{9}/i.test(text);
+  const sig = signature(w);
+  store.addLog(`Oyna topildi: "${w.title}" (matn: ${text.length} belgi) «${text.replace(/\d{4,}/g, m => m.slice(0, 3) + '…').slice(0, 140)}»`);
+
+  // 1) the dialog shows the key path: a real file on disk gives the exact name and password (OCR can misread)
+  const pathM = text.match(PATH_RE);
+  if (pathM) { try { if (fs.existsSync(pathM[0])) keys.addFile(pathM[0]); } catch { /* ignore */ } }
+  const pm = text.match(NAME_RE), nm = pm ? (pm[0].match(/^DS\d+/i) || [])[0].toUpperCase() : null;
+
   let key = learnTarget && d.keys.find(k => k.name === learnTarget);
   if (key) { if (hasText) key.sigs.push(sig); store.save(); learnTarget = null; push('state', state()); }
-  if (!key) key = d.keys.find(k => (hay.includes(k.name.toUpperCase()) || (k.stir && hay.includes(k.stir)) || (hasText && k.sigs.includes(sig))));
+  if (!key && nm) key = d.keys.find(k => k.name === nm) || d.keys.find(k => k.name === (d.aliases || {})[nm]);
+  if (!key && nm) { await keys.scanAll(() => push('state', state())); key = d.keys.find(k => k.name === nm); } // key was just placed: find it now
+  if (!key && nm && pm[1]) { // last resort: password as read from the picture
+    key = { name: nm, stir: nm.slice(2, 11), company: '', file: '', pw: store.enc(pm[1]), source: 'ocr', sigs: [], used: null };
+    d.keys.push(key); store.save();
+  }
+  if (!key) key = d.keys.find(k => (`${w.title} ${text}`.toUpperCase().includes(k.name.toUpperCase())) || (k.stir && text.includes(k.stir)) || (hasText && k.sigs.includes(sig)));
   if (!key && !hasText) { // OCR failed: the key E-IMZO just opened has a fresh access time
-    const fresh = d.keys.filter(k => { try { return k.file && Date.now() - require('fs').statSync(k.file).atimeMs < 30000; } catch { return false; } });
+    const fresh = d.keys.filter(k => { try { return k.file && Date.now() - fs.statSync(k.file).atimeMs < 30000; } catch { return false; } });
     if (fresh.length === 1) key = fresh[0];
   }
   if (!key && !hasText && d.keys.length === 1) key = d.keys[0]; // only one key on this PC: no need to ask
-  if (!key && s.askUnknown) {
-    const r = await askWhichKey();
-    if (r) {
-      let k = d.keys.find(x => x.name.toUpperCase() === r.name.toUpperCase());
-      if (!k) { k = { name: r.name.toUpperCase(), stir: (r.name.match(/^DS(\d{9})/i) || [])[1] || '', company: '', file: '', pw: '', source: '', sigs: [], used: null }; d.keys.push(k); }
-      key = k; if (hasText) k.sigs.push(sig);
-      store.save();
-    }
-  }
-  if (!key) { new Notification({ title: 'E-imzo Avto-parol', body: 'Parol oynasi topildi, lekin kalit aniqlanmadi.' }).show(); return; }
+
   // E-IMZO asked again right after we typed: that password was not accepted - never retype it
-  if (lastKey === key && Date.now() - lastTyped < 20000) markWrong(key);
-  if (key.wrong || !key.pw) {
-    const npw = await askPassword(key, key.wrong ? 'wrong' : 'missing');
-    if (!npw) return;
-    key.pw = store.enc(npw); key.source = 'manual'; key.wrong = false; key.verified = false; store.save();
-    store.addLog(`Parol kiritildi (qo'lda): ${key.name}`); push('state', state());
+  if (key && lastKey === key && Date.now() - lastTyped < 20000) markWrong(key);
+
+  // unknown key, or its password was rejected: show the list of ALL keys, one click types that key's password
+  if ((!key && s.askUnknown) || (key && (key.wrong || !key.pw))) {
+    const r = await askWhichKey({ reason: key ? (key.wrong ? 'wrong' : 'missing') : 'unknown', suggest: key && key.name });
+    if (!r) return;
+    const k = d.keys.find(x => x.name.toUpperCase() === r.name.toUpperCase());
+    if (!k) return;
+    if (nm && k.name !== nm) { d.aliases = { ...(d.aliases || {}), [nm]: k.name }; } // remember: this OCR reading means this key
+    if (hasText && !k.sigs.includes(sig)) k.sigs.push(sig);
+    key = k;
+    if (r.manual) { // optional: type the password by hand once
+      const npw = await askPassword(key, key.wrong ? 'wrong' : 'missing');
+      if (!npw) return;
+      key.pw = store.enc(npw); key.source = 'manual'; key.wrong = false; key.verified = false;
+    } else if (key.wrong) { key.wrong = false; key.verified = false; } // user chose it again on purpose: one more try
+    store.save();
   }
+  if (!key) { notify('Parol oynasi topildi, lekin kalit aniqlanmadi.'); return; }
+  if (!key.pw) { notify(`${key.name}: parol yo'q. Fayl nomini «${key.name} PAROL.pfx» qiling.`); return; }
   const pw = store.dec(key.pw);
   if (!pw) return;
   const ok = await monitor.type(w.hwnd, pw, s.autoEnter);
-  if (ok) { new Notification({ title: 'E-imzo Avto-parol', body: `Parol kiritildi: ${key.name}` }).show(); lastKey = key; lastTyped = Date.now(); const t0 = lastTyped; setTimeout(() => { if (lastKey === key && lastTyped === t0 && !key.wrong && !key.verified) { key.verified = true; store.save(); push('state', state()); } }, 7000); key.used = new Date().toISOString(); store.bump(); store.addLog(`Parol kiritildi: ${key.name}`); push('state', state()); }
+  if (ok) {
+    notify(`Parol kiritildi: ${key.name}`);
+    lastKey = key; lastTyped = Date.now(); const t0 = lastTyped;
+    setTimeout(() => { if (lastKey === key && lastTyped === t0 && !key.wrong && !key.verified) { key.verified = true; store.save(); push('state', state()); } }, 7000);
+    key.used = new Date().toISOString(); store.bump(); store.addLog(`Parol kiritildi: ${key.name}`); push('state', state());
+  }
 }
 
 // ---- IPC ----
