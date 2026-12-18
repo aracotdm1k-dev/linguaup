@@ -82,19 +82,21 @@ for(let s=-1;s<=1;s+=2)for(let i=0;i<900;i++){
 /* ---------- flowers ---------- */
 function rose(axis,size,tint){
   const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.0);
-  const dark=tint?[140,66,78]:[138,112,86], light=tint?[222,150,150]:[232,214,176];
-  const n=Math.round(17000*size*size);
+  const dark=tint?[132,60,74]:[132,106,80], light=tint?[226,156,156]:[236,218,182];
+  const n=Math.round(17000*size*size), rot=rnd()*TAU;
   for(let i=0;i<n;i++){
     const q=Math.sqrt(rnd()), ring=q*6.5, fr=ring%1, ir=Math.floor(ring);
-    const ang=ir*2.1+rnd()*TAU*.0+i*GOLDEN*0+ (rnd()*TAU);
-    const wob=1+.08*Math.sin(ang*5+ir*1.7);
-    const rad=size*(.05+.56*q)*wob;
-    const h=size*(.5*(1-q*q*.7)+.12*fr-.02*ir);
-    const c=mix(dark,light,clamp(.1+.8*fr*fr+.2*q));
-    add(toWorld(f,[rad*Math.cos(ang),h,rad*Math.sin(ang)]).map((v,k)=>v+org[k]),c,2,.012);
+    const ang=rnd()*TAU, npet=4+ir*2;                       // more petals in outer rings
+    const pu=((ang+rot+ir*.9)/TAU*npet)%1, bell=Math.sin(pu*Math.PI); // 0 at petal seam, 1 at middle
+    const scallop=1-.10*(1-bell)*fr;                         // rounded petal tips overlap the next ring
+    const rad=size*(.05+.56*q)*scallop;
+    const lip=.10*fr*(.4+.6*bell);
+    const h=size*(.52*(1-q*q*.7)+lip-.02*ir);
+    const tone=.1+.6*fr*fr+.28*(1-bell)*fr+.15*q;
+    add(toWorld(f,[rad*Math.cos(ang),h,rad*Math.sin(ang)]).map((v,k)=>v+org[k]),mix(dark,light,clamp(tone)),2,.012);
   }
 }
-const LILY_P=[226,64,132], LILY_W=[255,226,236];
+const LILY_P=[206,38,102], LILY_W=[255,232,240];
 function lily(axis,size,spin){
   const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.13);
   for(let k=0;k<6;k++){
@@ -103,14 +105,14 @@ function lily(axis,size,spin){
       const s=Math.pow(rnd(),.8), u=rnd()*2-1;
       const w=Math.sin(Math.PI*Math.pow(s,.7))*(outer?.42:.52)*len;
       const lean=Math.radians?0:0;
-      const rise=Math.sin(s*1.6)*.28*len-s*s*.4*len;     // curl back
+      const rise=Math.sin(Math.min(1,s*1.25)*Math.PI*.55)*.30*len-s*s*s*.16*len;  // bowl, only the tips relax     // curl back
       const rr=s*len*.95, ang=base+u*w/Math.max(.05,rr+.05);
       const x=rr*Math.cos(ang), z=rr*Math.sin(ang), y=rise+Math.abs(u)*w*.18;
-      const edge=Math.abs(u), spot=rnd()<.09*sstep(.1,.5,s)*(1-edge)&&edge<.8;
-      let c=mix(LILY_P,LILY_W,clamp(.9*edge**2.2+.5*(1-sstep(0,.28,s))));
+      const edge=Math.abs(u), spot=rnd()<(.16*(1-s*.75)*sstep(.12,.3,s))*(1-edge)&&edge<.8;
+      let c=mix(LILY_P,LILY_W,clamp(1.1*edge**3+.18*s*s+.5*(1-sstep(0,.28,s))));
       if(s<.22) c=mix(c,[236,240,200],1-s/.22);
       if(Math.abs(u)<.1) c=mix(c,[255,235,200],.5*(1-s));   // midrib
-      if(spot) c=[150,20,70];
+      if(spot) c=mix([150,18,70],[110,10,52],1-s);
       add(toWorld(f,[x,y,z]).map((v,j)=>v+org[j]),c,3,.015);
     }
   }
@@ -123,7 +125,7 @@ function lily(axis,size,spin){
     for(let i=0;i<22;i++){
       const g=rnd()*TAU, rr=rnd()*.012*size*3, s=1+rnd()*.1;
       add(toWorld(f,[Math.cos(a)*bend*s+Math.cos(g)*rr,L*.62*s+(rnd()-.5)*.1*size,Math.sin(a)*bend*s+Math.sin(g)*rr])
-        .map((v,j)=>v+org[j]),[224,110,30],3);
+        .map((v,j)=>v+org[j]),[178,96,46],3);
     }
   }
 }
