@@ -49,8 +49,10 @@ const toWorld=(f,l)=>[f.x[0]*l[0]+f.y[0]*l[1]+f.z[0]*l[2],
 
 /* ---------- point store ---------- */
 const DOME=[0,0.05,0];
-const P={x:[],y:[],z:[],r:[],g:[],b:[],t:[],sx:[],sy:[],sz:[],kind:[],nx:[],ny:[],nz:[]};
+const P={x:[],y:[],z:[],r:[],g:[],b:[],t:[],sx:[],sy:[],sz:[],kind:[],nx:[],ny:[],nz:[],tk:[],tu:[],tv:[]};
+let TEX=null;   // set by the flower generators: which photo texture + coordinates a point samples
 function add(p,c,kind=0,sparkle=0,nrm=null){
+  P.tk.push(TEX?TEX.k:0);P.tu.push(TEX?TEX.u:0);P.tv.push(TEX?TEX.v:0);
   if(sparkle&&rnd()<sparkle) c=[255,230,240];
   const j=1+(rnd()-.5)*.12;
   P.x.push(p[0]);P.y.push(p[1]);P.z.push(p[2]);
@@ -95,7 +97,9 @@ for(let s=-1;s<=1;s+=2)for(let i=0;i<900;i++){
 }
 
 /* ---------- flowers ---------- */
+let rid=0;
 function rose(axis,size,tint){
+  rid++; const rot2=rnd()*TAU;
   const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*(1.0+(rnd()-.5)*.16));
   org[1]=DOME[1]+(org[1]-DOME[1])*.9;
   const PAL=[[[132,60,74],[226,156,156]],[[150,84,84],[240,186,170]],[[120,70,92],[214,150,176]],[[132,106,80],[236,218,182]],[[150,120,90],[246,232,204]]];
@@ -111,11 +115,15 @@ function rose(axis,size,tint){
     const lip=.10*fr*(.4+.6*bell);
     const h=size*(.52*(1-q*q*.7)+lip-.02*ir);
     const tone=(.1+.6*fr*fr+.28*(1-bell)*fr+.15*q)*(.55+.45*sstep(0,.22,fr))*(.62+.38*sstep(.04,.22,q));
+    TEX={k:3+(tint?(rid&1):2+(rid&1)),u:q,v:ang+rot2};
     add(toWorld(f,[rad*Math.cos(ang),h,rad*Math.sin(ang)]).map((v,k)=>v+org[k]),mix(dark,light,clamp(tone)),2,.012);
   }
+  TEX=null;
 }
 const LILY_P=[206,38,102], LILY_W=[255,232,240];
+let lid=0;
 function lily(axis,size,spin){
+  lid++; const ldir=rnd()<.5?1:-1, lrot=rnd()*.5-.25;
   const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*(1.13+(rnd()-.5)*.22));
   org[1]=DOME[1]+(org[1]-DOME[1])*.9;
   for(let k=0;k<6;k++){
@@ -134,9 +142,11 @@ function lily(axis,size,spin){
       if(Math.abs(u)<.07&&s<.55) c=mix(c,[190,225,150],.5*(1-s/.55));
       if(Math.abs(u)<.1) c=mix(c,[255,235,200],.5*(1-s));   // midrib
       if(spot) c=mix([150,18,70],[110,10,52],1-s);
+      TEX={k:1+(lid&1),u:s,v:(ang-spin)*ldir+lrot};
       add(toWorld(f,[x,y,z]).map((v,j)=>v+org[j]),c,3,.015);
     }
   }
+  TEX=null;
   for(let k=0;k<6;k++){                                      // stamens
     const a=spin+k*TAU/6+.3, L=size*.5, bend=(k%2?.18:.3)*size;
     for(let i=0;i<70;i++){
@@ -477,7 +487,37 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-const ready=(!/[?&]proc=1/.test(location.search)?buildPhoto():Promise.resolve()).catch(()=>{ /* no photo: keep the procedural bouquet */ }).then(()=>{
+
+/* ---------- real petal textures: lily / rose close-ups cut from the reference video, wrapped onto each flower ---------- */
+function blurTex(d,w,h,R){                       // soften the video's own mosaic cells (box blur, 2 passes)
+  let A=Float32Array.from(d),B=new Float32Array(d.length);
+  for(let p=0;p<2;p++){
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){for(let k=0;k<3;k++){let a=0,n=0;for(let i=-R;i<=R;i++){const xx=x+i;if(xx>=0&&xx<w){a+=A[(y*w+xx)*4+k];n++}}B[(y*w+x)*4+k]=a/n}}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){for(let k=0;k<3;k++){let a=0,n=0;for(let i=-R;i<=R;i++){const yy=y+i;if(yy>=0&&yy<h){a+=B[(yy*w+x)*4+k];n++}}A[(y*w+x)*4+k]=a/n}}
+  }
+  return A;
+}
+async function applyTextures(){
+  const names=['tex/lily1.jpg','tex/lily2.jpg','tex/rose1.png','tex/rose3.png','tex/rose2.png','tex/rose4.png'];
+  const TX=await Promise.all(names.map(n=>new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);res({w:c.width,h:c.height,d:blurTex(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,3)})};im.onerror=()=>res(null);im.src=n})));
+  const LC=[[300,290],[280,290]], RC=[[150,150],[130,130],[120,105],[140,110]], PHI0=-1.75;
+  for(let i=0;i<P.x.length;i++){
+    const k=P.tk[i]; if(!k||!TX[k-1])continue;
+    const T=TX[k-1]; let px,py;
+    if(k<=2){const c=LC[k-1],ph=PHI0+P.tv[i],rr=P.tu[i]*238; px=c[0]+rr*Math.cos(ph); py=c[1]+rr*Math.sin(ph)}
+    else{const c=RC[k-3],rr=P.tu[i]*68; px=c[0]+rr*Math.cos(P.tv[i]); py=c[1]+rr*Math.sin(P.tv[i])}
+    px=Math.round(px);py=Math.round(py); if(px<0||py<0||px>=T.w||py>=T.h)continue;
+    const o=(py*T.w+px)*4, r=T.d[o],g=T.d[o+1],b=T.d[o+2], mx=Math.max(r,g,b);
+    if(mx<55)continue;                                   // gap / shadow
+    if(k<=2){ if(b<g*.9&&mx<200)continue; }              // lily: skip green/brown neighbours, keep magenta + white edges
+    else{ if(b>g*1.25)continue; }                        // rose: skip pink lily pixels that overlap the crop
+    const j=(1+(Math.random()-.5)*.04)*(k<=2?1.12:1.1), a=k<=2?1:.65, S=k<=2?1.45:1.1, lm=.3*r+.59*g+.11*b;
+    const rr2=lm+(r-lm)*S, gg2=lm+(g-lm)*S, bb2=lm+(b-lm)*S;
+    P.r[i]=clamp(rr2*j*a+P.r[i]*(1-a),0,255);P.g[i]=clamp(gg2*j*a+P.g[i]*(1-a),0,255);P.b[i]=clamp(bb2*j*a+P.b[i]*(1-a),0,255);
+  }
+}
+const ready=(/[?&]photo=1/.test(location.search)?buildPhoto():!/[?&]proc=1/.test(location.search)?applyTextures():Promise.resolve()).catch(()=>{ /* no photo: keep the procedural bouquet */ }).then(()=>{
   start=performance.now(); requestAnimationFrame(loop);
   turnOn().then(()=>{if(actx)actx.addEventListener('statechange',()=>{lastSync=0;musicUI()})});
 });
