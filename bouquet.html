@@ -43,14 +43,14 @@ function add(p,c,kind=0,sparkle=0){
   P.r.push(clamp(c[0]*j,0,255));P.g.push(clamp(c[1]*j,0,255));P.b.push(clamp(c[2]*j,0,255));
   P.kind.push(kind);
   // scattered "dust" start + build delay (bottom-up)
-  const a=rnd()*TAU,d=1.5+rnd()*2.5;
+  const a=rnd()*TAU,d=.8+rnd()*1.8;
   P.sx.push(Math.cos(a)*d);P.sy.push(p[1]+(rnd()-.5)*2);P.sz.push(Math.sin(a)*d);
   P.t.push(clamp((p[1]+1.4)/2.7)*2.4+rnd()*.9);
 }
 
 /* ---------- wrapping paper ---------- */
 const PD=[196,120,134], PL=[236,170,182];
-for(let i=0;i<45000;i++){
+for(let i=0;i<32000;i++){
   const q=Math.pow(rnd(),.8), a=rnd()*TAU;
   const y=-1.4+q*1.45;
   const wedge=Math.abs(((a/TAU*5+q*.6)%1)*2-1);
@@ -63,49 +63,52 @@ for(let i=0;i<45000;i++){
 }
 // ribbon bow
 for(let i=0;i<1400;i++){
-  const a=rnd()*TAU, y=-.95+(rnd()-.5)*.1, r=.2+(rnd()*.02)+(y+1.7)*.0;
+  const a=rnd()*TAU, y=-.95+(rnd()-.5)*.1, r=.39+rnd()*.02;
   add([r*Math.sin(a),y,r*Math.cos(a)],[245,235,238],1);
 }
 for(let s=-1;s<=1;s+=2)for(let i=0;i<500;i++){
   const t=rnd(), u=(rnd()-.5)*.1;
-  add([s*(.2+t*.35)+u,-.95-Math.sin(t*3)*.18*(rnd()-.2),.22+rnd()*.05],[250,244,246],1);
+  add([s*(.06+t*.3)+u,-.95+Math.sin(t*3.1)*.16*rnd(),.4+rnd()*.04],[250,244,246],1);
 }
 
 /* ---------- flowers ---------- */
 const DOME=[0,0.05,0];
 function rose(axis,size,tint){
   const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.0);
-  const dark=tint?[150,70,80]:[150,125,100], light=tint?[225,150,150]:[225,205,170];
-  const n=1100*size*size*3;
+  const dark=tint?[140,66,78]:[138,112,86], light=tint?[222,150,150]:[232,214,176];
+  const n=Math.round(9500*size*size);
   for(let i=0;i<n;i++){
-    const q=Math.sqrt(rnd()), ang=i*GOLDEN*3+rnd()*.2;      // spiral phyllotaxis
-    const ring=q*7, petalEdge=Math.abs(Math.sin(ring*Math.PI));
-    const rad=size*(.06+.5*q), h=size*(.28*(1-q*q*.8)+.05*Math.cos(ring*TAU)*.5);
-    const c=mix(dark,light,clamp(q*.9+.25*petalEdge*q));
-    add(toWorld(f,[rad*Math.cos(ang),h,rad*Math.sin(ang)]).map((v,k)=>v+org[k]),c,2,.01);
+    const q=Math.sqrt(rnd()), ring=q*6.5, fr=ring%1, ir=Math.floor(ring);
+    const ang=ir*2.1+rnd()*TAU*.0+i*GOLDEN*0+ (rnd()*TAU);
+    const wob=1+.08*Math.sin(ang*5+ir*1.7);
+    const rad=size*(.05+.56*q)*wob;
+    const h=size*(.5*(1-q*q*.7)+.12*fr-.02*ir);
+    const c=mix(dark,light,clamp(.1+.8*fr*fr+.2*q));
+    add(toWorld(f,[rad*Math.cos(ang),h,rad*Math.sin(ang)]).map((v,k)=>v+org[k]),c,2,.012);
   }
 }
 const LILY_P=[226,64,132], LILY_W=[255,226,236];
 function lily(axis,size,spin){
-  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.03);
+  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.13);
   for(let k=0;k<6;k++){
     const outer=k%2===0, base=spin+k*TAU/6, len=size*(outer?1:.93);
-    for(let i=0;i<700;i++){
+    for(let i=0;i<760;i++){
       const s=Math.pow(rnd(),.8), u=rnd()*2-1;
-      const w=Math.sin(Math.PI*Math.pow(s,.7))*(outer?.32:.4)*len;
+      const w=Math.sin(Math.PI*Math.pow(s,.7))*(outer?.42:.52)*len;
       const lean=Math.radians?0:0;
-      const rise=Math.sin(s*1.6)*.35*len-s*s*.45*len;     // curl back
+      const rise=Math.sin(s*1.6)*.28*len-s*s*.4*len;     // curl back
       const rr=s*len*.95, ang=base+u*w/Math.max(.05,rr+.05);
       const x=rr*Math.cos(ang), z=rr*Math.sin(ang), y=rise+Math.abs(u)*w*.18;
       const edge=Math.abs(u), spot=rnd()<.09*sstep(.1,.5,s)*(1-edge)&&edge<.8;
       let c=mix(LILY_P,LILY_W,clamp(.9*edge**2.2+.5*(1-sstep(0,.28,s))));
+      if(s<.22) c=mix(c,[236,240,200],1-s/.22);
       if(Math.abs(u)<.1) c=mix(c,[255,235,200],.5*(1-s));   // midrib
       if(spot) c=[150,20,70];
       add(toWorld(f,[x,y,z]).map((v,j)=>v+org[j]),c,3,.015);
     }
   }
   for(let k=0;k<6;k++){                                      // stamens
-    const a=spin+k*TAU/6+.3, L=size*.72, bend=(k%2?.18:.3)*size;
+    const a=spin+k*TAU/6+.3, L=size*.5, bend=(k%2?.18:.3)*size;
     for(let i=0;i<70;i++){
       const s=i/69, x=Math.cos(a)*(s*bend), z=Math.sin(a)*(s*bend), y=s*L*.62;
       add(toWorld(f,[x,y,z]).map((v,j)=>v+org[j]),[225,230,190],3);
@@ -123,30 +126,29 @@ for(let i=0;i<4500;i++){
   add([DOME[0]+r*Math.sin(ph)*Math.cos(a),DOME[1]+r*Math.cos(ph)*.95,DOME[2]+r*Math.sin(ph)*Math.sin(a)],
       mix([20,60,40],[50,110,60],rnd()),4);
 }
-const N=52;
-for(let i=0;i<N;i++){
-  const y=1-(i+.5)/N*.88, r=Math.sqrt(1-y*y), a=i*GOLDEN;
-  const axis=norm([r*Math.cos(a),y,r*Math.sin(a)]);
-  if(i%2===0) rose(axis,.38,i%4===0); else lily(axis,.5,i);
+const NR=46, NL=15;
+for(let i=0;i<NR;i++){
+  const y=1-(i+.5)/NR*.94, r=Math.sqrt(1-y*y), a=i*GOLDEN;
+  rose(norm([r*Math.cos(a),y,r*Math.sin(a)]),.32+.05*rnd(),i%7<4);
 }
-// a few roses in between
-for(let i=0;i<18;i++){
-  const y=1-(i+.7)/18*.8, r=Math.sqrt(1-y*y), a=i*GOLDEN*2.3;
-  rose(norm([r*Math.cos(a),y,r*Math.sin(a)]),.3,i%2);
+for(let i=0;i<NL;i++){
+  const y=1-(i+.5)/NL*.9, r=Math.sqrt(1-y*y), a=i*GOLDEN+.9;
+  lily(norm([r*Math.cos(a),y,r*Math.sin(a)]),.44,i*1.3);
 }
 const COUNT=P.x.length;
 
 /* ---------- butterfly ---------- */
-const BF=[]; // wing points in local coords
-for(let side=-1;side<=1;side+=2)for(let i=0;i<1400;i++){
-  const a=rnd()*Math.PI*.9-Math.PI*.1, rad=Math.sqrt(rnd());
-  const up=Math.sin(a)>0, sc=up?1:.65;
-  const x=Math.cos(a)*rad*.32*sc*side*(up?1:.9)+side*.02;
-  const z=(up?.1:-.15)+Math.sin(a)*rad*.25*sc*(up?1:-.9);
-  const edge=rad;
-  BF.push({x,z,s:side,c:edge>.88?[10,20,60]:mix([30,150,255],[10,70,200],rad),dd:Math.abs(x)});
+const BF=[];
+function wingShape(a){return 1-.28*Math.cos(2*a)}
+for(let side=-1;side<=1;side+=2)for(let i=0;i<2600;i++){
+  const hind=rnd()<.42, a=rnd()*Math.PI*.75+(hind?Math.PI*.1:-.15), rad=Math.sqrt(rnd());
+  const L=(hind?.2:.34)*wingShape(a)*rad;
+  const x=side*(.03+Math.cos(a)*L), z=(hind?-.1:.08)+Math.sin(a)*L*(hind?-1:.9);
+  const edge=rad>.9, spot=rad>.82&&rnd()<.15;
+  const c=edge?(spot?[235,240,255]:[8,14,40]):mix([90,200,255],[10,70,215],clamp(rad*1.1));
+  BF.push({x,z,s:side,c,ox:(rnd()-.5)*3,oy:(rnd()-.5)*3,oz:(rnd()-.5)*3});
 }
-for(let i=0;i<120;i++)BF.push({x:0,z:-.18+i/120*.4,s:0,c:[20,20,40],dd:0});
+for(let i=0;i<160;i++)BF.push({x:0,z:-.2+i/160*.45,s:0,c:[16,16,36],ox:(rnd()-.5)*3,oy:(rnd()-.5)*3,oz:(rnd()-.5)*3});
 
 /* ---------- renderer ---------- */
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
@@ -169,18 +171,18 @@ function frameAt(T){
   const t=T%DUR;
   img.data.fill(0);zb.fill(1e9);
   // camera: slow orbit, zoom-in toward flowers mid-clip, zoom out at end
-  const zoom=1+.75*sstep(5,9,t)-.7*sstep(11.5,14,t);
-  const yaw=t*.5, pitch=.18+.12*Math.sin(t*.4);
-  const focusY=-.1+.45*sstep(5,9,t)-.45*sstep(11.5,14,t);
+  const zoom=1+1.25*sstep(4.5,9,t)-1.2*sstep(11.5,14.5,t);
+  const yaw=t*.5, pitch=.42+.12*Math.sin(t*.4);
+  const focusY=-.15+.75*sstep(4.5,9,t)-.75*sstep(11.5,14.5,t);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const scl=Math.min(W,H*.62)*.40*zoom, cx=W/2, cyy=H/2+.08*H;
   const proj=(x,y,z)=>{
     let X=x*cy-z*sy, Z=x*sy+z*cy, Y=y-focusY;
-    const Y2=Y*cp-Z*sp, Z2=Y*sp+Z*cp;
+    const Y2=Y*cp+Z*sp, Z2=-Y*sp+Z*cp;
     const persp=4/(4+Z2*.35);
     return [cx+X*scl*persp, cyy-Y2*scl*persp, Z2, persp];
   };
-  const sz=2;
+  const sz=Math.max(2,Math.round(1.4*zoom));
   for(let i=0;i<COUNT;i++){
     const a=sstep(P.t[i]*.55,P.t[i]*.55+1.2,t);       // assembly progress
     let x,y,z;
@@ -191,26 +193,24 @@ function frameAt(T){
       if(a<=0&&t<.001)continue;
     }
     let r=P.r[i],g=P.g[i],b=P.b[i];
-    if(a<1){const f=.35+.65*a;r*=f;g*=f;b*=f}
+    if(a<1){const f=.2+.8*a;r*=f;g*=f;b*=f}
     // gentle sway for petals
     if(P.kind[i]>=2){const k=Math.sin(t*1.6+P.x[i]*3+P.z[i]*2)*.006;x+=k;z+=k}
     const p=proj(x,y,z);
     plot(p[0],p[1],p[2],r,g,b,sz);
   }
-  // butterfly path: loops around the bouquet
-  const bt=t*.5, bx=Math.cos(bt*TAU/ (DUR*.5)*1.0+1)*1.2, bz=Math.sin(bt*TAU/(DUR*.5)+1)*1.2;
-  const by=.85+.35*Math.sin(t*1.7)+ .35*sstep(0,3,t);
-  const heading=Math.atan2(-Math.sin(bt*TAU/(DUR*.5)+1),Math.cos(bt*TAU/(DUR*.5)+1));
-  const flap=Math.sin(t*16)*.9+.2, bs=1.0, fa=sstep(2.2,3.2,t);
-  if(fa>0){
-    const ch=Math.cos(heading),sh=Math.sin(heading);
-    for(const w of BF){
-      const ang=w.s*flap, lx=w.x*Math.cos(ang), ly=Math.abs(w.x)*Math.sin(ang)*w.s*w.s*.9;
-      const x0=lx*bs, z0=w.z*bs;
-      const x=bx+x0*ch+z0*sh, z=bz-x0*sh+z0*ch, y=by+ly*bs;
-      const p=proj(x,y,z);
-      plot(p[0],p[1],p[2],w.c[0],w.c[1],w.c[2],Math.max(1,sz));
-    }
+  // butterfly: forms from dust, then circles the bouquet
+  const OM=TAU/(DUR*.5), ph=t*OM+1;
+  const bx=Math.cos(ph)*1.25, bz=Math.sin(ph)*1.25;
+  const by=1.0+.3*Math.sin(t*1.7)+.2*sstep(0,3,t);
+  const heading=Math.atan2(-Math.sin(ph),Math.cos(ph));
+  const flap=Math.sin(t*16)*.9+.2, ba=sstep(.2,2.6,t), ch=Math.cos(heading), sh=Math.sin(heading);
+  for(const w of BF){
+    const ang=w.s*flap, lx=w.x*Math.cos(ang), ly=Math.abs(w.x)*Math.sin(ang)*w.s*w.s*.9;
+    const k=1-ba, x0=lx, z0=w.z;
+    const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+ly+w.oy*k;
+    const p=proj(x,y,z), f=.3+.7*ba;
+    plot(p[0],p[1],p[2],w.c[0]*f,w.c[1]*f,w.c[2]*f,Math.max(1,sz-1));
   }
   ctx.putImageData(img,0,0);
 }
