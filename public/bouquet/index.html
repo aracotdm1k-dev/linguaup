@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zarrachali guldasta</title>
+<title>Durdona</title>
 <meta name="claude:search" content="Animated 3D particle bouquet of pink lilies and roses in pink wrapping paper, assembling from dust while a blue butterfly flutters around it. Dark background, generative art, point cloud, creative coding demo.">
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -15,11 +15,14 @@
   #snd{display:none;position:fixed;top:14px;right:14px;z-index:5;border:1px solid #ffffff55;background:#00000066;color:#fff;
        font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:22px;cursor:pointer;backdrop-filter:blur(6px)}
   #snd.on{background:#d9467a99}
+  #nm{position:fixed;top:5.5%;left:0;right:0;text-align:center;z-index:4;pointer-events:none;color:#fff0f6;opacity:0;
+       font:italic 600 clamp(30px,9vw,46px)/1 Georgia,'Times New Roman',serif;letter-spacing:.06em;text-shadow:0 0 3px #000,0 2px 6px #000,0 0 18px #000c,0 0 30px #d9467a}
   canvas{flex:1 1 auto;min-height:0;width:100%;display:block;image-rendering:pixelated}
 </style>
 </head>
 <body>
 <button id="snd" type="button">♪ Musiqa</button>
+<div id="nm">Durdona</div>
 <div id="wrap">
   <canvas id="c"></canvas>
   <div id="lyr"></div>
@@ -522,12 +525,15 @@ UNLOCK.forEach(n=>addEventListener(n,unlock,{capture:true,passive:true}));
 resize();
 let start=performance.now();
 let frozen=false,lastSync=0;
+const nmEl=document.getElementById('nm');
+function nameAt(T){const tt=T%DUR,o=sstep(4.2,5.6,tt)*(1-sstep(12.6,14,tt));nmEl.style.opacity=o.toFixed(2)}   // the name fades in once the bouquet is complete
 let ema=0,nfr=0;
 function loop(now){
   if(frozen)return requestAnimationFrame(loop);
   const T=(now-start)/1000;
   const f0=performance.now();
   frameAt(T);lyricsAt(T%DUR);
+  nameAt(T);
   { const dt=performance.now()-f0; ema=ema?ema*.93+dt*.07:dt; if(++nfr%40===0&&T>6&&ema>34&&LOD<4)LOD++; }   // too slow: thin the cloud (never thickens again, so no flicker)
   if(musicOn&&usingFile&&songSrc&&now-lastSync>2000){
     lastSync=now;const aud=(actx.currentTime-songT0)%DUR,want=T%DUR,d=aud-want;       // keep picture and song on the same beat
@@ -570,7 +576,7 @@ const ready=(/[?&]photo=1/.test(location.search)?buildPhoto():!/[?&]proc=1/.test
   turnOn().then(()=>{if(actx)actx.addEventListener('statechange',()=>{lastSync=0;musicUI()})});
 });
 window.__ready=ready;
-window.__setT=T=>{frozen=true;frameAt(T);lyricsAt(T%DUR)};   // for screenshots
+window.__setT=T=>{frozen=true;frameAt(T);lyricsAt(T%DUR);nameAt(T)};   // for screenshots
 </script>
 </body>
 </html>
