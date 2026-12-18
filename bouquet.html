@@ -4,22 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zarrachali guldasta</title>
-<meta name="claude:search" content="Animated 3D particle bouquet of pink lilies and roses in pink wrapping paper, assembling from dust while a blue butterfly flutters around it. A code listing types itself below. Dark background, generative art, point cloud, creative coding demo.">
+<meta name="claude:search" content="Animated 3D particle bouquet of pink lilies and roses in pink wrapping paper, assembling from dust while a blue butterfly flutters around it. Dark background, generative art, point cloud, creative coding demo.">
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden}
   #wrap{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
   canvas{flex:1 1 auto;min-height:0;width:100%;display:block;image-rendering:pixelated}
-  #code{flex:0 0 28%;padding:10px 18px;color:#c9c9c9;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;
-        white-space:pre-wrap;overflow:hidden;position:relative}
-  #code b{color:#fff;font-size:14px;display:block;margin-bottom:6px}
-  #code::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:linear-gradient(#000,transparent);z-index:2}
-  .kw{color:#e8a870}.fn{color:#d97a6a}.num{color:#e6c07b}
 </style>
 </head>
 <body>
 <div id="wrap">
   <canvas id="c"></canvas>
-  <div id="code"></div>
 </div>
 <script>
 "use strict";
@@ -51,14 +45,14 @@ function add(p,c,kind=0,sparkle=0){
   // scattered "dust" start + build delay (bottom-up)
   const a=rnd()*TAU,d=1.5+rnd()*2.5;
   P.sx.push(Math.cos(a)*d);P.sy.push(p[1]+(rnd()-.5)*2);P.sz.push(Math.sin(a)*d);
-  P.t.push(clamp((p[1]+1.7)/3.2)*2.4+rnd()*.9);
+  P.t.push(clamp((p[1]+1.4)/2.7)*2.4+rnd()*.9);
 }
 
 /* ---------- wrapping paper ---------- */
 const PD=[196,120,134], PL=[236,170,182];
 for(let i=0;i<45000;i++){
   const q=Math.pow(rnd(),.8), a=rnd()*TAU;
-  const y=-1.75+q*1.8;
+  const y=-1.4+q*1.45;
   const wedge=Math.abs(((a/TAU*5+q*.6)%1)*2-1);
   const fold=Math.sin(a*5+q*1.4)*.5+.5;
   const r=(0.07+q*.98)*(1+.05*fold)+.02*wedge;
@@ -69,12 +63,12 @@ for(let i=0;i<45000;i++){
 }
 // ribbon bow
 for(let i=0;i<1400;i++){
-  const a=rnd()*TAU, y=-1.18+(rnd()-.5)*.1, r=.2+(rnd()*.02)+(y+1.7)*.0;
+  const a=rnd()*TAU, y=-.95+(rnd()-.5)*.1, r=.2+(rnd()*.02)+(y+1.7)*.0;
   add([r*Math.sin(a),y,r*Math.cos(a)],[245,235,238],1);
 }
 for(let s=-1;s<=1;s+=2)for(let i=0;i<500;i++){
   const t=rnd(), u=(rnd()-.5)*.1;
-  add([s*(.2+t*.35)+u,-1.18-Math.sin(t*3)*.18*(rnd()-.2),.22+rnd()*.05],[250,244,246],1);
+  add([s*(.2+t*.35)+u,-.95-Math.sin(t*3)*.18*(rnd()-.2),.22+rnd()*.05],[250,244,246],1);
 }
 
 /* ---------- flowers ---------- */
@@ -129,15 +123,15 @@ for(let i=0;i<4500;i++){
   add([DOME[0]+r*Math.sin(ph)*Math.cos(a),DOME[1]+r*Math.cos(ph)*.95,DOME[2]+r*Math.sin(ph)*Math.sin(a)],
       mix([20,60,40],[50,110,60],rnd()),4);
 }
-const N=30;
+const N=52;
 for(let i=0;i<N;i++){
   const y=1-(i+.5)/N*.88, r=Math.sqrt(1-y*y), a=i*GOLDEN;
   const axis=norm([r*Math.cos(a),y,r*Math.sin(a)]);
-  if(i%3===0) rose(axis,.34,i%2===0); else lily(axis,.5,i);
+  if(i%2===0) rose(axis,.38,i%4===0); else lily(axis,.5,i);
 }
 // a few roses in between
-for(let i=0;i<10;i++){
-  const y=1-(i+.7)/10*.8, r=Math.sqrt(1-y*y), a=i*GOLDEN*2.3;
+for(let i=0;i<18;i++){
+  const y=1-(i+.7)/18*.8, r=Math.sqrt(1-y*y), a=i*GOLDEN*2.3;
   rose(norm([r*Math.cos(a),y,r*Math.sin(a)]),.3,i%2);
 }
 const COUNT=P.x.length;
@@ -179,14 +173,14 @@ function frameAt(T){
   const yaw=t*.5, pitch=.18+.12*Math.sin(t*.4);
   const focusY=-.1+.45*sstep(5,9,t)-.45*sstep(11.5,14,t);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const scl=Math.min(W,H*.78)*.36*zoom, cx=W/2, cyy=H/2+.05*H;
+  const scl=Math.min(W,H*.62)*.40*zoom, cx=W/2, cyy=H/2+.08*H;
   const proj=(x,y,z)=>{
     let X=x*cy-z*sy, Z=x*sy+z*cy, Y=y-focusY;
     const Y2=Y*cp-Z*sp, Z2=Y*sp+Z*cp;
     const persp=4/(4+Z2*.35);
     return [cx+X*scl*persp, cyy-Y2*scl*persp, Z2, persp];
   };
-  const sz=zoom>1.5?2:1;
+  const sz=2;
   for(let i=0;i<COUNT;i++){
     const a=sstep(P.t[i]*.55,P.t[i]*.55+1.2,t);       // assembly progress
     let x,y,z;
@@ -221,53 +215,6 @@ function frameAt(T){
   ctx.putImageData(img,0,0);
 }
 
-/* ---------- typing code panel ---------- */
-const codeEl=document.getElementById('code');
-const SRC=`def build_rose(points, axis, light, dark, spin, spacing):
-    frame = flower_frame(axis, spin)
-    origin = DOME_CENTER + axis * 1.60
-    for k in range(petals):
-        q = k / (petals - 1)
-        reach = ROSE_SIZE * (0.95 + 0.22 * q)
-        span = 1.35 - 0.50 * q
-        s = np.linspace(0.25, 1.0, ns)[:, None]
-        u = np.linspace(-1, 1, nu)[None]
-        lean = math.radians(3 + 62 * q ** 1.15)
-        curl = 0.55 * q * smoothstep(0.62, 1.0, s)
-        edge = 1.0 - 0.20 * np.abs(u) ** 2.6
-        radius = 0.035 + 0.11 * q + reach * s * edge
-        height = reach * s * edge * math.cos(lean)
-        angle = GOLDEN * k + u * span
-        local = np.stack([radius * np.cos(angle), height,
-                          radius * np.sin(angle)], axis=-1)
-        pos = origin + local @ frame
-        tone = smoothstep(0.62, 1.0, s)
-        color = mix(rgb(dark), rgb(light), np.clip(tone, 0, 1))
-        points.add(pos[keep], sheet_normals(pos)[keep], color[keep])
-    points.close(axis, -0.60)
-
-def build_lily(points, axis, spin, spacing):
-    for petal in range(6):
-        width = np.sin(np.pi * s ** 0.7) * 0.36
-        fold = np.sin(a * corners * 3 + 1.4 * layer)
-        color = mix(PINK, WHITE, edge ** 2.2)
-        spots = rng.random(s.shape) < 0.09
-        color[spots] = SPOT
-`;
-let ci=0,last=0;
-function colorize(s){
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/\b(def|for|in|range|return|if|else)\b/g,'<span class="kw">$1</span>')
-    .replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>');
-}
-function typeCode(now){
-  const t=(now/1000)%DUR;
-  const target=Math.floor(clamp(t/10)*SRC.length);
-  ci=t<.05?0:Math.max(ci,target);
-  const lines=SRC.slice(0,ci).split('\n').slice(-9);
-  codeEl.innerHTML='<b>linguaup · bouquet.py</b>'+colorize(lines.join('\n'))+'<span style="background:#fff"> </span>';
-}
-
 /* ---------- loop ---------- */
 resize();
 const start=performance.now();
@@ -275,11 +222,11 @@ let frozen=false;
 function loop(now){
   if(frozen)return requestAnimationFrame(loop);
   const T=(now-start)/1000;
-  frameAt(T); typeCode(now-start);
+  frameAt(T);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.__setT=T=>{frozen=true;frameAt(T);typeCode(T*1000)};   // for screenshots
+window.__setT=T=>{frozen=true;frameAt(T)};   // for screenshots
 </script>
 </body>
 </html>
