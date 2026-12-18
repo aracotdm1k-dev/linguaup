@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durdona</title>
+<meta name="claude:search" content="Animated 3D particle bouquet of pink lilies and roses in pink wrapping paper, assembling from dust while a blue butterfly flutters around it. Dark background, generative art, point cloud, creative coding demo.">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+  #lyr{flex:0 0 19%;padding:12px 22px 0;color:#d8d8d8;font:15px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:hidden;position:relative}
+  #lyr .cur{color:#ff8fb8}
+  #lyr i{display:inline-block;width:.55em;height:1.05em;background:#fff;vertical-align:-.15em;margin-left:1px;animation:blk 1s steps(1) infinite}
+  @keyframes blk{50%{opacity:0}}
+  #snd{display:none;position:fixed;top:14px;right:14px;z-index:5;border:1px solid #ffffff55;background:#00000066;color:#fff;
+       font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:22px;cursor:pointer;backdrop-filter:blur(6px)}
+  #snd.on{background:#d9467a99}
+  #nm{position:fixed;top:5.5%;left:0;right:0;text-align:center;z-index:4;pointer-events:none;color:#fff0f6;opacity:0;
+       font:italic 600 clamp(30px,9vw,46px)/1 Georgia,'Times New Roman',serif;letter-spacing:.06em;text-shadow:0 0 3px #000,0 2px 6px #000,0 0 18px #000c,0 0 30px #d9467a}
+  canvas{flex:1 1 auto;min-height:0;width:100%;display:block;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<button id="snd" type="button">♪ Musiqa</button>
+<div id="nm">Durdona</div>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="lyr"></div>
+</div>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const TAU = Math.PI*2, GOLDEN = Math.PI*(3-Math.sqrt(5));
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function frame(axis){            // orthonormal basis, axis = local y
+  const up=Math.abs(axis[1])>.95?[1,0,0]:[0,1,0];
+  const x=norm(cross(up,axis)), z=cross(x,axis);
+  return {x,y:axis,z};
+}
+const toWorld=(f,l)=>[f.x[0]*l[0]+f.y[0]*l[1]+f.z[0]*l[2],
+                      f.x[1]*l[0]+f.y[1]*l[1]+f.z[1]*l[2],
+                      f.x[2]*l[0]+f.y[2]*l[1]+f.z[2]*l[2]];
+
+/* ---------- point store ---------- */
+const DOME=[0,0.05,0];
+const P={x:[],y:[],z:[],r:[],g:[],b:[],t:[],sx:[],sy:[],sz:[],kind:[],nx:[],ny:[],nz:[],tk:[],tu:[],tv:[]};
+let TEX=null;   // set by the flower generators: which photo texture + coordinates a point samples
+function add(p,c,kind=0,sparkle=0,nrm=null){
+  P.tk.push(TEX?TEX.k:0);P.tu.push(TEX?TEX.u:0);P.tv.push(TEX?TEX.v:0);
+  if(sparkle&&rnd()<sparkle) c=[255,230,240];
+  const j=1+(rnd()-.5)*.12;
+  P.x.push(p[0]);P.y.push(p[1]);P.z.push(p[2]);
+  P.r.push(clamp(c[0]*j,0,255));P.g.push(clamp(c[1]*j,0,255));P.b.push(clamp(c[2]*j,0,255));
+  P.kind.push(kind);
+  { let n=nrm||(kind===1?[p[0],.25,p[2]]:[p[0]-DOME[0],p[1]-DOME[1],p[2]-DOME[2]]);
+    n=norm(n); P.nx.push(n[0]);P.ny.push(n[1]);P.nz.push(n[2]); }
+  // scattered "dust" start + build delay (bottom-up)
+  const a=rnd()*TAU;
+  if(kind===1){            // paper: a thin stream of dust gathers at the bottom and the cone grows upward
+    const d=.15+rnd()*.35;
+    P.sx.push(p[0]*.35+Math.cos(a)*d);P.sy.push(p[1]-.5-rnd()*.8);P.sz.push(p[2]*.35+Math.sin(a)*d);
+    P.t.push(clamp((p[1]+2.5)/2.7)*1.7+rnd()*.4);
+  }else{                   // flowers: a haze hangs over the open paper, then condenses into the blooms
+    const u=rnd()*TAU,v=Math.acos(2*rnd()-1),rr=.5+rnd()*1.0;
+    P.sx.push(rr*Math.sin(v)*Math.cos(u));P.sy.push(.45+rr*Math.cos(v)*.9);P.sz.push(rr*Math.sin(v)*Math.sin(u));
+    P.t.push(1.8+clamp((p[1]+.2)/1.6)*.7+rnd()*.9);
+  }
+}
+
+/* ---------- wrapping paper ---------- */
+const PD=[196,120,134], PL=[236,170,182];
+for(let i=0;i<36000;i++){
+  const q=Math.pow(rnd(),.8), a=rnd()*TAU;
+  const y=-2.1+q*2.15+sstep(.85,1,q)*(.07*Math.sin(a*3+1)+.045*Math.sin(a*7));
+  const wedge=Math.abs(((a/TAU*5+q*.6)%1)*2-1);
+  const fold=Math.sin(a*5+q*1.4)*.5+.5;
+  const NS=6, seg=TAU/NS, am=((a+q*.5)%seg+seg)%seg-seg/2;             // folded, faceted sheets like the reference
+  const facet=Math.cos(Math.PI/NS)/Math.cos(am)*(1+.04*Math.sin(a*3+q*2));
+  const r=(0.06+q*.98)*facet*(1+.16*sstep(.78,1,q))+.015*wedge;
+  const tone=.45+.35*fold+.2*q;
+  let c=mix(PD,PL,clamp(tone));
+  const crease=Math.abs(Math.sin(a*7+q*2.4));
+  if(Math.abs(am)>seg/2-.05) c=mix(c,[150,84,100],.6); else if(crease<.05) c=mix(c,[150,80,96],.4); else if(crease>.96) c=mix(c,[255,215,224],.35);
+  if(q>.96) c=mix(c,[255,230,236],.7);
+  add([r*Math.sin(a),y,r*Math.cos(a)],c,1);
+}
+// twisted paper tail at the bottom
+for(let i=0;i<3600;i++){
+  const a=rnd()*TAU, q=rnd(), y=-2.1-q*.34, r=.06+.30*Math.pow(q,.9)*(1+.3*Math.sin(a*7+q*5));
+  add([r*Math.sin(a),y,r*Math.cos(a)],mix([190,110,125],[238,175,188],rnd()*.7+.3*q),1);
+}
+// ribbon bow
+for(let i=0;i<1400;i++){
+  const a=rnd()*TAU, y=-1.86+(rnd()-.5)*.1, r=.2+rnd()*.02;
+  add([r*Math.sin(a),y,r*Math.cos(a)],[245,235,238],1);
+}
+for(let s=-1;s<=1;s+=2)for(let i=0;i<900;i++){
+  const t=rnd(), u=(rnd()-.5)*.1;
+  add([s*(.05+t*.24)+u,-1.86+Math.sin(t*3.1)*.14*(rnd()*.6+.4)*(rnd()<.5?1:-1),.22+rnd()*.03],mix([235,225,230],[255,250,252],rnd()),1);
+}
+
+/* ---------- flowers ---------- */
+let rid=0;
+function rose(axis,size,tint){
+  rid++; const rot2=rnd()*TAU;
+  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*(1.0+(rnd()-.5)*.16));
+  org[1]=DOME[1]+(org[1]-DOME[1])*1.06;
+  const PAL=[[[132,60,74],[226,156,156]],[[150,84,84],[240,186,170]],[[120,70,92],[214,150,176]],[[132,106,80],[236,218,182]],[[150,120,90],[246,232,204]]];
+  const pal=PAL[tint?Math.floor(rnd()*3):3+Math.floor(rnd()*2)], dark=pal[0], light=pal[1];
+  const N=21, PPP=Math.round(20000*size*size/N), rot=rnd()*TAU;
+  for(let k=0;k<N;k++){                              // petal 0 = outermost, last = the tight heart
+    const fr=k/(N-1), th=rot+k*2.399963;              // golden-angle spiral of petals
+    const R=size*(.58*Math.pow(1-fr,.85)+.035), base=size*(.03+.46*Math.pow(fr,.9));
+    const w=1.15-.62*fr, H=size*(.2+.12*(1-fr));
+    for(let i=0;i<PPP;i++){
+      const u=rnd()*2-1, v=Math.pow(rnd(),.8);       // u across the petal, v from its base to its rim
+      const ang=th+u*w;
+      const flare=(1-fr)*.2*v*v-(fr*.22)*v;           // outer petals open, inner ones wrap tight
+      let rad=R*(1+flare)+size*.045*Math.max(0,(v-.82)/.18)*(1-fr*.6);   // rolled rim
+      const cup=1-.28*u*u;
+      const y=base+v*H*cup-size*.03*Math.max(0,(v-.82)/.18);
+      const edge=Math.abs(u), rim=sstep(.8,1,v);
+      let tone=.34+.42*v+.14*(1-edge)*(1-fr*.4)+.2*rim+.1*fr;
+      if(edge>.92) tone*=.9;                           // seam where the next petal tucks under
+      const nl=norm([Math.cos(ang)*(.7+flare*2),.55+.5*fr,Math.sin(ang)*(.7+flare*2)]);
+      TEX={k:3+(tint?(rid&1):2+(rid&1)),u:rad/(size*.6),v:ang+rot2};
+      add(toWorld(f,[rad*Math.cos(ang),y,rad*Math.sin(ang)]).map((q,j)=>q+org[j]),mix(dark,light,clamp(tone)),2,.01,toWorld(f,nl));
+    }
+  }
+  TEX=null;
+  const nb=Math.round(5200*size*size);                // dense cup under the petals so no dark gaps show through
+  for(let i=0;i<nb;i++){
+    const q=Math.sqrt(rnd()), ang=rnd()*TAU, rad=size*.58*q, y=size*(.06+.34*(1-q*q)*.9);
+    add(toWorld(f,[rad*Math.cos(ang),y,rad*Math.sin(ang)]).map((v,j)=>v+org[j]),mix(dark,light,.36+.25*q+.1*rnd()),2,0,toWorld(f,[Math.cos(ang)*.5,.8,Math.sin(ang)*.5]));
+  }
+}
+const LILY_P=[206,38,102], LILY_W=[255,232,240];
+let lid=0;
+function lily(axis,size,spin){
+  lid++; const ldir=rnd()<.5?1:-1, lrot=rnd()*.5-.25;
+  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*(1.13+(rnd()-.5)*.22));
+  org[1]=DOME[1]+(org[1]-DOME[1])*1.06;
+  for(let k=0;k<6;k++){
+    const outer=k%2===0, base=spin+k*TAU/6, len=size*(outer?1:.93);
+    for(let i=0;i<760;i++){
+      const s=Math.pow(rnd(),.8), u=rnd()*2-1;
+      const w=Math.sin(Math.PI*Math.pow(s,.7))*(outer?.42:.52)*len*(1+.07*Math.sin(s*16+k*2));
+      const lean=Math.radians?0:0;
+      const rise=Math.sin(Math.min(1,s*1.25)*Math.PI*.55)*.30*len-s*s*s*.27*len;  // bowl, only the tips relax     // curl back
+      const rr=s*len*.95, ang=base+u*w/Math.max(.05,rr+.05);
+      const x=rr*Math.cos(ang), z=rr*Math.sin(ang), y=rise+Math.abs(u)*w*.18;
+      const edge=Math.abs(u), spot=rnd()<(.16*(1-s*.75)*sstep(.12,.3,s))*(1-edge)&&edge<.8;
+      let c=mix(LILY_P,LILY_W,clamp(1.1*edge**3+.18*s*s+.5*(1-sstep(0,.28,s))));
+      if(s<.22) c=mix(c,[236,240,200],1-s/.22);
+      if(s>.1&&s<.95){const vein=Math.abs(Math.sin(u*9));if(vein<.1) c=mix(c,[170,30,90],.35*(1-s));}
+      if(Math.abs(u)<.07&&s<.55) c=mix(c,[190,225,150],.5*(1-s/.55));
+      if(Math.abs(u)<.1) c=mix(c,[255,235,200],.5*(1-s));   // midrib
+      if(spot) c=mix([150,18,70],[110,10,52],1-s);
+      TEX={k:1+(lid&1),u:s,v:(ang-spin)*ldir+lrot};
+      add(toWorld(f,[x,y,z]).map((v,j)=>v+org[j]),c,3,.015);
+    }
+  }
+  TEX=null;
+  for(let k=0;k<6;k++){                                      // stamens
+    const a=spin+k*TAU/6+.3, L=size*.5, bend=(k%2?.18:.3)*size;
+    for(let i=0;i<70;i++){
+      const s=i/69, x=Math.cos(a)*(s*bend), z=Math.sin(a)*(s*bend), y=s*L*.62;
+      add(toWorld(f,[x,y,z]).map((v,j)=>v+org[j]),[225,230,190],3);
+    }
+    for(let i=0;i<22;i++){
+      const g=rnd()*TAU, rr=rnd()*.012*size*3, s=1+rnd()*.1;
+      add(toWorld(f,[Math.cos(a)*bend*s+Math.cos(g)*rr,L*.62*s+(rnd()-.5)*.1*size,Math.sin(a)*bend*s+Math.sin(g)*rr])
+        .map((v,j)=>v+org[j]),[178,96,46],3);
+    }
+  }
+}
+// greenery filler
+for(let i=0;i<4500;i++){
+  const a=rnd()*TAU, ph=Math.acos(rnd()*.9), r=1.0+rnd()*.05;
+  add([DOME[0]+r*Math.sin(ph)*Math.cos(a),DOME[1]+r*Math.cos(ph)*.95,DOME[2]+r*Math.sin(ph)*Math.sin(a)],
+      mix([20,60,40],[50,110,60],rnd()),4);
+}
+for(let k=0;k<24;k++){
+  const base=k*TAU/24+rnd()*.25, up=.45+.25*rnd(), L=.5+.2*rnd();
+  for(let i=0;i<1100;i++){
+    const sT=Math.pow(rnd(),.9), u=rnd()*2-1, wd=Math.sin(Math.PI*Math.pow(sT,.75))*.14;
+    const rad=.95+sT*L*Math.cos(up), y=.0+sT*L*Math.sin(up)-sT*sT*.35;
+    const ang=base+u*wd/ (rad);
+    const mid=Math.abs(u)<.08, side=Math.abs(Math.sin(sT*22+Math.abs(u)*7))<.12&&Math.abs(u)>.1, c=mid?[150,185,120]:side?[84,150,88]:mix([18,70,40],[60,125,70],clamp(.3+.5*sT+.2*rnd()));
+    add([rad*Math.cos(ang),y,rad*Math.sin(ang)],c,4);
+  }
+}
+for(let c=0;c<42;c++){                       // baby's breath sprays between the blooms
+  const a=rnd()*TAU, ph=Math.acos(.15+rnd()*.85), r=1.05+rnd()*.3;
+  const cx=r*Math.sin(ph)*Math.cos(a), cy2=DOME[1]+r*Math.cos(ph), cz=r*Math.sin(ph)*Math.sin(a);
+  for(let i=0;i<34;i++){
+    const d=.09*Math.cbrt(rnd()), t1=rnd()*TAU, t2=Math.acos(2*rnd()-1);
+    add([cx+d*Math.sin(t2)*Math.cos(t1),cy2+d*Math.cos(t2),cz+d*Math.sin(t2)*Math.sin(t1)],mix([235,235,240],[255,255,255],rnd()),4);
+  }
+}
+for(let b=0;b<9;b++){                           // closed lily buds poking out of the dome
+  const a=rnd()*TAU, ph=Math.acos(.35+rnd()*.55), dir=norm([Math.sin(ph)*Math.cos(a),Math.cos(ph),Math.sin(ph)*Math.sin(a)]);
+  const f=frame(dir), o=DOME.map((v,i)=>v+dir[i]*1.0), L=.2+rnd()*.1;
+  for(let i=0;i<420;i++){
+    const t=Math.pow(rnd(),.9), aa=rnd()*TAU, r=.05*Math.sin(Math.PI*Math.pow(t,.75))*(1+.12*Math.sin(aa*3));
+    const c=mix([88,140,72],[228,112,164],sstep(.35,.85,t));
+    add(toWorld(f,[r*Math.cos(aa),t*L,r*Math.sin(aa)]).map((v,j)=>v+o[j]),c,4);
+  }
+}
+const NR=46, NL=14;
+for(let i=0;i<NR;i++){
+  const y=1-(i+.5)/NR*.94, r=Math.sqrt(1-y*y), a=i*GOLDEN;
+  rose(norm([r*Math.cos(a),y,r*Math.sin(a)]),.34+.04*rnd(),i%7<4);
+}
+for(let i=0;i<NL;i++){
+  const y=1-(i+.5)/NL*.9, r=Math.sqrt(1-y*y), a=i*GOLDEN+.9;
+  lily(norm([r*Math.cos(a),y,r*Math.sin(a)]),.44,i*1.3);
+}
+const COARSE=matchMedia('(pointer:coarse)').matches;
+let COUNT=P.x.length, photoMode=false;
+let LOD=(/[?&]lod=(\d)/.exec(location.search)||[])[1]|0||(COARSE?2:1);     // draw every LOD-th point; phones start thinner and drop further if frames get slow
+
+/* ---------- real-photo mode: colours come from the photograph, depth from its silhouette ---------- */
+async function buildPhoto(){
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='bouquet-photo.png'});
+  const cw=img.naturalWidth, ch=img.naturalHeight, cv2=document.createElement('canvas'); cv2.width=cw; cv2.height=ch;
+  const c2=cv2.getContext('2d',{willReadFrequently:true}); c2.drawImage(img,0,0);
+  const D0=c2.getImageData(0,0,cw,ch).data, lum=(x,y)=>{const o=(y*cw+x)*4;return Math.max(D0[o],D0[o+1],D0[o+2])};
+  // blur (3 box passes each way, radius 3 ~ gaussian) so the photo's own mosaic cells vanish and it reads as a smooth photograph
+  let D=new Float32Array(D0.length), T=new Float32Array(D0.length);
+  for(let i=0;i<D0.length;i++)D[i]=D0[i];
+  const RAD=1;
+  for(let pass=0;pass<1;pass++){
+    for(let y=0;y<ch;y++)for(let k=0;k<3;k++){let a=0,n=0;for(let x=0;x<=RAD&&x<cw;x++){a+=D[(y*cw+x)*4+k];n++}
+      for(let x=0;x<cw;x++){T[(y*cw+x)*4+k]=a/n;const add=x+RAD+1,rem=x-RAD;if(add<cw){a+=D[(y*cw+add)*4+k];n++}if(rem>=0){a-=D[(y*cw+rem)*4+k];n--}}}
+    for(let x=0;x<cw;x++)for(let k=0;k<3;k++){let a=0,n=0;for(let y=0;y<=RAD&&y<ch;y++){a+=T[(y*cw+x)*4+k];n++}
+      for(let y=0;y<ch;y++){D[(y*cw+x)*4+k]=a/n;const add=y+RAD+1,rem=y-RAD;if(add<ch){a+=T[(add*cw+x)*4+k];n++}if(rem>=0){a-=T[(rem*cw+x)*4+k];n--}}}
+  }
+  for(let i=0;i<D.length;i+=4){            // leftover blue stripes from the removed butterfly -> dark rose
+    if(D[i+2]>D[i]*.9&&D[i+2]>D[i+1]+14){const j=(i/4|0),y=(j/cw)|0,m=.8+.2*Math.sin(y*.7);D[i]=118*m;D[i+1]=66*m;D[i+2]=70*m}
+  }
+  let L=new Float32Array(ch).fill(-1), R=new Float32Array(ch).fill(-1);
+  for(let y=0;y<ch;y++){
+    for(let x=0;x<cw;x++)if(lum(x,y)>40){L[y]=x;break}
+    if(L[y]<0)continue; for(let x=cw-1;x>=0;x--)if(lum(x,y)>40){R[y]=x;break}
+  }
+  const sm=(a,K=6)=>{const o=a.slice();for(let y=0;y<ch;y++){if(a[y]<0)continue;let s0=0,n=0;for(let k=-K;k<=K;k++){const v=a[y+k];if(y+k>=0&&y+k<ch&&v>=0){s0+=v;n++}}o[y]=s0/n}return o};
+  const Ld=sm(L,36), Rd=sm(R,36);     // very smooth profile used only for depth, so rows do not jump in z
+  L=sm(L); R=sm(R);
+  let top=0,bot=ch-1; while(top<ch&&(L[top]<0||R[top]-L[top]<60))top++; while(bot>0&&L[bot]<0)bot--;
+  const sc=3.5/(bot-top);
+  let cx0=0,cn=0; for(let y=top;y<=bot;y++)if(L[y]>=0){cx0+=(L[y]+R[y])/2;cn++} cx0/=cn;      // one fixed axis for the whole bouquet
+  P.x.length=0; for(const k in P) P[k].length=0;
+  for(let y=top;y<=bot;y+=2){
+    if(L[y]<0||R[y]-L[y]<8)continue; const c=(Ld[y]+Rd[y])/2, rr=Math.max(2,(Rd[y]-Ld[y])/2);
+    for(let x=Math.ceil(L[y]);x<=R[y];x+=2){
+      const dx=x-c, zf=Math.sqrt(Math.max(0,rr*rr-dx*dx)), o=(y*cw+x)*4;
+      const n=norm([dx/rr,.22,-zf/rr]);
+      add([(x-cx0)*sc,1.1-(y-top)*sc,-zf*sc],[D[o],D[o+1],D[o+2]],0,0,n);
+    }
+    if((y-top)%4===0)for(let x=Math.ceil(L[y]);x<=R[y];x+=4){       // far side, mirrored colours, so the sides close up
+      const dx=x-c, zf=Math.sqrt(Math.max(0,rr*rr-dx*dx)), mx=Math.min(cw-1,Math.max(0,Math.round(2*c-x))), o=(y*cw+mx)*4;
+      add([(x-cx0)*sc,1.1-(y-top)*sc,zf*sc],[D[o]*.7,D[o+1]*.7,D[o+2]*.7],0,0,norm([dx/rr,.22,zf/rr]));
+    }
+  }
+  photoMode=true; COUNT=P.x.length;
+}
+
+/* ---------- butterfly ---------- */
+const BF=[];
+const FORE=[[.02,.07],[.09,.17],[.2,.27],[.33,.31],[.43,.26],[.45,.13],[.38,-.01],[.2,-.07],[.04,-.05]];
+const HIND=[[.03,-.03],[.2,-.06],[.31,-.14],[.33,-.26],[.25,-.36],[.14,-.34],[.07,-.2]];
+function inPoly(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];
+  if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function edgeDist(P,x,z){let m=9;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];
+  const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)),px=a[0]+dx*t-x,pz=a[1]+dz*t-z;
+  m=Math.min(m,Math.hypot(px,pz))}return m}
+const dust=()=>({ox:(rnd()-.5)*3,oy:(rnd()-.5)*3,oz:(rnd()-.5)*3});
+const EYES=[[.24,.06,.07],[.33,-.08,.06],[.22,-.22,.07],[.12,-.31,.05]];
+for(const [poly,n] of [[FORE,4600],[HIND,3000]])for(let side=-1;side<=1;side+=2){
+  let made=0;
+  while(made<n){
+    const x=rnd()*.47, z=-.38+rnd()*.72;
+    if(!inPoly(poly,x,z))continue; made++;
+    const ed=edgeDist(poly,x,z), base=Math.hypot(x,z-.0);
+    const vein=Math.abs(Math.sin(Math.atan2(z,x+.001)*13))<.07&&base>.08;
+    let c;
+    if(ed<.028) c=(rnd()<.16&&ed>.012)?[238,244,255]:[7,10,30];                 // black margin with white dots
+    else{
+      const sh=clamp(base/.42);
+      c=mix([24,40,150],[40,175,255],sstep(.0,.55,sh));                          // violet root -> electric cyan
+      c=mix(c,[120,225,255],.35*sstep(.5,.9,sh)*(.5+.5*Math.sin(x*40+z*25)));    // iridescent shimmer
+      if(ed<.07) c=mix(c,[10,30,110],1-(ed-.028)/.042);
+      if(vein) c=mix(c,[8,20,70],.6);
+    }
+    const scale=.5+.5*Math.sin(x*120)*Math.sin(z*120+x*40);                     // rows of overlapping wing scales
+    c=c.map(v=>v*(.9+.14*scale));
+    let c2=mix([92,62,40],[150,108,70],clamp(1-base/.45));                      // underside: brown, paler near the edge
+    for(const [ex,ez,er] of EYES){const dd=Math.hypot(x-ex,z-ez);
+      if(dd<er*.38)c2=[28,18,14];else if(dd<er*.62)c2=[236,214,150];else if(dd<er)c2=[40,26,20];}   // eyespots
+    if(ed<.028)c2=(rnd()<.2&&ed>.012)?[245,238,225]:[34,24,18];
+    else if(ed<.06)c2=mix(c2,[215,190,150],.55);
+    BF.push({x:side*x,z,s:side,y:0,c,c2,...dust()});
+  }
+}
+for(let i=0;i<260;i++){                                       // body: head, thorax, abdomen
+  const t=rnd();let z,r,c=[22,16,24];
+  if(t<.12){z=.14+rnd()*.03;r=.018}else if(t<.38){z=.06+rnd()*.07;r=.028}else{z=-.32+rnd()*.38;r=.022*(1-(.06-z)/.45*.3)}
+  const a=rnd()*TAU,rr=r*Math.sqrt(rnd());
+  BF.push({x:rr*Math.cos(a),z,s:0,y:rr*Math.sin(a)+.01,c:z>.05?[40,32,44]:[30,24,34],...dust()});
+}
+for(let sd=-1;sd<=1;sd+=2)for(let i=0;i<50;i++){               // antennae with clubbed tips
+  const t=i/49, club=t>.88;
+  BF.push({x:sd*(.012+t*.1),z:.15+t*.22,s:0,y:.02+t*.05,c:club?[60,50,60]:[28,22,30],...dust()});
+}
+
+/* ---------- renderer ---------- */
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const SCALE=1.5; let W,H,img,zb;
+function resize(){
+  W=Math.max(2,Math.floor(cv.clientWidth/SCALE)); H=Math.max(2,Math.floor(cv.clientHeight/SCALE));
+  cv.width=W;cv.height=H;img=ctx.createImageData(W,H);zb=new Float32Array(W*H);
+}
+addEventListener('resize',resize);
+
+function plot(x,y,z,r,g,b,sz){
+  const ix=x|0,iy=y|0;
+  for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){
+    const px=ix+dx,py=iy+dy; if(px<0||py<0||px>=W||py>=H)continue;
+    const k=py*W+px; if(z<zb[k]){zb[k]=z;const o=k*4;img.data[o]=r;img.data[o+1]=g;img.data[o+2]=b;img.data[o+3]=255}
+  }
+}
+const DUR=15.07;
+const BEATS=[0.09, 0.33, 0.7, 1.09, 1.63, 2.28, 2.62, 3.0, 3.34, 4.04, 4.55, 5.06, 5.36, 5.71, 5.97, 6.43, 6.97, 7.52, 8.2, 8.54, 8.85, 9.22, 9.96, 10.31, 10.7, 11.03, 11.47, 11.94, 12.26, 12.52, 12.98, 13.51, 14.0, 14.4, 14.86];   // kick/bass onsets of the song clip, seconds
+function pulseAt(t){let bt=-9;for(const b of BEATS){if(b<=t)bt=b;else break}return Math.exp(-(t-bt)/.17)}   // loop length, seconds
+function frameAt(T){
+  const t=T%DUR, pulse=pulseAt(t);
+  img.data.fill(0);zb.fill(1e9);
+  // camera: slow orbit, zoom-in toward flowers mid-clip, zoom out at end
+  const zoom=window.__flat?1:1+(photoMode?.45:1.25)*sstep(3.9,7.2,t)-(photoMode?.45:1.2)*sstep(10.5,14,t);
+  const FLAT=window.__flat;
+  const yaw=FLAT?0:photoMode?.22*Math.sin(t*TAU/DUR):t*.5;                   // photo: gentle sway so the loop is seamless
+  const pitch=FLAT?0:photoMode?.04+.1*sstep(2.5,6.5,t)-.1*sstep(10.5,14,t):.14+.34*sstep(2.5,6.5,t)-.3*sstep(10.5,14,t)+.04*Math.sin(t*.4);
+  const focusY=photoMode?-.62+.95*sstep(3.9,7.2,t)-.95*sstep(10.5,14,t):-.55+1.25*sstep(3.9,7.2,t)-1.25*sstep(10.5,14,t);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const scl=Math.min(W,H*.62)*(photoMode?.34:.335)*zoom*(1+.02*pulse), cx=W/2, cyy=H/2;
+  const proj=(x,y,z)=>{
+    let X=x*cy-z*sy, Z=x*sy+z*cy, Y=y-focusY;
+    const Y2=Y*cp+Z*sp, Z2=-Y*sp+Z*cp;
+    const persp=4/(4+Z2*.35);
+    return [cx+X*scl*persp, cyy-Y2*scl*persp, Z2, persp];
+  };
+  const sz=(photoMode?Math.max(3,Math.round(2.4*zoom)):Math.max(2,Math.round(2.2*zoom)))+(LOD>1?1:0);
+  for(let i=0;i<COUNT;i+=LOD){
+    const a=sstep(P.t[i],P.t[i]+(P.kind[i]===1?1.05:1.4),t);       // assembly progress
+    let x,y,z;
+    if(a>=1){x=P.x[i];y=P.y[i];z=P.z[i];}
+    else{
+      const e=a*a*(3-2*a);
+      x=P.sx[i]+(P.x[i]-P.sx[i])*e; y=P.sy[i]+(P.y[i]-P.sy[i])*e; z=P.sz[i]+(P.z[i]-P.sz[i])*e;
+      if(a<=0)continue;                                  // nothing floats about before its turn: the clip starts on black, dust streams up from the bottom
+    }
+    if(a<1&&((i*2654435761)>>>0)/4294967296>.12+.88*a*a)continue;    // while it is still dust only a sparse sprinkle is drawn
+    let r=P.r[i],g=P.g[i],b=P.b[i];
+    const nxr=P.nx[i]*cy-P.nz[i]*sy, nzr=P.nx[i]*sy+P.nz[i]*cy;
+    const dl=nxr*-.35+P.ny[i]*.75+nzr*-.55;
+    let sh=photoMode?.92+.14*clamp(dl,-.5,1):.58+.52*clamp(dl,-.4,1)+(dl>.82?(dl-.82)*1.6:0);   // a photo already carries its own light
+    if(r>250&&g>228) sh*=(.55+.65*Math.abs(Math.sin(t*5+i*1.7)))*(1+1.1*pulse);   // glints
+    sh*=1+.1*pulse;
+    r*=sh;g*=sh;b*=sh;
+    if(a<1){const f=.7+.3*a,w=.62*(1-a);r=(r+(255-r)*w)*f;g=(g+(222-g)*w)*f;b=(b+(238-b)*w)*f}   // dust is pale and glittering until it settles
+    // gentle sway for petals
+    if(P.kind[i]>=2){const k=Math.sin(t*1.6+P.x[i]*3+P.z[i]*2)*(.006+.006*pulse);x+=k;z+=k}
+    const p=proj(x,y,z);
+    plot(p[0],p[1],p[2],Math.min(255,r),Math.min(255,g),Math.min(255,b),P.kind[i]===1?sz+2:sz);
+  }
+  // butterfly: forms from dust, then circles the bouquet
+  // path traced frame by frame from the reference clip: [t, x, y, z, size] — appears small, low on the left, grows, circles over the cone, settles on the dome, rises away, returns
+  const KF=[[0,-.93,-1.22,.2,.4],[.3,-.98,-.8,.2,.4],[.6,-1.12,-.97,.2,.45],[1,-.73,-1.55,.5,.6],[1.4,.49,-1.17,.7,.7],[1.8,.68,-.05,.7,.75],[2.2,.07,.66,.9,.8],[2.6,-.61,.87,.9,.8],[3,-.93,.74,.8,.75],[3.5,-.49,.91,1,.85],[4,0,1.12,1,.85],[4.5,.32,1.37,1,.85],[5,.68,1.3,.8,.85],[6,1.1,1.5,.5,.8],[7.5,1.8,3.2,0,.7],[11.5,-1.8,3.2,0,.7],[12.5,-1.4,2,.3,.8],[13.8,-1,1.35,.8,.85],[15.07,-.45,1.25,.9,.85]];
+  const flyAt=tt=>{
+    tt=clamp(tt,0,15.07);let i=0;while(i<KF.length-2&&tt>KF[i+1][0])i++;
+    const A=KF[i],B=KF[i+1],e=sstep(A[0],B[0],tt),L=k=>A[k]+(B[k]-A[k])*e;
+    return [L(1)+.04*Math.sin(tt*3.1),L(2)+.05*Math.sin(tt*4.3),L(3),L(4)];
+  };
+  let bx,by,bz,heading,BSZ=1.0;
+  if(photoMode){const OM=TAU/(DUR*.5), ph=t*OM+1;bx=Math.cos(ph)*1.2;bz=Math.sin(ph)*2.0;by=.85+.35*Math.sin(t*1.7)+.2*sstep(0,3,t);heading=Math.atan2(-Math.sin(ph),Math.cos(ph))}
+  else{const p0=flyAt(t),p1=flyAt(t+.05);BSZ=p0[3];bx=p0[0];by=p0[1];bz=-(.7+p0[2]*.8);heading=clamp((p1[0]-p0[0])*10,-.7,.7)+.15*Math.sin(t*1.3)}
+  // real wing-beat: ~4.5 beats/s, strong downstroke, wing tips lag behind the root, hind wings trail the fore wings, body bobs with each beat
+  const WBH=t>2.3&&t<4.8?3.4:4.8, wph=t*TAU*WBH, ba=1, ch=Math.cos(heading), sh=Math.sin(heading), amp=1+.25*pulse;
+  const bob=.045*Math.sin(wph-.5);
+  for(const w of BF){
+    const lag=.7*Math.abs(w.x)/.47+(w.z<0?.35:0), q=wph-lag;
+    const fl=(.38+.92*Math.sin(q)-.14*Math.sin(2*q))*amp, ang=w.s*fl, lx=w.x*Math.cos(ang), ly=Math.abs(w.x)*Math.sin(ang)*w.s*w.s*.9;
+    const BS=BSZ, k=1-ba, x0=lx*BS, z0=w.z*BS;
+    const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+bob*BS+ly*BS+(w.y||0)*BS+w.oy*k;
+    const p=proj(x,y,z), f=.3+.7*ba;
+    let cc=w.c;
+    if(w.s&&w.c2){
+      const dv=.55*Math.cos(ang)-w.s*Math.sin(ang)*sh*.9, cd=Math.cos(heading);   // which face of the wing the camera sees
+      if(dv<0)cc=w.c2;
+      else{const g=1-clamp(dv);cc=[cc[0]+(150-cc[0])*g*.35,cc[1]+(235-cc[1])*g*.4,Math.min(255,cc[2]*(1+.2*g))]}   // structural blue shifts toward cyan at a glancing angle
+    }
+    plot(p[0],p[1],p[2],cc[0]*f,cc[1]*f,cc[2]*f,sz+1);
+  }
+  // close small gaps between points (one pass)
+  const d=img.data;
+  for(let pass=0;pass<1;pass++)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const k=y*W+x; if(zb[k]<1e8)continue;
+    const l=zb[k-1]<1e8, r=zb[k+1]<1e8, u=zb[k-W]<1e8, dn=zb[k+W]<1e8;
+    if(l+r+u+dn<3&&!(l&&r)&&!(u&&dn))continue;
+    const src=l?k-1:r?k+1:u?k-W:k+W, o=k*4, q=src*4;
+    d[o]=d[q];d[o+1]=d[q+1];d[o+2]=d[q+2];d[o+3]=255;zb[k]=zb[src]+.01;
+  }
+  if(!photoMode){                                   // mosaic of little tiles, like the reference clip
+    for(let y=0;y<H;y++){const row=y>>2,hy=(y&3)===0;for(let x=0;x<W;x++){const k=(y*W+x)*4;if(!d[k+3])continue;
+      const xo=(x+(row&1)*3)%6;if(hy||xo===0){d[k]*=.8;d[k+1]*=.8;d[k+2]*=.8}}}
+  }
+  ctx.putImageData(img,0,0);
+}
+
+/* ---------- lyrics, typed like the code in the original clip ---------- */
+const LW=[[0.0, 0.18, "I"], [0.18, 0.38, "want"], [0.38, 0.68, "you"], [0.68, 1.0, "to"], [1.0, 1.3, "Durdona"], [1.3, 1.54, "love"], [1.54, 3.32, "me,"], [3.34, 3.66, "Durdona"], [3.66, 4.48, "love"], [4.48, 6.3, "me,"], [6.36, 6.68, "Durdona"], [6.68, 7.4, "love"], [7.4, 9.38, "me,"], [9.38, 9.7, "Durdona"], [9.7, 10.36, "love"], [10.36, 11.8, "me"]];                     // [start, end, word] from the song clip
+const LINES=[[0, 6], [7, 9], [10, 12], [13, 15]];          // word index ranges per line
+const lyrEl=document.getElementById('lyr'); let lyrLast='';
+function lyricsAt(t){
+  const rows=[];
+  LINES.forEach(([a,b],li)=>{
+    if(t<LW[a][0])return;
+    let txt='',done=true;
+    for(let i=a;i<=b;i++){
+      const [s0,e0,w]=LW[i]; if(t<s0){done=false;break}
+      const k=clamp((t-s0)/Math.min(.32,Math.max(.12,e0-s0)));
+      const n=Math.ceil(w.length*k); txt+=(i>a?' ':'')+w.slice(0,n); if(n<w.length){done=false;break}
+    }
+    const active=!done||t<LW[b][1]+.15&&li===LINES.findIndex(([x,y])=>t<LW[y][1]+.15);
+    rows.push({txt,cur:!done||(li===LINES.length-1?t<LW[b][1]+.5:false),act:active});
+  });
+  const last=rows.length-1;
+  const fade=t>13.4?clamp(1-(t-13.4)/.9):1;
+  const html=rows.map((r,i)=>'<div class="'+(i===last?'cur':'')+'">'+r.txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+(i===last?'<i></i>':'')+'</div>').join('');
+  const key=html+fade.toFixed(2); if(key!==lyrLast){lyrLast=key;lyrEl.innerHTML=html;lyrEl.style.opacity=fade}
+}
+
+/* ---------- music ---------- */
+// If love-me.mp3 sits next to this page it is used; otherwise an original music-box tune (15 s phrase, repeating) is synthesised.
+const sndBtn=document.getElementById('snd');
+let actx=null, musicOn=false, nextLoopAt=0, usingFile=false;
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+const CHORDS=[[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]];            // Am F C G
+const MELODY=[76,0,72,0,74,76,0,0, 77,0,76,0,72,0,69,0, 72,0,76,0,79,0,76,0, 74,0,71,0,74,0,67,0];
+function bell(f,t,len,vol){
+  const o=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain();
+  o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2.01;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+  o.connect(g);o2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05);
+}
+let master;
+function scheduleLoop(t0){
+  const beat=DUR/16, eighth=beat/2;
+  for(let i=0;i<32;i++){
+    const chord=CHORDS[Math.floor(i/8)], t=t0+i*eighth;
+    bell(NOTE(chord[[0,1,2,3,2,1,3,2][i%8]]+12),t,1.6,.09);                       // arpeggio
+    if(i%8===0) bell(NOTE(chord[0]-12),t,3.4,.12);                                   // bass
+    if(MELODY[i]) bell(NOTE(MELODY[i]),t,2.2,.13);                                   // tune
+  }
+}
+function musicTick(){
+  if(!musicOn||usingFile)return;
+  const now=actx.currentTime;
+  while(nextLoopAt<now+3){scheduleLoop(Math.max(nextLoopAt,now+.05));nextLoopAt+=DUR}
+}
+let songBuf=null, songSrc=null, songT0=0;
+function playSong(){                                   // starts the clip at the same moment as the picture
+  const off=((performance.now()-start)/1000)%DUR;
+  songSrc=actx.createBufferSource();songSrc.buffer=songBuf;songSrc.loop=true;songSrc.loopStart=0;songSrc.loopEnd=Math.min(DUR,songBuf.duration);
+  songSrc.connect(actx.destination);songSrc.start(0,off);songT0=actx.currentTime-off;
+}
+async function startMusic(){
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  actx.resume().catch(()=>{});            // may stay suspended until the first tap; resync below fixes the timing then
+  try{
+    if(!songBuf){const r=await fetch('love-me.mp3');if(!r.ok)throw 0;songBuf=await actx.decodeAudioData(await r.arrayBuffer())}
+    playSong();usingFile=true;return true;
+  }catch(e){usingFile=false}
+  master=master||(()=>{const g=actx.createGain();g.gain.value=.9;const d=actx.createDelay();d.delayTime.value=.28;
+    const fb=actx.createGain();fb.gain.value=.3;g.connect(actx.destination);g.connect(d);d.connect(fb);fb.connect(d);d.connect(actx.destination);return g})();
+  scheduleLoop(actx.currentTime+.05);                       // fallback: original tune, repeating every 15 s
+  nextLoopAt=actx.currentTime+.05+DUR;
+  return true;
+}
+setInterval(musicTick,1000);
+let userOff=false;
+function musicUI(){
+  const running=musicOn&&actx&&actx.state==='running';
+  sndBtn.classList.toggle('on',!!running);
+  sndBtn.textContent=running?'♪ Yoqilgan':'♪ Musiqa';
+}
+async function turnOn(){
+  if(musicOn)return; musicOn=true;
+  try{await startMusic()}catch(e){musicOn=false}
+  musicUI();
+}
+function turnOff(){
+  musicOn=false; if(songSrc){try{songSrc.stop()}catch(e){}songSrc=null}
+  if(actx&&!usingFile)actx.suspend().catch(()=>{}); musicUI();
+}
+sndBtn.addEventListener('click',e=>{e.stopPropagation();if(musicOn&&actx&&actx.state==='running'){userOff=true;turnOff()}else{userOff=false;turnOn()}});
+// browsers keep sound locked until the first touch/click/key: the first one anywhere unlocks it
+const UNLOCK=['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','keydown','click','wheel'];   // any first touch/click/key starts the song (iOS needs touchend)
+function unlock(e){
+  if(e.target===sndBtn)return;
+  if(userOff)return;
+  if(!musicOn)turnOn();
+  else if(actx&&actx.state!=='running'){lastSync=0;actx.resume().then(musicUI).catch(()=>{})}
+  if(actx&&actx.state==='running')UNLOCK.forEach(n=>removeEventListener(n,unlock,true));
+}
+UNLOCK.forEach(n=>addEventListener(n,unlock,{capture:true,passive:true}));
+
+/* ---------- loop ---------- */
+resize();
+let start=performance.now();
+let frozen=false,lastSync=0;
+const nmEl=document.getElementById('nm');
+function nameAt(T){const tt=T%DUR,o=sstep(4.2,5.6,tt)*(1-sstep(12.6,14,tt));nmEl.style.opacity=o.toFixed(2)}   // the name fades in once the bouquet is complete
+let ema=0,nfr=0;
+function loop(now){
+  if(frozen)return requestAnimationFrame(loop);
+  const T=(now-start)/1000;
+  const f0=performance.now();
+  frameAt(T);lyricsAt(T%DUR);
+  nameAt(T);
+  { const dt=performance.now()-f0; ema=ema?ema*.93+dt*.07:dt; if(++nfr%40===0&&T>6&&ema>34&&LOD<4)LOD++; }   // too slow: thin the cloud (never thickens again, so no flicker)
+  if(musicOn&&usingFile&&songSrc&&now-lastSync>2000){
+    lastSync=now;const aud=(actx.currentTime-songT0)%DUR,want=T%DUR,d=aud-want;       // keep picture and song on the same beat
+    if(Math.abs(d)>.3&&Math.abs(d)<DUR-.3){try{songSrc.stop()}catch(e){}playSong()}
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- real petal textures: lily / rose close-ups cut from the reference video, wrapped onto each flower ---------- */
+function blurTex(d,w,h,R){                       // soften the video's own mosaic cells (box blur, 2 passes)
+  let A=Float32Array.from(d),B=new Float32Array(d.length);
+  for(let p=0;p<2;p++){
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){for(let k=0;k<3;k++){let a=0,n=0;for(let i=-R;i<=R;i++){const xx=x+i;if(xx>=0&&xx<w){a+=A[(y*w+xx)*4+k];n++}}B[(y*w+x)*4+k]=a/n}}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){for(let k=0;k<3;k++){let a=0,n=0;for(let i=-R;i<=R;i++){const yy=y+i;if(yy>=0&&yy<h){a+=B[(yy*w+x)*4+k];n++}}A[(y*w+x)*4+k]=a/n}}
+  }
+  return A;
+}
+async function applyTextures(){
+  const names=['tex/lily1.jpg','tex/lily2.jpg','tex/rose1.png','tex/rose3.png','tex/rose2.png','tex/rose4.png'];
+  const TX=await Promise.all(names.map(n=>new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);res({w:c.width,h:c.height,d:blurTex(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,3)})};im.onerror=()=>res(null);im.src=n})));
+  const LC=[[300,290],[280,290]], RC=[[150,150],[130,130],[120,105],[140,110]], PHI0=-1.75;
+  for(let i=0;i<P.x.length;i++){
+    const k=P.tk[i]; if(!k||!TX[k-1])continue;
+    const T=TX[k-1]; let px,py;
+    if(k<=2){const c=LC[k-1],ph=PHI0+P.tv[i],rr=P.tu[i]*238; px=c[0]+rr*Math.cos(ph); py=c[1]+rr*Math.sin(ph)}
+    else{const c=RC[k-3],rr=P.tu[i]*68; px=c[0]+rr*Math.cos(P.tv[i]); py=c[1]+rr*Math.sin(P.tv[i])}
+    px=Math.round(px);py=Math.round(py); if(px<0||py<0||px>=T.w||py>=T.h)continue;
+    const o=(py*T.w+px)*4, r=T.d[o],g=T.d[o+1],b=T.d[o+2], mx=Math.max(r,g,b);
+    if(mx<55)continue;                                   // gap / shadow
+    if(k<=2){ if(b<g*.9&&mx<200)continue; }              // lily: skip green/brown neighbours, keep magenta + white edges
+    else{ if(b>g*1.25)continue; }                        // rose: skip pink lily pixels that overlap the crop
+    const j=(1+(Math.random()-.5)*.04)*(k<=2?1.12:1.1), a=k<=2?1:.3, S=k<=2?1.45:1.1, lm=.3*r+.59*g+.11*b;
+    const rr2=lm+(r-lm)*S, gg2=lm+(g-lm)*S, bb2=lm+(b-lm)*S;
+    P.r[i]=clamp(rr2*j*a+P.r[i]*(1-a),0,255);P.g[i]=clamp(gg2*j*a+P.g[i]*(1-a),0,255);P.b[i]=clamp(bb2*j*a+P.b[i]*(1-a),0,255);
+  }
+}
+const ready=(/[?&]photo=1/.test(location.search)?buildPhoto():!/[?&]proc=1/.test(location.search)?applyTextures():Promise.resolve()).catch(()=>{ /* no photo: keep the procedural bouquet */ }).then(()=>{
+  start=performance.now(); requestAnimationFrame(loop);
+  turnOn().then(()=>{if(actx)actx.addEventListener('statechange',()=>{lastSync=0;musicUI()})});
+});
+window.__ready=ready;
+window.__setT=T=>{frozen=true;frameAt(T);lyricsAt(T%DUR);nameAt(T)};   // for screenshots
+</script>
+</body>
+</html>
