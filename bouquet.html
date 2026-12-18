@@ -368,11 +368,14 @@ function frameAt(T){
   let bx,by,bz,heading,BSZ=1.0;
   if(photoMode){const OM=TAU/(DUR*.5), ph=t*OM+1;bx=Math.cos(ph)*1.2;bz=Math.sin(ph)*2.0;by=.85+.35*Math.sin(t*1.7)+.2*sstep(0,3,t);heading=Math.atan2(-Math.sin(ph),Math.cos(ph))}
   else{const p0=flyAt(t),p1=flyAt(t+.05);BSZ=p0[3];bx=p0[0];by=p0[1];bz=-(.7+p0[2]*.8);heading=clamp((p1[0]-p0[0])*10,-.7,.7)+.15*Math.sin(t*1.3)}
-  const flap=Math.sin(t*16)*(.9+.35*pulse)+.2, ba=1, ch=Math.cos(heading), sh=Math.sin(heading);
+  // real wing-beat: ~4.5 beats/s, strong downstroke, wing tips lag behind the root, hind wings trail the fore wings, body bobs with each beat
+  const WBH=t>2.3&&t<4.8?3.4:4.8, wph=t*TAU*WBH, ba=1, ch=Math.cos(heading), sh=Math.sin(heading), amp=1+.25*pulse;
+  const bob=.045*Math.sin(wph-.5);
   for(const w of BF){
-    const ang=w.s*flap, lx=w.x*Math.cos(ang), ly=Math.abs(w.x)*Math.sin(ang)*w.s*w.s*.9;
+    const lag=.7*Math.abs(w.x)/.47+(w.z<0?.35:0), q=wph-lag;
+    const fl=(.38+.92*Math.sin(q)-.14*Math.sin(2*q))*amp, ang=w.s*fl, lx=w.x*Math.cos(ang), ly=Math.abs(w.x)*Math.sin(ang)*w.s*w.s*.9;
     const BS=BSZ, k=1-ba, x0=lx*BS, z0=w.z*BS;
-    const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+ly*BS+(w.y||0)*BS+w.oy*k;
+    const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+bob*BS+ly*BS+(w.y||0)*BS+w.oy*k;
     const p=proj(x,y,z), f=.3+.7*ba;
     plot(p[0],p[1],p[2],w.c[0]*f,w.c[1]*f,w.c[2]*f,sz+1);
   }
