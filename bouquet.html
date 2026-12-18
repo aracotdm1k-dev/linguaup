@@ -55,10 +55,10 @@ function add(p,c,kind=0,sparkle=0){
 const PD=[196,120,134], PL=[236,170,182];
 for(let i=0;i<36000;i++){
   const q=Math.pow(rnd(),.8), a=rnd()*TAU;
-  const y=-2.1+q*2.15;
+  const y=-2.1+q*2.15+sstep(.85,1,q)*(.07*Math.sin(a*3+1)+.045*Math.sin(a*7));
   const wedge=Math.abs(((a/TAU*5+q*.6)%1)*2-1);
   const fold=Math.sin(a*5+q*1.4)*.5+.5;
-  const r=(0.07+q*.98)*(1+.05*fold)+.02*wedge;
+  const r=(0.07+q*.98)*(1+.05*fold+.03*Math.sin(a*4+q*3))+.02*wedge;
   const tone=.45+.35*fold+.2*q;
   let c=mix(PD,PL,clamp(tone));
   const crease=Math.abs(Math.sin(a*7+q*2.4));
@@ -83,7 +83,8 @@ for(let s=-1;s<=1;s+=2)for(let i=0;i<900;i++){
 
 /* ---------- flowers ---------- */
 function rose(axis,size,tint){
-  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.0);
+  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*(1.0+(rnd()-.5)*.16));
+  org[1]=DOME[1]+(org[1]-DOME[1])*.9;
   const PAL=[[[132,60,74],[226,156,156]],[[150,84,84],[240,186,170]],[[120,70,92],[214,150,176]],[[132,106,80],[236,218,182]],[[150,120,90],[246,232,204]]];
   const pal=PAL[tint?Math.floor(rnd()*3):3+Math.floor(rnd()*2)], dark=pal[0], light=pal[1];
   const n=Math.round(17000*size*size), rot=rnd()*TAU;
@@ -102,7 +103,8 @@ function rose(axis,size,tint){
 }
 const LILY_P=[206,38,102], LILY_W=[255,232,240];
 function lily(axis,size,spin){
-  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.13);
+  const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*(1.13+(rnd()-.5)*.22));
+  org[1]=DOME[1]+(org[1]-DOME[1])*.9;
   for(let k=0;k<6;k++){
     const outer=k%2===0, base=spin+k*TAU/6, len=size*(outer?1:.93);
     for(let i=0;i<760;i++){
@@ -141,8 +143,8 @@ for(let i=0;i<4500;i++){
   add([DOME[0]+r*Math.sin(ph)*Math.cos(a),DOME[1]+r*Math.cos(ph)*.95,DOME[2]+r*Math.sin(ph)*Math.sin(a)],
       mix([20,60,40],[50,110,60],rnd()),4);
 }
-for(let k=0;k<16;k++){
-  const base=k*TAU/16+rnd()*.2, up=.45+.25*rnd(), L=.5+.2*rnd();
+for(let k=0;k<24;k++){
+  const base=k*TAU/24+rnd()*.25, up=.45+.25*rnd(), L=.5+.2*rnd();
   for(let i=0;i<1100;i++){
     const sT=Math.pow(rnd(),.9), u=rnd()*2-1, wd=Math.sin(Math.PI*Math.pow(sT,.75))*.14;
     const rad=.95+sT*L*Math.cos(up), y=.0+sT*L*Math.sin(up)-sT*sT*.35;
@@ -159,6 +161,15 @@ for(let c=0;c<42;c++){                       // baby's breath sprays between the
     add([cx+d*Math.sin(t2)*Math.cos(t1),cy2+d*Math.cos(t2),cz+d*Math.sin(t2)*Math.sin(t1)],mix([235,235,240],[255,255,255],rnd()),4);
   }
 }
+for(let b=0;b<9;b++){                           // closed lily buds poking out of the dome
+  const a=rnd()*TAU, ph=Math.acos(.35+rnd()*.55), dir=norm([Math.sin(ph)*Math.cos(a),Math.cos(ph),Math.sin(ph)*Math.sin(a)]);
+  const f=frame(dir), o=DOME.map((v,i)=>v+dir[i]*1.0), L=.2+rnd()*.1;
+  for(let i=0;i<420;i++){
+    const t=Math.pow(rnd(),.9), aa=rnd()*TAU, r=.05*Math.sin(Math.PI*Math.pow(t,.75))*(1+.12*Math.sin(aa*3));
+    const c=mix([88,140,72],[228,112,164],sstep(.35,.85,t));
+    add(toWorld(f,[r*Math.cos(aa),t*L,r*Math.sin(aa)]).map((v,j)=>v+o[j]),c,4);
+  }
+}
 const NR=46, NL=15;
 for(let i=0;i<NR;i++){
   const y=1-(i+.5)/NR*.94, r=Math.sqrt(1-y*y), a=i*GOLDEN;
@@ -172,16 +183,43 @@ const COUNT=P.x.length;
 
 /* ---------- butterfly ---------- */
 const BF=[];
-function wingShape(a){return 1-.28*Math.cos(2*a)}
-for(let side=-1;side<=1;side+=2)for(let i=0;i<2600;i++){
-  const hind=rnd()<.42, a=rnd()*Math.PI*.75+(hind?Math.PI*.1:-.15), rad=Math.sqrt(rnd());
-  const L=(hind?.2:.34)*wingShape(a)*rad;
-  const x=side*(.03+Math.cos(a)*L), z=(hind?-.1:.08)+Math.sin(a)*L*(hind?-1:.9);
-  const edge=rad>.9, spot=rad>.82&&rnd()<.15;
-  const c=edge?(spot?[235,240,255]:[8,14,40]):mix([90,200,255],[10,70,215],clamp(rad*1.1));
-  BF.push({x,z,s:side,c,ox:(rnd()-.5)*3,oy:(rnd()-.5)*3,oz:(rnd()-.5)*3});
+const FORE=[[.02,.07],[.09,.17],[.2,.27],[.33,.31],[.43,.26],[.45,.13],[.38,-.01],[.2,-.07],[.04,-.05]];
+const HIND=[[.03,-.03],[.2,-.06],[.31,-.14],[.33,-.26],[.25,-.36],[.14,-.34],[.07,-.2]];
+function inPoly(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];
+  if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function edgeDist(P,x,z){let m=9;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];
+  const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)),px=a[0]+dx*t-x,pz=a[1]+dz*t-z;
+  m=Math.min(m,Math.hypot(px,pz))}return m}
+const dust=()=>({ox:(rnd()-.5)*3,oy:(rnd()-.5)*3,oz:(rnd()-.5)*3});
+for(const [poly,n] of [[FORE,4600],[HIND,3000]])for(let side=-1;side<=1;side+=2){
+  let made=0;
+  while(made<n){
+    const x=rnd()*.47, z=-.38+rnd()*.72;
+    if(!inPoly(poly,x,z))continue; made++;
+    const ed=edgeDist(poly,x,z), base=Math.hypot(x,z-.0);
+    const vein=Math.abs(Math.sin(Math.atan2(z,x+.001)*13))<.07&&base>.08;
+    let c;
+    if(ed<.028) c=(rnd()<.16&&ed>.012)?[238,244,255]:[7,10,30];                 // black margin with white dots
+    else{
+      const sh=clamp(base/.42);
+      c=mix([24,40,150],[40,175,255],sstep(.0,.55,sh));                          // violet root -> electric cyan
+      c=mix(c,[120,225,255],.35*sstep(.5,.9,sh)*(.5+.5*Math.sin(x*40+z*25)));    // iridescent shimmer
+      if(ed<.07) c=mix(c,[10,30,110],1-(ed-.028)/.042);
+      if(vein) c=mix(c,[8,20,70],.6);
+    }
+    BF.push({x:side*x,z,s:side,y:0,c,...dust()});
+  }
 }
-for(let i=0;i<160;i++)BF.push({x:0,z:-.2+i/160*.45,s:0,c:[16,16,36],ox:(rnd()-.5)*3,oy:(rnd()-.5)*3,oz:(rnd()-.5)*3});
+for(let i=0;i<260;i++){                                       // body: head, thorax, abdomen
+  const t=rnd();let z,r,c=[22,16,24];
+  if(t<.12){z=.14+rnd()*.03;r=.018}else if(t<.38){z=.06+rnd()*.07;r=.028}else{z=-.32+rnd()*.38;r=.022*(1-(.06-z)/.45*.3)}
+  const a=rnd()*TAU,rr=r*Math.sqrt(rnd());
+  BF.push({x:rr*Math.cos(a),z,s:0,y:rr*Math.sin(a)+.01,c:z>.05?[40,32,44]:[30,24,34],...dust()});
+}
+for(let sd=-1;sd<=1;sd+=2)for(let i=0;i<50;i++){               // antennae with clubbed tips
+  const t=i/49, club=t>.88;
+  BF.push({x:sd*(.012+t*.1),z:.15+t*.22,s:0,y:.02+t*.05,c:club?[60,50,60]:[28,22,30],...dust()});
+}
 
 /* ---------- renderer ---------- */
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
@@ -246,9 +284,9 @@ function frameAt(T){
   for(const w of BF){
     const ang=w.s*flap, lx=w.x*Math.cos(ang), ly=Math.abs(w.x)*Math.sin(ang)*w.s*w.s*.9;
     const BS=1.8, k=1-ba, x0=lx*BS, z0=w.z*BS;
-    const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+ly*BS+w.oy*k;
+    const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+ly*BS+(w.y||0)*BS+w.oy*k;
     const p=proj(x,y,z), f=.3+.7*ba;
-    plot(p[0],p[1],p[2],w.c[0]*f,w.c[1]*f,w.c[2]*f,Math.max(2,sz));
+    plot(p[0],p[1],p[2],w.c[0]*f,w.c[1]*f,w.c[2]*f,sz+1);
   }
   // close small gaps between points (one pass)
   const d=img.data;
