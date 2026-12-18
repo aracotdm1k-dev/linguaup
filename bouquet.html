@@ -193,10 +193,10 @@ for(let b=0;b<9;b++){                           // closed lily buds poking out o
     add(toWorld(f,[r*Math.cos(aa),t*L,r*Math.sin(aa)]).map((v,j)=>v+o[j]),c,4);
   }
 }
-const NR=46, NL=15;
+const NR=46, NL=14;
 for(let i=0;i<NR;i++){
   const y=1-(i+.5)/NR*.94, r=Math.sqrt(1-y*y), a=i*GOLDEN;
-  rose(norm([r*Math.cos(a),y,r*Math.sin(a)]),.32+.05*rnd(),i%7<4);
+  rose(norm([r*Math.cos(a),y,r*Math.sin(a)]),.34+.04*rnd(),i%7<4);
 }
 for(let i=0;i<NL;i++){
   const y=1-(i+.5)/NL*.9, r=Math.sqrt(1-y*y), a=i*GOLDEN+.9;
@@ -370,6 +370,10 @@ function frameAt(T){
     if(l+r+u+dn<3&&!(l&&r)&&!(u&&dn))continue;
     const src=l?k-1:r?k+1:u?k-W:k+W, o=k*4, q=src*4;
     d[o]=d[q];d[o+1]=d[q+1];d[o+2]=d[q+2];d[o+3]=255;zb[k]=zb[src]+.01;
+  }
+  if(!photoMode){                                   // mosaic of little tiles, like the reference clip
+    for(let y=0;y<H;y++){const row=y>>2,hy=(y&3)===0;for(let x=0;x<W;x++){const k=(y*W+x)*4;if(!d[k+3])continue;
+      const xo=(x+(row&1)*3)%6;if(hy||xo===0){d[k]*=.8;d[k+1]*=.8;d[k+2]*=.8}}}
   }
   ctx.putImageData(img,0,0);
 }
