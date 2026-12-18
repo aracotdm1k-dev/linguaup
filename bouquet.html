@@ -84,7 +84,8 @@ for(let s=-1;s<=1;s+=2)for(let i=0;i<900;i++){
 /* ---------- flowers ---------- */
 function rose(axis,size,tint){
   const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.0);
-  const dark=tint?[132,60,74]:[132,106,80], light=tint?[226,156,156]:[236,218,182];
+  const PAL=[[[132,60,74],[226,156,156]],[[150,84,84],[240,186,170]],[[120,70,92],[214,150,176]],[[132,106,80],[236,218,182]],[[150,120,90],[246,232,204]]];
+  const pal=PAL[tint?Math.floor(rnd()*3):3+Math.floor(rnd()*2)], dark=pal[0], light=pal[1];
   const n=Math.round(17000*size*size), rot=rnd()*TAU;
   for(let i=0;i<n;i++){
     const q=Math.sqrt(rnd()), ang=rnd()*TAU;
@@ -114,6 +115,8 @@ function lily(axis,size,spin){
       const edge=Math.abs(u), spot=rnd()<(.16*(1-s*.75)*sstep(.12,.3,s))*(1-edge)&&edge<.8;
       let c=mix(LILY_P,LILY_W,clamp(1.1*edge**3+.18*s*s+.5*(1-sstep(0,.28,s))));
       if(s<.22) c=mix(c,[236,240,200],1-s/.22);
+      if(s>.1&&s<.95){const vein=Math.abs(Math.sin(u*9));if(vein<.1) c=mix(c,[170,30,90],.35*(1-s));}
+      if(Math.abs(u)<.07&&s<.55) c=mix(c,[190,225,150],.5*(1-s/.55));
       if(Math.abs(u)<.1) c=mix(c,[255,235,200],.5*(1-s));   // midrib
       if(spot) c=mix([150,18,70],[110,10,52],1-s);
       add(toWorld(f,[x,y,z]).map((v,j)=>v+org[j]),c,3,.015);
@@ -144,7 +147,7 @@ for(let k=0;k<16;k++){
     const sT=Math.pow(rnd(),.9), u=rnd()*2-1, wd=Math.sin(Math.PI*Math.pow(sT,.75))*.14;
     const rad=.95+sT*L*Math.cos(up), y=.0+sT*L*Math.sin(up)-sT*sT*.35;
     const ang=base+u*wd/ (rad);
-    const mid=Math.abs(u)<.08, c=mid?[150,185,120]:mix([18,70,40],[60,125,70],clamp(.3+.5*sT+.2*rnd()));
+    const mid=Math.abs(u)<.08, side=Math.abs(Math.sin(sT*22+Math.abs(u)*7))<.12&&Math.abs(u)>.1, c=mid?[150,185,120]:side?[84,150,88]:mix([18,70,40],[60,125,70],clamp(.3+.5*sT+.2*rnd()));
     add([rad*Math.cos(ang),y,rad*Math.sin(ang)],c,4);
   }
 }
@@ -225,7 +228,7 @@ function frameAt(T){
     let r=P.r[i],g=P.g[i],b=P.b[i];
     const nxr=P.nx[i]*cy-P.nz[i]*sy, nzr=P.nx[i]*sy+P.nz[i]*cy;
     const dl=nxr*-.35+P.ny[i]*.75+nzr*-.55;
-    let sh=.58+.52*clamp(dl,-.4,1);
+    let sh=.58+.52*clamp(dl,-.4,1)+(dl>.82?(dl-.82)*1.6:0);
     if(r>250&&g>228) sh*=.55+.65*Math.abs(Math.sin(t*5+i*1.7));   // glints
     r*=sh;g*=sh;b*=sh;
     if(a<1){const f=.2+.8*a;r*=f;g*=f;b*=f}
