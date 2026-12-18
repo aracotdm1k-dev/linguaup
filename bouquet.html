@@ -241,14 +241,14 @@ function plot(x,y,z,r,g,b,sz){
     const k=py*W+px; if(z<zb[k]){zb[k]=z;const o=k*4;img.data[o]=r;img.data[o+1]=g;img.data[o+2]=b;img.data[o+3]=255}
   }
 }
-const DUR=15;   // loop length, seconds
+const DUR=15.07;   // loop length, seconds
 function frameAt(T){
   const t=T%DUR;
   img.data.fill(0);zb.fill(1e9);
   // camera: slow orbit, zoom-in toward flowers mid-clip, zoom out at end
-  const zoom=1+1.25*sstep(4.5,9,t)-1.2*sstep(11.5,14.5,t);
-  const yaw=t*.5, pitch=.14+.34*sstep(3,8,t)-.3*sstep(11.5,14.5,t)+.04*Math.sin(t*.4);
-  const focusY=-.55+1.25*sstep(4.5,9,t)-1.25*sstep(11.5,14.5,t);
+  const zoom=1+1.25*sstep(3.5,7,t)-1.2*sstep(10.5,14,t);
+  const yaw=t*.5, pitch=.14+.34*sstep(2.5,6.5,t)-.3*sstep(10.5,14,t)+.04*Math.sin(t*.4);
+  const focusY=-.55+1.25*sstep(3.5,7,t)-1.25*sstep(10.5,14,t);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const scl=Math.min(W,H*.62)*.40*zoom, cx=W/2, cyy=H/2;
   const proj=(x,y,z)=>{
@@ -259,7 +259,7 @@ function frameAt(T){
   };
   const sz=Math.max(2,Math.round(1.8*zoom));
   for(let i=0;i<COUNT;i++){
-    const a=sstep(P.t[i]*.55,P.t[i]*.55+1.2,t);       // assembly progress
+    const a=sstep(P.t[i]*.45,P.t[i]*.45+1.1,t);       // assembly progress
     let x,y,z;
     if(a>=1){x=P.x[i];y=P.y[i];z=P.z[i];}
     else{
@@ -307,7 +307,7 @@ function frameAt(T){
 /* ---------- music ---------- */
 // If love-me.mp3 sits next to this page it is used; otherwise an original music-box tune (15 s phrase, repeating) is synthesised.
 const sndBtn=document.getElementById('snd');
-let actx=null, musicOn=false, fileAudio=null, nextLoopAt=0, usingFile=false;
+let actx=null, musicOn=false, nextLoopAt=0, usingFile=false;
 const NOTE=n=>440*Math.pow(2,(n-69)/12);
 const CHORDS=[[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]];            // Am F C G
 const MELODY=[76,0,72,0,74,76,0,0, 77,0,76,0,72,0,69,0, 72,0,76,0,79,0,76,0, 74,0,71,0,74,0,67,0];
@@ -332,24 +332,31 @@ function musicTick(){
   const now=actx.currentTime;
   while(nextLoopAt<now+3){scheduleLoop(Math.max(nextLoopAt,now+.05));nextLoopAt+=DUR}
 }
+let songBuf=null, songSrc=null, songT0=0;
+function playSong(){                                   // starts the clip at the same moment as the picture
+  const off=((performance.now()-start)/1000)%DUR;
+  songSrc=actx.createBufferSource();songSrc.buffer=songBuf;songSrc.loop=true;songSrc.loopStart=0;songSrc.loopEnd=Math.min(DUR,songBuf.duration);
+  songSrc.connect(actx.destination);songSrc.start(0,off);songT0=actx.currentTime-off;
+}
 async function startMusic(){
-  try{
-    const r=await fetch('love-me.mp3',{method:'HEAD'});
-    if(r.ok){fileAudio=fileAudio||new Audio('love-me.mp3');fileAudio.loop=true;await fileAudio.play();usingFile=true;return true}
-  }catch(e){}
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   await actx.resume();
+  try{
+    if(!songBuf){const r=await fetch('love-me.mp3');if(!r.ok)throw 0;songBuf=await actx.decodeAudioData(await r.arrayBuffer())}
+    playSong();usingFile=true;return true;
+  }catch(e){usingFile=false}
   master=master||(()=>{const g=actx.createGain();g.gain.value=.9;const d=actx.createDelay();d.delayTime.value=.28;
     const fb=actx.createGain();fb.gain.value=.3;g.connect(actx.destination);g.connect(d);d.connect(fb);fb.connect(d);d.connect(actx.destination);return g})();
-  scheduleLoop(actx.currentTime+.05);                       // starts at once, then repeats every 15 s
+  scheduleLoop(actx.currentTime+.05);                       // fallback: original tune, repeating every 15 s
   nextLoopAt=actx.currentTime+.05+DUR;
-  usingFile=false;return true;
+  return true;
 }
 setInterval(musicTick,1000);
+addEventListener('pointerdown',e=>{if(!musicOn&&e.target!==sndBtn&&!window.__noAuto){sndBtn.click()}},{once:true});
 sndBtn.addEventListener('click',async()=>{
   try{
     if(musicOn){musicOn=false;sndBtn.classList.remove('on');sndBtn.textContent='♪ Musiqa';
-      if(fileAudio)fileAudio.pause(); if(actx)actx.suspend(); return}
+      if(songSrc){try{songSrc.stop()}catch(e){}songSrc=null} if(actx&&!usingFile)actx.suspend(); return}
     musicOn=true;sndBtn.classList.add('on');sndBtn.textContent='♪ Yoqilgan';
     if(actx&&!usingFile)await actx.resume();
     const ok=await startMusic(); if(!ok)throw 0;
@@ -359,11 +366,15 @@ sndBtn.addEventListener('click',async()=>{
 /* ---------- loop ---------- */
 resize();
 const start=performance.now();
-let frozen=false;
+let frozen=false,lastSync=0;
 function loop(now){
   if(frozen)return requestAnimationFrame(loop);
   const T=(now-start)/1000;
   frameAt(T);
+  if(musicOn&&usingFile&&songSrc&&now-lastSync>2000){
+    lastSync=now;const aud=(actx.currentTime-songT0)%DUR,want=T%DUR,d=aud-want;       // keep picture and song on the same beat
+    if(Math.abs(d)>.3&&Math.abs(d)<DUR-.3){try{songSrc.stop()}catch(e){}playSong()}
+  }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
