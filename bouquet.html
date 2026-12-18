@@ -231,7 +231,7 @@ function frameAt(T){
     // gentle sway for petals
     if(P.kind[i]>=2){const k=Math.sin(t*1.6+P.x[i]*3+P.z[i]*2)*.006;x+=k;z+=k}
     const p=proj(x,y,z);
-    plot(p[0],p[1],p[2],Math.min(255,r),Math.min(255,g),Math.min(255,b),P.kind[i]===1?sz+1:sz);
+    plot(p[0],p[1],p[2],Math.min(255,r),Math.min(255,g),Math.min(255,b),P.kind[i]===1?sz+2:sz);
   }
   // butterfly: forms from dust, then circles the bouquet
   const OM=TAU/(DUR*.5), ph=t*OM+1;
