@@ -203,8 +203,8 @@ async function buildPhoto(){
   // blur (3 box passes each way, radius 3 ~ gaussian) so the photo's own mosaic cells vanish and it reads as a smooth photograph
   let D=new Float32Array(D0.length), T=new Float32Array(D0.length);
   for(let i=0;i<D0.length;i++)D[i]=D0[i];
-  const RAD=3;
-  for(let pass=0;pass<3;pass++){
+  const RAD=1;
+  for(let pass=0;pass<1;pass++){
     for(let y=0;y<ch;y++)for(let k=0;k<3;k++){let a=0,n=0;for(let x=0;x<=RAD&&x<cw;x++){a+=D[(y*cw+x)*4+k];n++}
       for(let x=0;x<cw;x++){T[(y*cw+x)*4+k]=a/n;const add=x+RAD+1,rem=x-RAD;if(add<cw){a+=D[(y*cw+add)*4+k];n++}if(rem>=0){a-=D[(y*cw+rem)*4+k];n--}}}
     for(let x=0;x<cw;x++)for(let k=0;k<3;k++){let a=0,n=0;for(let y=0;y<=RAD&&y<ch;y++){a+=T[(y*cw+x)*4+k];n++}
@@ -226,12 +226,12 @@ async function buildPhoto(){
     if(L[y]<0||R[y]-L[y]<8)continue; const c=(Ld[y]+Rd[y])/2, rr=Math.max(2,(Rd[y]-Ld[y])/2);
     for(let x=Math.ceil(L[y]);x<=R[y];x+=2){
       const dx=x-c, zf=Math.sqrt(Math.max(0,rr*rr-dx*dx)), o=(y*cw+x)*4;
-      const n=norm([dx/rr,.22,zf/rr]);
-      add([(x-cx0)*sc,1.1-(y-top)*sc,zf*sc],[D[o],D[o+1],D[o+2]],0,0,n);
+      const n=norm([dx/rr,.22,-zf/rr]);
+      add([(x-cx0)*sc,1.1-(y-top)*sc,-zf*sc],[D[o],D[o+1],D[o+2]],0,0,n);
     }
     if((y-top)%4===0)for(let x=Math.ceil(L[y]);x<=R[y];x+=4){       // far side, mirrored colours, so the sides close up
       const dx=x-c, zf=Math.sqrt(Math.max(0,rr*rr-dx*dx)), mx=Math.min(cw-1,Math.max(0,Math.round(2*c-x))), o=(y*cw+mx)*4;
-      add([(x-cx0)*sc,1.1-(y-top)*sc,-zf*sc],[D[o]*.7,D[o+1]*.7,D[o+2]*.7],0,0,norm([dx/rr,.22,-zf/rr]));
+      add([(x-cx0)*sc,1.1-(y-top)*sc,zf*sc],[D[o]*.7,D[o+1]*.7,D[o+2]*.7],0,0,norm([dx/rr,.22,zf/rr]));
     }
   }
   photoMode=true; COUNT=P.x.length;
@@ -302,11 +302,11 @@ function frameAt(T){
   // camera: slow orbit, zoom-in toward flowers mid-clip, zoom out at end
   const zoom=window.__flat?1:1+(photoMode?.45:1.25)*sstep(3.5,7,t)-(photoMode?.45:1.2)*sstep(10.5,14,t);
   const FLAT=window.__flat;
-  const yaw=FLAT?0:photoMode?.32*Math.sin(t*TAU/DUR):t*.5;                   // photo: gentle sway so the loop is seamless
+  const yaw=FLAT?0:photoMode?.22*Math.sin(t*TAU/DUR):t*.5;                   // photo: gentle sway so the loop is seamless
   const pitch=FLAT?0:photoMode?.04+.1*sstep(2.5,6.5,t)-.1*sstep(10.5,14,t):.14+.34*sstep(2.5,6.5,t)-.3*sstep(10.5,14,t)+.04*Math.sin(t*.4);
   const focusY=photoMode?-.62+.95*sstep(3.5,7,t)-.95*sstep(10.5,14,t):-.55+1.25*sstep(3.5,7,t)-1.25*sstep(10.5,14,t);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const scl=Math.min(W,H*.62)*.40*zoom*(1+.02*pulse), cx=W/2, cyy=H/2;
+  const scl=Math.min(W,H*.62)*(photoMode?.34:.40)*zoom*(1+.02*pulse), cx=W/2, cyy=H/2;
   const proj=(x,y,z)=>{
     let X=x*cy-z*sy, Z=x*sy+z*cy, Y=y-focusY;
     const Y2=Y*cp+Z*sp, Z2=-Y*sp+Z*cp;
@@ -474,7 +474,7 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-const ready=(/[?&]photo=1/.test(location.search)?buildPhoto():Promise.resolve()).catch(()=>{ /* no photo: keep the procedural bouquet */ }).then(()=>{
+const ready=(!/[?&]proc=1/.test(location.search)?buildPhoto():Promise.resolve()).catch(()=>{ /* no photo: keep the procedural bouquet */ }).then(()=>{
   start=performance.now(); requestAnimationFrame(loop);
   turnOn().then(()=>{if(actx)actx.addEventListener('statechange',()=>{lastSync=0;musicUI()})});
 });
