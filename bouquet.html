@@ -8,16 +8,25 @@
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden}
   #wrap{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+  #lyr{flex:0 0 19%;padding:12px 22px 0;color:#d8d8d8;font:15px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:hidden;position:relative}
+  #lyr .cur{color:#ff8fb8}
+  #lyr i{display:inline-block;width:.55em;height:1.05em;background:#fff;vertical-align:-.15em;margin-left:1px;animation:blk 1s steps(1) infinite}
+  @keyframes blk{50%{opacity:0}}
   #snd{position:fixed;top:14px;right:14px;z-index:5;border:1px solid #ffffff55;background:#00000066;color:#fff;
        font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:22px;cursor:pointer;backdrop-filter:blur(6px)}
   #snd.on{background:#d9467a99}
   canvas{flex:1 1 auto;min-height:0;width:100%;display:block;image-rendering:pixelated}
+  #hint{position:fixed;left:50%;bottom:2.5%;transform:translateX(-50%);z-index:5;display:none;color:#fff;font:600 15px system-ui,sans-serif;
+        padding:11px 18px;border-radius:24px;background:#d9467acc;box-shadow:0 0 0 0 #d9467a99;animation:pulseh 1.6s infinite;pointer-events:none;white-space:nowrap}
+  @keyframes pulseh{0%{box-shadow:0 0 0 0 #d9467a99}70%{box-shadow:0 0 0 16px #d9467a00}100%{box-shadow:0 0 0 0 #d9467a00}}
 </style>
 </head>
 <body>
 <button id="snd" type="button">♪ Musiqa</button>
+<div id="hint">♪ Qo'shiq uchun ekranga teging</div>
 <div id="wrap">
   <canvas id="c"></canvas>
+  <div id="lyr"></div>
 </div>
 <script>
 "use strict";
@@ -307,9 +316,32 @@ function frameAt(T){
   ctx.putImageData(img,0,0);
 }
 
+/* ---------- lyrics, typed like the code in the original clip ---------- */
+const LW=[[0.0, 0.18, "I"], [0.18, 0.38, "want"], [0.38, 0.68, "you"], [0.68, 1.0, "to"], [1.0, 1.54, "love"], [1.54, 3.32, "me,"], [3.34, 4.48, "love"], [4.48, 6.3, "me,"], [6.36, 7.4, "love"], [7.4, 9.38, "me,"], [9.38, 10.36, "love"], [10.36, 11.8, "me"]];                     // [start, end, word] from the song clip
+const LINES=[[0,5],[6,7],[8,9],[10,11]];          // word index ranges per line
+const lyrEl=document.getElementById('lyr'); let lyrLast='';
+function lyricsAt(t){
+  const rows=[];
+  LINES.forEach(([a,b],li)=>{
+    if(t<LW[a][0])return;
+    let txt='',done=true;
+    for(let i=a;i<=b;i++){
+      const [s0,e0,w]=LW[i]; if(t<s0){done=false;break}
+      const k=clamp((t-s0)/Math.min(.32,Math.max(.12,e0-s0)));
+      const n=Math.ceil(w.length*k); txt+=(i>a?' ':'')+w.slice(0,n); if(n<w.length){done=false;break}
+    }
+    const active=!done||t<LW[b][1]+.15&&li===LINES.findIndex(([x,y])=>t<LW[y][1]+.15);
+    rows.push({txt,cur:!done||(li===LINES.length-1?t<LW[b][1]+.5:false),act:active});
+  });
+  const last=rows.length-1;
+  const fade=t>13.4?clamp(1-(t-13.4)/.9):1;
+  const html=rows.map((r,i)=>'<div class="'+(i===last?'cur':'')+'">'+r.txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+(i===last?'<i></i>':'')+'</div>').join('');
+  const key=html+fade.toFixed(2); if(key!==lyrLast){lyrLast=key;lyrEl.innerHTML=html;lyrEl.style.opacity=fade}
+}
+
 /* ---------- music ---------- */
 // If love-me.mp3 sits next to this page it is used; otherwise an original music-box tune (15 s phrase, repeating) is synthesised.
-const sndBtn=document.getElementById('snd');
+const sndBtn=document.getElementById('snd'), hint=document.getElementById('hint');
 let actx=null, musicOn=false, nextLoopAt=0, usingFile=false;
 const NOTE=n=>440*Math.pow(2,(n-69)/12);
 const CHORDS=[[57,60,64,69],[53,57,60,65],[48,52,55,60],[55,59,62,67]];            // Am F C G
@@ -343,7 +375,7 @@ function playSong(){                                   // starts the clip at the
 }
 async function startMusic(){
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-  await actx.resume();
+  actx.resume().catch(()=>{});            // may stay suspended until the first tap; resync below fixes the timing then
   try{
     if(!songBuf){const r=await fetch('love-me.mp3');if(!r.ok)throw 0;songBuf=await actx.decodeAudioData(await r.arrayBuffer())}
     playSong();usingFile=true;return true;
@@ -355,16 +387,33 @@ async function startMusic(){
   return true;
 }
 setInterval(musicTick,1000);
-addEventListener('pointerdown',e=>{if(!musicOn&&e.target!==sndBtn&&!window.__noAuto){sndBtn.click()}},{once:true});
-sndBtn.addEventListener('click',async()=>{
-  try{
-    if(musicOn){musicOn=false;sndBtn.classList.remove('on');sndBtn.textContent='♪ Musiqa';
-      if(songSrc){try{songSrc.stop()}catch(e){}songSrc=null} if(actx&&!usingFile)actx.suspend(); return}
-    musicOn=true;sndBtn.classList.add('on');sndBtn.textContent='♪ Yoqilgan';
-    if(actx&&!usingFile)await actx.resume();
-    const ok=await startMusic(); if(!ok)throw 0;
-  }catch(e){musicOn=false;sndBtn.classList.remove('on');sndBtn.textContent='♪ Musiqa'}
-});
+let userOff=false;
+function musicUI(){
+  const running=musicOn&&actx&&actx.state==='running';
+  sndBtn.classList.toggle('on',!!running);
+  sndBtn.textContent=running?'♪ Yoqilgan':'♪ Musiqa';
+  hint.style.display=(musicOn&&!running)?'block':'none';
+}
+async function turnOn(){
+  if(musicOn)return; musicOn=true;
+  try{await startMusic()}catch(e){musicOn=false}
+  musicUI();
+}
+function turnOff(){
+  musicOn=false; if(songSrc){try{songSrc.stop()}catch(e){}songSrc=null}
+  if(actx&&!usingFile)actx.suspend().catch(()=>{}); musicUI();
+}
+sndBtn.addEventListener('click',e=>{e.stopPropagation();if(musicOn&&actx&&actx.state==='running'){userOff=true;turnOff()}else{userOff=false;turnOn()}});
+// browsers keep sound locked until the first touch/click/key: the first one anywhere unlocks it
+const UNLOCK=['pointerdown','touchstart','keydown','click','wheel'];
+function unlock(e){
+  if(e.target===sndBtn)return;
+  if(userOff)return;
+  if(!musicOn)turnOn();
+  else if(actx&&actx.state!=='running'){lastSync=0;actx.resume().then(musicUI).catch(()=>{})}
+  if(actx&&actx.state==='running')UNLOCK.forEach(n=>removeEventListener(n,unlock,true));
+}
+UNLOCK.forEach(n=>addEventListener(n,unlock,{capture:true,passive:true}));
 
 /* ---------- loop ---------- */
 resize();
@@ -373,7 +422,7 @@ let frozen=false,lastSync=0;
 function loop(now){
   if(frozen)return requestAnimationFrame(loop);
   const T=(now-start)/1000;
-  frameAt(T);
+  frameAt(T);lyricsAt(T%DUR);
   if(musicOn&&usingFile&&songSrc&&now-lastSync>2000){
     lastSync=now;const aud=(actx.currentTime-songT0)%DUR,want=T%DUR,d=aud-want;       // keep picture and song on the same beat
     if(Math.abs(d)>.3&&Math.abs(d)<DUR-.3){try{songSrc.stop()}catch(e){}playSong()}
@@ -381,7 +430,8 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.__setT=T=>{frozen=true;frameAt(T)};   // for screenshots
+turnOn().then(()=>{if(actx)actx.addEventListener('statechange',()=>{lastSync=0;musicUI()})});
+window.__setT=T=>{frozen=true;frameAt(T);lyricsAt(T%DUR)};   // for screenshots
 </script>
 </body>
 </html>
