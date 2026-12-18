@@ -50,18 +50,18 @@ const toWorld=(f,l)=>[f.x[0]*l[0]+f.y[0]*l[1]+f.z[0]*l[2],
 /* ---------- point store ---------- */
 const DOME=[0,0.05,0];
 const P={x:[],y:[],z:[],r:[],g:[],b:[],t:[],sx:[],sy:[],sz:[],kind:[],nx:[],ny:[],nz:[]};
-function add(p,c,kind=0,sparkle=0){
+function add(p,c,kind=0,sparkle=0,nrm=null){
   if(sparkle&&rnd()<sparkle) c=[255,230,240];
   const j=1+(rnd()-.5)*.12;
   P.x.push(p[0]);P.y.push(p[1]);P.z.push(p[2]);
   P.r.push(clamp(c[0]*j,0,255));P.g.push(clamp(c[1]*j,0,255));P.b.push(clamp(c[2]*j,0,255));
   P.kind.push(kind);
-  { let n=kind===1?[p[0],.25,p[2]]:[p[0]-DOME[0],p[1]-DOME[1],p[2]-DOME[2]];
+  { let n=nrm||(kind===1?[p[0],.25,p[2]]:[p[0]-DOME[0],p[1]-DOME[1],p[2]-DOME[2]]);
     n=norm(n); P.nx.push(n[0]);P.ny.push(n[1]);P.nz.push(n[2]); }
   // scattered "dust" start + build delay (bottom-up)
   const a=rnd()*TAU,d=.8+rnd()*1.8;
   P.sx.push(Math.cos(a)*d);P.sy.push(p[1]+(rnd()-.5)*2);P.sz.push(Math.sin(a)*d);
-  P.t.push(clamp((p[1]+2.1)/3.4)*2.4+rnd()*.9);
+  P.t.push(clamp((p[1]+2.4)/3.5)*2.4+rnd()*.9);
 }
 
 /* ---------- wrapping paper ---------- */
@@ -192,7 +192,50 @@ for(let i=0;i<NL;i++){
   const y=1-(i+.5)/NL*.9, r=Math.sqrt(1-y*y), a=i*GOLDEN+.9;
   lily(norm([r*Math.cos(a),y,r*Math.sin(a)]),.44,i*1.3);
 }
-const COUNT=P.x.length;
+let COUNT=P.x.length, photoMode=false;
+
+/* ---------- real-photo mode: colours come from the photograph, depth from its silhouette ---------- */
+async function buildPhoto(){
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='bouquet-photo.png'});
+  const cw=img.naturalWidth, ch=img.naturalHeight, cv2=document.createElement('canvas'); cv2.width=cw; cv2.height=ch;
+  const c2=cv2.getContext('2d',{willReadFrequently:true}); c2.drawImage(img,0,0);
+  const D0=c2.getImageData(0,0,cw,ch).data, lum=(x,y)=>{const o=(y*cw+x)*4;return Math.max(D0[o],D0[o+1],D0[o+2])};
+  // blur (3 box passes each way, radius 3 ~ gaussian) so the photo's own mosaic cells vanish and it reads as a smooth photograph
+  let D=new Float32Array(D0.length), T=new Float32Array(D0.length);
+  for(let i=0;i<D0.length;i++)D[i]=D0[i];
+  const RAD=3;
+  for(let pass=0;pass<3;pass++){
+    for(let y=0;y<ch;y++)for(let k=0;k<3;k++){let a=0,n=0;for(let x=0;x<=RAD&&x<cw;x++){a+=D[(y*cw+x)*4+k];n++}
+      for(let x=0;x<cw;x++){T[(y*cw+x)*4+k]=a/n;const add=x+RAD+1,rem=x-RAD;if(add<cw){a+=D[(y*cw+add)*4+k];n++}if(rem>=0){a-=D[(y*cw+rem)*4+k];n--}}}
+    for(let x=0;x<cw;x++)for(let k=0;k<3;k++){let a=0,n=0;for(let y=0;y<=RAD&&y<ch;y++){a+=T[(y*cw+x)*4+k];n++}
+      for(let y=0;y<ch;y++){D[(y*cw+x)*4+k]=a/n;const add=y+RAD+1,rem=y-RAD;if(add<ch){a+=T[(add*cw+x)*4+k];n++}if(rem>=0){a-=T[(rem*cw+x)*4+k];n--}}}
+  }
+  let L=new Float32Array(ch).fill(-1), R=new Float32Array(ch).fill(-1);
+  for(let y=0;y<ch;y++){
+    for(let x=0;x<cw;x++)if(lum(x,y)>40){L[y]=x;break}
+    if(L[y]<0)continue; for(let x=cw-1;x>=0;x--)if(lum(x,y)>40){R[y]=x;break}
+  }
+  const sm=(a,K=6)=>{const o=a.slice();for(let y=0;y<ch;y++){if(a[y]<0)continue;let s0=0,n=0;for(let k=-K;k<=K;k++){const v=a[y+k];if(y+k>=0&&y+k<ch&&v>=0){s0+=v;n++}}o[y]=s0/n}return o};
+  const Ld=sm(L,36), Rd=sm(R,36);     // very smooth profile used only for depth, so rows do not jump in z
+  L=sm(L); R=sm(R);
+  let top=0,bot=ch-1; while(top<ch&&(L[top]<0||R[top]-L[top]<60))top++; while(bot>0&&L[bot]<0)bot--;
+  const sc=3.5/(bot-top);
+  let cx0=0,cn=0; for(let y=top;y<=bot;y++)if(L[y]>=0){cx0+=(L[y]+R[y])/2;cn++} cx0/=cn;      // one fixed axis for the whole bouquet
+  P.x.length=0; for(const k in P) P[k].length=0;
+  for(let y=top;y<=bot;y+=2){
+    if(L[y]<0||R[y]-L[y]<8)continue; const c=(Ld[y]+Rd[y])/2, rr=Math.max(2,(Rd[y]-Ld[y])/2);
+    for(let x=Math.ceil(L[y]);x<=R[y];x+=2){
+      const dx=x-c, zf=Math.sqrt(Math.max(0,rr*rr-dx*dx)), o=(y*cw+x)*4;
+      const n=norm([dx/rr,.22,zf/rr]);
+      add([(x-cx0)*sc,1.1-(y-top)*sc,zf*sc],[D[o],D[o+1],D[o+2]],0,0,n);
+    }
+    if((y-top)%4===0)for(let x=Math.ceil(L[y]);x<=R[y];x+=4){       // far side, mirrored colours, so the sides close up
+      const dx=x-c, zf=Math.sqrt(Math.max(0,rr*rr-dx*dx)), mx=Math.min(cw-1,Math.max(0,Math.round(2*c-x))), o=(y*cw+mx)*4;
+      add([(x-cx0)*sc,1.1-(y-top)*sc,-zf*sc],[D[o]*.7,D[o+1]*.7,D[o+2]*.7],0,0,norm([dx/rr,.22,-zf/rr]));
+    }
+  }
+  photoMode=true; COUNT=P.x.length;
+}
 
 /* ---------- butterfly ---------- */
 const BF=[];
@@ -257,9 +300,11 @@ function frameAt(T){
   const t=T%DUR, pulse=pulseAt(t);
   img.data.fill(0);zb.fill(1e9);
   // camera: slow orbit, zoom-in toward flowers mid-clip, zoom out at end
-  const zoom=1+1.25*sstep(3.5,7,t)-1.2*sstep(10.5,14,t);
-  const yaw=t*.5, pitch=.14+.34*sstep(2.5,6.5,t)-.3*sstep(10.5,14,t)+.04*Math.sin(t*.4);
-  const focusY=-.55+1.25*sstep(3.5,7,t)-1.25*sstep(10.5,14,t);
+  const zoom=window.__flat?1:1+(photoMode?.45:1.25)*sstep(3.5,7,t)-(photoMode?.45:1.2)*sstep(10.5,14,t);
+  const FLAT=window.__flat;
+  const yaw=FLAT?0:photoMode?.32*Math.sin(t*TAU/DUR):t*.5;                   // photo: gentle sway so the loop is seamless
+  const pitch=FLAT?0:photoMode?.04+.1*sstep(2.5,6.5,t)-.1*sstep(10.5,14,t):.14+.34*sstep(2.5,6.5,t)-.3*sstep(10.5,14,t)+.04*Math.sin(t*.4);
+  const focusY=photoMode?-.62+.95*sstep(3.5,7,t)-.95*sstep(10.5,14,t):-.55+1.25*sstep(3.5,7,t)-1.25*sstep(10.5,14,t);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const scl=Math.min(W,H*.62)*.40*zoom*(1+.02*pulse), cx=W/2, cyy=H/2;
   const proj=(x,y,z)=>{
@@ -268,7 +313,7 @@ function frameAt(T){
     const persp=4/(4+Z2*.35);
     return [cx+X*scl*persp, cyy-Y2*scl*persp, Z2, persp];
   };
-  const sz=Math.max(2,Math.round(1.8*zoom));
+  const sz=photoMode?Math.max(3,Math.round(2.4*zoom)):Math.max(2,Math.round(1.8*zoom));
   for(let i=0;i<COUNT;i++){
     const a=sstep(P.t[i]*.45,P.t[i]*.45+1.1,t);       // assembly progress
     let x,y,z;
@@ -281,7 +326,7 @@ function frameAt(T){
     let r=P.r[i],g=P.g[i],b=P.b[i];
     const nxr=P.nx[i]*cy-P.nz[i]*sy, nzr=P.nx[i]*sy+P.nz[i]*cy;
     const dl=nxr*-.35+P.ny[i]*.75+nzr*-.55;
-    let sh=.58+.52*clamp(dl,-.4,1)+(dl>.82?(dl-.82)*1.6:0);
+    let sh=photoMode?.92+.14*clamp(dl,-.5,1):.58+.52*clamp(dl,-.4,1)+(dl>.82?(dl-.82)*1.6:0);   // a photo already carries its own light
     if(r>250&&g>228) sh*=(.55+.65*Math.abs(Math.sin(t*5+i*1.7)))*(1+1.1*pulse);   // glints
     sh*=1+.1*pulse;
     r*=sh;g*=sh;b*=sh;
@@ -293,8 +338,8 @@ function frameAt(T){
   }
   // butterfly: forms from dust, then circles the bouquet
   const OM=TAU/(DUR*.5), ph=t*OM+1;
-  const bx=Math.cos(ph)*1.45, bz=Math.sin(ph)*1.45;
-  const by=.55+.35*Math.sin(t*1.7)+.2*sstep(0,3,t);
+  const bx=Math.cos(ph)*(photoMode?1.2:1.45), bz=Math.sin(ph)*(photoMode?2.0:1.45);
+  const by=(photoMode?.85:.55)+.35*Math.sin(t*1.7)+.2*sstep(0,3,t);
   const heading=Math.atan2(-Math.sin(ph),Math.cos(ph));
   const flap=Math.sin(t*16)*(.9+.35*pulse)+.2, ba=sstep(.2,2.6,t), ch=Math.cos(heading), sh=Math.sin(heading);
   for(const w of BF){
@@ -417,7 +462,7 @@ UNLOCK.forEach(n=>addEventListener(n,unlock,{capture:true,passive:true}));
 
 /* ---------- loop ---------- */
 resize();
-const start=performance.now();
+let start=performance.now();
 let frozen=false,lastSync=0;
 function loop(now){
   if(frozen)return requestAnimationFrame(loop);
@@ -429,8 +474,11 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
-turnOn().then(()=>{if(actx)actx.addEventListener('statechange',()=>{lastSync=0;musicUI()})});
+const ready=(/[?&]photo=1/.test(location.search)?buildPhoto():Promise.resolve()).catch(()=>{ /* no photo: keep the procedural bouquet */ }).then(()=>{
+  start=performance.now(); requestAnimationFrame(loop);
+  turnOn().then(()=>{if(actx)actx.addEventListener('statechange',()=>{lastSync=0;musicUI()})});
+});
+window.__ready=ready;
 window.__setT=T=>{frozen=true;frameAt(T);lyricsAt(T%DUR)};   // for screenshots
 </script>
 </body>
