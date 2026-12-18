@@ -87,14 +87,15 @@ function rose(axis,size,tint){
   const dark=tint?[132,60,74]:[132,106,80], light=tint?[226,156,156]:[236,218,182];
   const n=Math.round(17000*size*size), rot=rnd()*TAU;
   for(let i=0;i<n;i++){
-    const q=Math.sqrt(rnd()), ring=q*6.5, fr=ring%1, ir=Math.floor(ring);
-    const ang=rnd()*TAU, npet=4+ir*2;                       // more petals in outer rings
+    const q=Math.sqrt(rnd()), ang=rnd()*TAU;
+    const ring=Math.max(0,q*6.5-ang/TAU*1.0+.5), fr=ring%1, ir=Math.floor(ring);   // continuous spiral bands
+    const npet=4+ir*2;                       // more petals in outer rings
     const pu=((ang+rot+ir*.9)/TAU*npet)%1, bell=Math.sin(pu*Math.PI); // 0 at petal seam, 1 at middle
     const scallop=1-.10*(1-bell)*fr;                         // rounded petal tips overlap the next ring
     const rad=size*(.05+.56*q)*scallop;
     const lip=.10*fr*(.4+.6*bell);
     const h=size*(.52*(1-q*q*.7)+lip-.02*ir);
-    const tone=(.1+.6*fr*fr+.28*(1-bell)*fr+.15*q)*(.55+.45*sstep(0,.22,fr));
+    const tone=(.1+.6*fr*fr+.28*(1-bell)*fr+.15*q)*(.55+.45*sstep(0,.22,fr))*(.62+.38*sstep(.04,.22,q));
     add(toWorld(f,[rad*Math.cos(ang),h,rad*Math.sin(ang)]).map((v,k)=>v+org[k]),mix(dark,light,clamp(tone)),2,.012);
   }
 }
