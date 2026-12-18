@@ -61,8 +61,8 @@ function add(p,c,kind=0,sparkle=0,nrm=null){
   { let n=nrm||(kind===1?[p[0],.25,p[2]]:[p[0]-DOME[0],p[1]-DOME[1],p[2]-DOME[2]]);
     n=norm(n); P.nx.push(n[0]);P.ny.push(n[1]);P.nz.push(n[2]); }
   // scattered "dust" start + build delay (bottom-up)
-  const a=rnd()*TAU,d=.8+rnd()*1.8;
-  P.sx.push(Math.cos(a)*d);P.sy.push(p[1]+(rnd()-.5)*2);P.sz.push(Math.sin(a)*d);
+  const a=rnd()*TAU,hh=clamp((p[1]+2.4)/3.5),d=(.3+rnd()*.9)*(.35+hh)+Math.hypot(p[0],p[2])*.5;   // dust rises from below its place, wider higher up
+  P.sx.push(Math.cos(a)*d);P.sy.push(p[1]-.4-rnd()*1.1);P.sz.push(Math.sin(a)*d);
   P.t.push(clamp((p[1]+2.4)/3.5)*2.4+rnd()*.9);
 }
 
@@ -342,7 +342,7 @@ function frameAt(T){
     else{
       const e=a*a*(3-2*a);
       x=P.sx[i]+(P.x[i]-P.sx[i])*e; y=P.sy[i]+(P.y[i]-P.sy[i])*e; z=P.sz[i]+(P.z[i]-P.sz[i])*e;
-      if(a<=0&&t<.001)continue;
+      if(a<=0)continue;                                  // nothing floats about before its turn: the clip starts on black, dust streams up from the bottom
     }
     let r=P.r[i],g=P.g[i],b=P.b[i];
     const nxr=P.nx[i]*cy-P.nz[i]*sy, nzr=P.nx[i]*sy+P.nz[i]*cy;
@@ -358,19 +358,20 @@ function frameAt(T){
     plot(p[0],p[1],p[2],Math.min(255,r),Math.min(255,g),Math.min(255,b),P.kind[i]===1?sz+2:sz);
   }
   // butterfly: forms from dust, then circles the bouquet
-  const KF=[[0,-2.6,.7,.2],[1,-1.5,.5,.6],[2,-.8,.9,.9],[3,-.35,1.1,1],[4,.35,1.25,1],[5,1.1,1.7,.6],[6,1.8,2.5,.3],[8,3.2,4.2,0],[11,-3.2,4.2,0],[12.5,-2.4,2.0,.4],[13.8,-1.3,1.25,.8],[15.07,-.8,1.0,.9]];
-  const flyAt=tt=>{                                   // flies in from the left, settles on the dome, then rises up and away; comes back at the end (as in the clip)
+  // path traced frame by frame from the reference clip: [t, x, y, z, size] — appears small, low on the left, grows, circles over the cone, settles on the dome, rises away, returns
+  const KF=[[0,-.93,-1.22,.2,.4],[.3,-.98,-.8,.2,.4],[.6,-1.12,-.97,.2,.45],[1,-.73,-1.55,.5,.6],[1.4,.49,-1.17,.7,.7],[1.8,.68,-.05,.7,.75],[2.2,.07,.66,.9,.8],[2.6,-.61,.87,.9,.8],[3,-.93,.74,.8,.75],[3.5,-.49,.91,1,.85],[4,0,1.12,1,.85],[4.5,.32,1.37,1,.85],[5,.68,1.3,.8,.85],[6,1.1,1.5,.5,.8],[7.5,1.8,3.2,0,.7],[11.5,-1.8,3.2,0,.7],[12.5,-1.4,2,.3,.8],[13.8,-1,1.35,.8,.85],[15.07,-.45,1.25,.9,.85]];
+  const flyAt=tt=>{
     tt=clamp(tt,0,15.07);let i=0;while(i<KF.length-2&&tt>KF[i+1][0])i++;
-    const A=KF[i],B=KF[i+1],e=sstep(A[0],B[0],tt);
-    return [A[1]+(B[1]-A[1])*e+.06*Math.sin(tt*3.1),A[2]+(B[2]-A[2])*e+.07*Math.sin(tt*4.3),A[3]+(B[3]-A[3])*e];
+    const A=KF[i],B=KF[i+1],e=sstep(A[0],B[0],tt),L=k=>A[k]+(B[k]-A[k])*e;
+    return [L(1)+.04*Math.sin(tt*3.1),L(2)+.05*Math.sin(tt*4.3),L(3),L(4)];
   };
-  let bx,by,bz,heading;
+  let bx,by,bz,heading,BSZ=1.0;
   if(photoMode){const OM=TAU/(DUR*.5), ph=t*OM+1;bx=Math.cos(ph)*1.2;bz=Math.sin(ph)*2.0;by=.85+.35*Math.sin(t*1.7)+.2*sstep(0,3,t);heading=Math.atan2(-Math.sin(ph),Math.cos(ph))}
-  else{const p0=flyAt(t),p1=flyAt(t+.05);bx=p0[0];by=p0[1];bz=p0[2];heading=clamp((p1[0]-p0[0])*10,-.7,.7)+.15*Math.sin(t*1.3)}
-  const flap=Math.sin(t*16)*(.9+.35*pulse)+.2, ba=sstep(0,.7,t), ch=Math.cos(heading), sh=Math.sin(heading);
+  else{const p0=flyAt(t),p1=flyAt(t+.05);BSZ=p0[3];bx=p0[0];by=p0[1];bz=-(.7+p0[2]*.8);heading=clamp((p1[0]-p0[0])*10,-.7,.7)+.15*Math.sin(t*1.3)}
+  const flap=Math.sin(t*16)*(.9+.35*pulse)+.2, ba=1, ch=Math.cos(heading), sh=Math.sin(heading);
   for(const w of BF){
     const ang=w.s*flap, lx=w.x*Math.cos(ang), ly=Math.abs(w.x)*Math.sin(ang)*w.s*w.s*.9;
-    const BS=1.0, k=1-ba, x0=lx*BS, z0=w.z*BS;
+    const BS=BSZ, k=1-ba, x0=lx*BS, z0=w.z*BS;
     const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+ly*BS+(w.y||0)*BS+w.oy*k;
     const p=proj(x,y,z), f=.3+.7*ba;
     plot(p[0],p[1],p[2],w.c[0]*f,w.c[1]*f,w.c[2]*f,sz+1);
