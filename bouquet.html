@@ -35,13 +35,16 @@ const toWorld=(f,l)=>[f.x[0]*l[0]+f.y[0]*l[1]+f.z[0]*l[2],
                       f.x[2]*l[0]+f.y[2]*l[1]+f.z[2]*l[2]];
 
 /* ---------- point store ---------- */
-const P={x:[],y:[],z:[],r:[],g:[],b:[],t:[],sx:[],sy:[],sz:[],kind:[]};
+const DOME=[0,0.05,0];
+const P={x:[],y:[],z:[],r:[],g:[],b:[],t:[],sx:[],sy:[],sz:[],kind:[],nx:[],ny:[],nz:[]};
 function add(p,c,kind=0,sparkle=0){
   if(sparkle&&rnd()<sparkle) c=[255,230,240];
   const j=1+(rnd()-.5)*.12;
   P.x.push(p[0]);P.y.push(p[1]);P.z.push(p[2]);
   P.r.push(clamp(c[0]*j,0,255));P.g.push(clamp(c[1]*j,0,255));P.b.push(clamp(c[2]*j,0,255));
   P.kind.push(kind);
+  { let n=kind===1?[p[0],.25,p[2]]:[p[0]-DOME[0],p[1]-DOME[1],p[2]-DOME[2]];
+    n=norm(n); P.nx.push(n[0]);P.ny.push(n[1]);P.nz.push(n[2]); }
   // scattered "dust" start + build delay (bottom-up)
   const a=rnd()*TAU,d=.8+rnd()*1.8;
   P.sx.push(Math.cos(a)*d);P.sy.push(p[1]+(rnd()-.5)*2);P.sz.push(Math.sin(a)*d);
@@ -66,17 +69,16 @@ for(let i=0;i<1400;i++){
   const a=rnd()*TAU, y=-.95+(rnd()-.5)*.1, r=.39+rnd()*.02;
   add([r*Math.sin(a),y,r*Math.cos(a)],[245,235,238],1);
 }
-for(let s=-1;s<=1;s+=2)for(let i=0;i<500;i++){
+for(let s=-1;s<=1;s+=2)for(let i=0;i<900;i++){
   const t=rnd(), u=(rnd()-.5)*.1;
-  add([s*(.06+t*.3)+u,-.95+Math.sin(t*3.1)*.16*rnd(),.4+rnd()*.04],[250,244,246],1);
+  add([s*(.05+t*.2)+u,-.95+Math.sin(t*3.1)*.12*(rnd()*.6+.4)*(rnd()<.5?1:-1),.4+rnd()*.03],mix([235,225,230],[255,250,252],rnd()),1);
 }
 
 /* ---------- flowers ---------- */
-const DOME=[0,0.05,0];
 function rose(axis,size,tint){
   const f=frame(axis), org=DOME.map((v,i)=>v+axis[i]*1.0);
   const dark=tint?[140,66,78]:[138,112,86], light=tint?[222,150,150]:[232,214,176];
-  const n=Math.round(9500*size*size);
+  const n=Math.round(17000*size*size);
   for(let i=0;i<n;i++){
     const q=Math.sqrt(rnd()), ring=q*6.5, fr=ring%1, ir=Math.floor(ring);
     const ang=ir*2.1+rnd()*TAU*.0+i*GOLDEN*0+ (rnd()*TAU);
@@ -125,6 +127,16 @@ for(let i=0;i<4500;i++){
   const a=rnd()*TAU, ph=Math.acos(rnd()*.9), r=1.0+rnd()*.05;
   add([DOME[0]+r*Math.sin(ph)*Math.cos(a),DOME[1]+r*Math.cos(ph)*.95,DOME[2]+r*Math.sin(ph)*Math.sin(a)],
       mix([20,60,40],[50,110,60],rnd()),4);
+}
+for(let k=0;k<16;k++){
+  const base=k*TAU/16+rnd()*.2, up=.45+.25*rnd(), L=.5+.2*rnd();
+  for(let i=0;i<1100;i++){
+    const sT=Math.pow(rnd(),.9), u=rnd()*2-1, wd=Math.sin(Math.PI*Math.pow(sT,.75))*.14;
+    const rad=.95+sT*L*Math.cos(up), y=.0+sT*L*Math.sin(up)-sT*sT*.35;
+    const ang=base+u*wd/ (rad);
+    const mid=Math.abs(u)<.08, c=mid?[150,185,120]:mix([18,70,40],[60,125,70],clamp(.3+.5*sT+.2*rnd()));
+    add([rad*Math.cos(ang),y,rad*Math.sin(ang)],c,4);
+  }
 }
 const NR=46, NL=15;
 for(let i=0;i<NR;i++){
@@ -193,11 +205,16 @@ function frameAt(T){
       if(a<=0&&t<.001)continue;
     }
     let r=P.r[i],g=P.g[i],b=P.b[i];
+    const nxr=P.nx[i]*cy-P.nz[i]*sy, nzr=P.nx[i]*sy+P.nz[i]*cy;
+    const dl=nxr*-.35+P.ny[i]*.75+nzr*-.55;
+    let sh=.58+.52*clamp(dl,-.4,1);
+    if(r>250&&g>228) sh*=.55+.65*Math.abs(Math.sin(t*5+i*1.7));   // glints
+    r*=sh;g*=sh;b*=sh;
     if(a<1){const f=.2+.8*a;r*=f;g*=f;b*=f}
     // gentle sway for petals
     if(P.kind[i]>=2){const k=Math.sin(t*1.6+P.x[i]*3+P.z[i]*2)*.006;x+=k;z+=k}
     const p=proj(x,y,z);
-    plot(p[0],p[1],p[2],r,g,b,sz);
+    plot(p[0],p[1],p[2],Math.min(255,r),Math.min(255,g),Math.min(255,b),sz);
   }
   // butterfly: forms from dust, then circles the bouquet
   const OM=TAU/(DUR*.5), ph=t*OM+1;
@@ -211,6 +228,14 @@ function frameAt(T){
     const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+ly+w.oy*k;
     const p=proj(x,y,z), f=.3+.7*ba;
     plot(p[0],p[1],p[2],w.c[0]*f,w.c[1]*f,w.c[2]*f,Math.max(1,sz-1));
+  }
+  // close small gaps between points
+  const d=img.data;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const k=y*W+x; if(zb[k]<1e8)continue;
+    let src=-1;
+    if(zb[k-1]<1e8&&zb[k+1]<1e8)src=k-1; else if(zb[k-W]<1e8&&zb[k+W]<1e8)src=k-W;
+    if(src>=0){const o=k*4,q=src*4;d[o]=d[q];d[o+1]=d[q+1];d[o+2]=d[q+2];d[o+3]=255;}
   }
   ctx.putImageData(img,0,0);
 }
