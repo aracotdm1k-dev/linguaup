@@ -61,9 +61,16 @@ function add(p,c,kind=0,sparkle=0,nrm=null){
   { let n=nrm||(kind===1?[p[0],.25,p[2]]:[p[0]-DOME[0],p[1]-DOME[1],p[2]-DOME[2]]);
     n=norm(n); P.nx.push(n[0]);P.ny.push(n[1]);P.nz.push(n[2]); }
   // scattered "dust" start + build delay (bottom-up)
-  const a=rnd()*TAU,hh=clamp((p[1]+2.4)/3.5),d=(.3+rnd()*.9)*(.35+hh)+Math.hypot(p[0],p[2])*.5;   // dust rises from below its place, wider higher up
-  P.sx.push(Math.cos(a)*d);P.sy.push(p[1]-.4-rnd()*1.1);P.sz.push(Math.sin(a)*d);
-  P.t.push(clamp((p[1]+2.4)/3.5)*2.4+rnd()*.9);
+  const a=rnd()*TAU;
+  if(kind===1){            // paper: a thin stream of dust gathers at the bottom and the cone grows upward
+    const d=.15+rnd()*.35;
+    P.sx.push(p[0]*.35+Math.cos(a)*d);P.sy.push(p[1]-.5-rnd()*.8);P.sz.push(p[2]*.35+Math.sin(a)*d);
+    P.t.push(clamp((p[1]+2.5)/2.7)*1.5+rnd()*.35);
+  }else{                   // flowers: a haze hangs over the open paper, then condenses into the blooms
+    const u=rnd()*TAU,v=Math.acos(2*rnd()-1),rr=.5+rnd()*1.0;
+    P.sx.push(rr*Math.sin(v)*Math.cos(u));P.sy.push(.45+rr*Math.cos(v)*.9);P.sz.push(rr*Math.sin(v)*Math.sin(u));
+    P.t.push(1.6+clamp((p[1]+.2)/1.6)*.6+rnd()*.8);
+  }
 }
 
 /* ---------- wrapping paper ---------- */
@@ -344,7 +351,7 @@ function frameAt(T){
   };
   const sz=photoMode?Math.max(3,Math.round(2.4*zoom)):Math.max(2,Math.round(2.2*zoom));
   for(let i=0;i<COUNT;i++){
-    const a=sstep(P.t[i]*.45,P.t[i]*.45+1.1,t);       // assembly progress
+    const a=sstep(P.t[i],P.t[i]+(P.kind[i]===1?.9:1.2),t);       // assembly progress
     let x,y,z;
     if(a>=1){x=P.x[i];y=P.y[i];z=P.z[i];}
     else{
@@ -352,6 +359,7 @@ function frameAt(T){
       x=P.sx[i]+(P.x[i]-P.sx[i])*e; y=P.sy[i]+(P.y[i]-P.sy[i])*e; z=P.sz[i]+(P.z[i]-P.sz[i])*e;
       if(a<=0)continue;                                  // nothing floats about before its turn: the clip starts on black, dust streams up from the bottom
     }
+    if(a<1&&((i*2654435761)>>>0)/4294967296>.12+.88*a*a)continue;    // while it is still dust only a sparse sprinkle is drawn
     let r=P.r[i],g=P.g[i],b=P.b[i];
     const nxr=P.nx[i]*cy-P.nz[i]*sy, nzr=P.nx[i]*sy+P.nz[i]*cy;
     const dl=nxr*-.35+P.ny[i]*.75+nzr*-.55;
@@ -359,7 +367,7 @@ function frameAt(T){
     if(r>250&&g>228) sh*=(.55+.65*Math.abs(Math.sin(t*5+i*1.7)))*(1+1.1*pulse);   // glints
     sh*=1+.1*pulse;
     r*=sh;g*=sh;b*=sh;
-    if(a<1){const f=.2+.8*a;r*=f;g*=f;b*=f}
+    if(a<1){const f=.7+.3*a,w=.62*(1-a);r=(r+(255-r)*w)*f;g=(g+(222-g)*w)*f;b=(b+(238-b)*w)*f}   // dust is pale and glittering until it settles
     // gentle sway for petals
     if(P.kind[i]>=2){const k=Math.sin(t*1.6+P.x[i]*3+P.z[i]*2)*(.006+.006*pulse);x+=k;z+=k}
     const p=proj(x,y,z);
