@@ -268,6 +268,7 @@ function edgeDist(P,x,z){let m=9;for(let i=0,j=P.length-1;i<P.length;j=i++){cons
   const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)),px=a[0]+dx*t-x,pz=a[1]+dz*t-z;
   m=Math.min(m,Math.hypot(px,pz))}return m}
 const dust=()=>({ox:(rnd()-.5)*3,oy:(rnd()-.5)*3,oz:(rnd()-.5)*3});
+const EYES=[[.24,.06,.07],[.33,-.08,.06],[.22,-.22,.07],[.12,-.31,.05]];
 for(const [poly,n] of [[FORE,4600],[HIND,3000]])for(let side=-1;side<=1;side+=2){
   let made=0;
   while(made<n){
@@ -284,7 +285,14 @@ for(const [poly,n] of [[FORE,4600],[HIND,3000]])for(let side=-1;side<=1;side+=2)
       if(ed<.07) c=mix(c,[10,30,110],1-(ed-.028)/.042);
       if(vein) c=mix(c,[8,20,70],.6);
     }
-    BF.push({x:side*x,z,s:side,y:0,c,...dust()});
+    const scale=.5+.5*Math.sin(x*120)*Math.sin(z*120+x*40);                     // rows of overlapping wing scales
+    c=c.map(v=>v*(.9+.14*scale));
+    let c2=mix([92,62,40],[150,108,70],clamp(1-base/.45));                      // underside: brown, paler near the edge
+    for(const [ex,ez,er] of EYES){const dd=Math.hypot(x-ex,z-ez);
+      if(dd<er*.38)c2=[28,18,14];else if(dd<er*.62)c2=[236,214,150];else if(dd<er)c2=[40,26,20];}   // eyespots
+    if(ed<.028)c2=(rnd()<.2&&ed>.012)?[245,238,225]:[34,24,18];
+    else if(ed<.06)c2=mix(c2,[215,190,150],.55);
+    BF.push({x:side*x,z,s:side,y:0,c,c2,...dust()});
   }
 }
 for(let i=0;i<260;i++){                                       // body: head, thorax, abdomen
@@ -377,7 +385,13 @@ function frameAt(T){
     const BS=BSZ, k=1-ba, x0=lx*BS, z0=w.z*BS;
     const x=bx+x0*ch+z0*sh+w.ox*k, z=bz-x0*sh+z0*ch+w.oz*k, y=by+bob*BS+ly*BS+(w.y||0)*BS+w.oy*k;
     const p=proj(x,y,z), f=.3+.7*ba;
-    plot(p[0],p[1],p[2],w.c[0]*f,w.c[1]*f,w.c[2]*f,sz+1);
+    let cc=w.c;
+    if(w.s&&w.c2){
+      const dv=.55*Math.cos(ang)-w.s*Math.sin(ang)*sh*.9, cd=Math.cos(heading);   // which face of the wing the camera sees
+      if(dv<0)cc=w.c2;
+      else{const g=1-clamp(dv);cc=[cc[0]+(150-cc[0])*g*.35,cc[1]+(235-cc[1])*g*.4,Math.min(255,cc[2]*(1+.2*g))]}   // structural blue shifts toward cyan at a glancing angle
+    }
+    plot(p[0],p[1],p[2],cc[0]*f,cc[1]*f,cc[2]*f,sz+1);
   }
   // close small gaps between points (one pass)
   const d=img.data;
