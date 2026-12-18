@@ -210,6 +210,9 @@ async function buildPhoto(){
     for(let x=0;x<cw;x++)for(let k=0;k<3;k++){let a=0,n=0;for(let y=0;y<=RAD&&y<ch;y++){a+=T[(y*cw+x)*4+k];n++}
       for(let y=0;y<ch;y++){D[(y*cw+x)*4+k]=a/n;const add=y+RAD+1,rem=y-RAD;if(add<ch){a+=T[(add*cw+x)*4+k];n++}if(rem>=0){a-=T[(rem*cw+x)*4+k];n--}}}
   }
+  for(let i=0;i<D.length;i+=4){            // leftover blue stripes from the removed butterfly -> dark rose
+    if(D[i+2]>D[i]*.9&&D[i+2]>D[i+1]+14){const j=(i/4|0),y=(j/cw)|0,m=.8+.2*Math.sin(y*.7);D[i]=118*m;D[i+1]=66*m;D[i+2]=70*m}
+  }
   let L=new Float32Array(ch).fill(-1), R=new Float32Array(ch).fill(-1);
   for(let y=0;y<ch;y++){
     for(let x=0;x<cw;x++)if(lum(x,y)>40){L[y]=x;break}
