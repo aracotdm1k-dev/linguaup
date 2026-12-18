@@ -313,7 +313,7 @@ function frameAt(T){
     const persp=4/(4+Z2*.35);
     return [cx+X*scl*persp, cyy-Y2*scl*persp, Z2, persp];
   };
-  const sz=photoMode?Math.max(3,Math.round(2.4*zoom)):Math.max(2,Math.round(1.8*zoom));
+  const sz=photoMode?Math.max(3,Math.round(2.4*zoom)):Math.max(2,Math.round(2.2*zoom));
   for(let i=0;i<COUNT;i++){
     const a=sstep(P.t[i]*.45,P.t[i]*.45+1.1,t);       // assembly progress
     let x,y,z;
