@@ -65,11 +65,11 @@ function add(p,c,kind=0,sparkle=0,nrm=null){
   if(kind===1){            // paper: a thin stream of dust gathers at the bottom and the cone grows upward
     const d=.15+rnd()*.35;
     P.sx.push(p[0]*.35+Math.cos(a)*d);P.sy.push(p[1]-.5-rnd()*.8);P.sz.push(p[2]*.35+Math.sin(a)*d);
-    P.t.push(clamp((p[1]+2.5)/2.7)*1.5+rnd()*.35);
+    P.t.push(clamp((p[1]+2.5)/2.7)*1.9+rnd()*.45);
   }else{                   // flowers: a haze hangs over the open paper, then condenses into the blooms
     const u=rnd()*TAU,v=Math.acos(2*rnd()-1),rr=.5+rnd()*1.0;
     P.sx.push(rr*Math.sin(v)*Math.cos(u));P.sy.push(.45+rr*Math.cos(v)*.9);P.sz.push(rr*Math.sin(v)*Math.sin(u));
-    P.t.push(1.6+clamp((p[1]+.2)/1.6)*.6+rnd()*.8);
+    P.t.push(2.0+clamp((p[1]+.2)/1.6)*.8+rnd()*1.0);
   }
 }
 
@@ -336,11 +336,11 @@ function frameAt(T){
   const t=T%DUR, pulse=pulseAt(t);
   img.data.fill(0);zb.fill(1e9);
   // camera: slow orbit, zoom-in toward flowers mid-clip, zoom out at end
-  const zoom=window.__flat?1:1+(photoMode?.45:1.25)*sstep(3.5,7,t)-(photoMode?.45:1.2)*sstep(10.5,14,t);
+  const zoom=window.__flat?1:1+(photoMode?.45:1.25)*sstep(4.3,7.3,t)-(photoMode?.45:1.2)*sstep(10.5,14,t);
   const FLAT=window.__flat;
   const yaw=FLAT?0:photoMode?.22*Math.sin(t*TAU/DUR):t*.5;                   // photo: gentle sway so the loop is seamless
   const pitch=FLAT?0:photoMode?.04+.1*sstep(2.5,6.5,t)-.1*sstep(10.5,14,t):.14+.34*sstep(2.5,6.5,t)-.3*sstep(10.5,14,t)+.04*Math.sin(t*.4);
-  const focusY=photoMode?-.62+.95*sstep(3.5,7,t)-.95*sstep(10.5,14,t):-.55+1.25*sstep(3.5,7,t)-1.25*sstep(10.5,14,t);
+  const focusY=photoMode?-.62+.95*sstep(4.3,7.3,t)-.95*sstep(10.5,14,t):-.55+1.25*sstep(4.3,7.3,t)-1.25*sstep(10.5,14,t);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const scl=Math.min(W,H*.62)*(photoMode?.34:.335)*zoom*(1+.02*pulse), cx=W/2, cyy=H/2;
   const proj=(x,y,z)=>{
@@ -351,7 +351,7 @@ function frameAt(T){
   };
   const sz=photoMode?Math.max(3,Math.round(2.4*zoom)):Math.max(2,Math.round(2.2*zoom));
   for(let i=0;i<COUNT;i++){
-    const a=sstep(P.t[i],P.t[i]+(P.kind[i]===1?.9:1.2),t);       // assembly progress
+    const a=sstep(P.t[i],P.t[i]+(P.kind[i]===1?1.2:1.6),t);       // assembly progress
     let x,y,z;
     if(a>=1){x=P.x[i];y=P.y[i];z=P.z[i];}
     else{
