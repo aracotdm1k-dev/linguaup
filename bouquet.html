@@ -53,7 +53,7 @@ function add(p,c,kind=0,sparkle=0){
 
 /* ---------- wrapping paper ---------- */
 const PD=[196,120,134], PL=[236,170,182];
-for(let i=0;i<48000;i++){
+for(let i=0;i<36000;i++){
   const q=Math.pow(rnd(),.8), a=rnd()*TAU;
   const y=-2.1+q*2.15;
   const wedge=Math.abs(((a/TAU*5+q*.6)%1)*2-1);
@@ -61,6 +61,8 @@ for(let i=0;i<48000;i++){
   const r=(0.07+q*.98)*(1+.05*fold)+.02*wedge;
   const tone=.45+.35*fold+.2*q;
   let c=mix(PD,PL,clamp(tone));
+  const crease=Math.abs(Math.sin(a*7+q*2.4));
+  if(crease<.07) c=mix(c,[150,80,96],.55); else if(crease>.96) c=mix(c,[255,215,224],.35);
   if(q>.96) c=mix(c,[255,230,236],.7);
   add([r*Math.sin(a),y,r*Math.cos(a)],c,1);
 }
@@ -103,9 +105,9 @@ function lily(axis,size,spin){
     const outer=k%2===0, base=spin+k*TAU/6, len=size*(outer?1:.93);
     for(let i=0;i<760;i++){
       const s=Math.pow(rnd(),.8), u=rnd()*2-1;
-      const w=Math.sin(Math.PI*Math.pow(s,.7))*(outer?.42:.52)*len;
+      const w=Math.sin(Math.PI*Math.pow(s,.7))*(outer?.42:.52)*len*(1+.07*Math.sin(s*16+k*2));
       const lean=Math.radians?0:0;
-      const rise=Math.sin(Math.min(1,s*1.25)*Math.PI*.55)*.30*len-s*s*s*.16*len;  // bowl, only the tips relax     // curl back
+      const rise=Math.sin(Math.min(1,s*1.25)*Math.PI*.55)*.30*len-s*s*s*.27*len;  // bowl, only the tips relax     // curl back
       const rr=s*len*.95, ang=base+u*w/Math.max(.05,rr+.05);
       const x=rr*Math.cos(ang), z=rr*Math.sin(ang), y=rise+Math.abs(u)*w*.18;
       const edge=Math.abs(u), spot=rnd()<(.16*(1-s*.75)*sstep(.12,.3,s))*(1-edge)&&edge<.8;
@@ -143,6 +145,14 @@ for(let k=0;k<16;k++){
     const ang=base+u*wd/ (rad);
     const mid=Math.abs(u)<.08, c=mid?[150,185,120]:mix([18,70,40],[60,125,70],clamp(.3+.5*sT+.2*rnd()));
     add([rad*Math.cos(ang),y,rad*Math.sin(ang)],c,4);
+  }
+}
+for(let c=0;c<42;c++){                       // baby's breath sprays between the blooms
+  const a=rnd()*TAU, ph=Math.acos(.15+rnd()*.85), r=1.05+rnd()*.3;
+  const cx=r*Math.sin(ph)*Math.cos(a), cy2=DOME[1]+r*Math.cos(ph), cz=r*Math.sin(ph)*Math.sin(a);
+  for(let i=0;i<34;i++){
+    const d=.09*Math.cbrt(rnd()), t1=rnd()*TAU, t2=Math.acos(2*rnd()-1);
+    add([cx+d*Math.sin(t2)*Math.cos(t1),cy2+d*Math.cos(t2),cz+d*Math.sin(t2)*Math.sin(t1)],mix([235,235,240],[255,255,255],rnd()),4);
   }
 }
 const NR=46, NL=15;
