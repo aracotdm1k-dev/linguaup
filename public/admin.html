@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinguaUp Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#070b1f;--card:#0d1330;--line:#1c2550;--txt:#e8ebff;--mut:#8b93c4;--pu:#b620e0;--cy:#22d3ee;--gr:#22c55e;--rd:#ef4444;--yl:#f59e0b}
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
+a{color:inherit;text-decoration:none}
+aside{width:230px;background:#0a0f28;border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.logo{font-weight:800;font-size:20px;margin-bottom:18px;color:var(--pu)}
+.logo span{color:var(--txt)}
+aside input{width:100%;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--txt);margin-bottom:16px}
+.nav a{display:block;padding:10px 12px;border-radius:8px;color:var(--mut);margin-bottom:2px;cursor:pointer}
+.nav a:hover{background:var(--card)}
+.nav a.on{color:var(--pu);background:#1a1240;border-left:3px solid var(--pu)}
+.nav h6{margin:16px 12px 6px;font-size:11px;letter-spacing:1px;color:#5b6395}
+main{flex:1;padding:28px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+h1{font-size:24px}header p{color:var(--mut);font-size:14px;margin-top:4px}
+.btn{padding:10px 16px;border-radius:8px;border:0;cursor:pointer;font-weight:600;color:#fff;background:var(--pu)}
+.btn.ghost{background:none;color:var(--txt)}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card small{color:var(--mut);font-size:13px}
+.card .v{font-size:28px;font-weight:700;margin-top:8px}
+.badge{font-size:11px;padding:2px 7px;border-radius:5px;margin-left:6px;font-weight:600;vertical-align:middle}
+.up{background:#0f3a24;color:var(--gr)}.dn{background:#3d1317;color:var(--rd)}
+.two{grid-template-columns:2fr 1fr;margin-bottom:16px}
+@media(max-width:900px){aside{display:none}.two{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:8px 0}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+svg{width:100%;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.st{padding:3px 9px;border-radius:6px;font-size:12px}
+.paid{background:#0f3a24;color:var(--gr)}.pend{background:#3d2a08;color:var(--yl)}.fail{background:#3d1317;color:var(--rd)}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--pu),var(--cy))}
+.view{display:none}.view.on{display:block}
+.auth{max-width:380px;margin:60px auto}
+.auth input{width:100%;padding:11px;margin:6px 0 14px;background:#070b1f;border:1px solid var(--line);border-radius:8px;color:var(--txt)}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">Lingua<span>Up</span> Admin</div>
+  <input id="q" placeholder="Qidirish...">
+  <nav class="nav">
+    <h6>DASHBOARD</h6>
+    <a class="on" data-v="analytics">Analitika</a>
+    <a data-v="users">Foydalanuvchilar</a>
+    <a data-v="content">Kontent</a>
+    <h6>AUTENTIFIKATSIYA</h6>
+    <a data-v="signin">Kirish</a>
+    <a data-v="signup">Ro'yxatdan o'tish</a>
+    <h6>BOSHQA</h6>
+    <a href="/">← Saytga qaytish</a>
+  </nav>
+</aside>
+<main>
+<section class="view on" id="analytics">
+  <header><div><h1>Xush kelibsiz, Admin</h1><p>Platforma faolligi va foydalanuvchilar statistikasi.</p></div>
+  <div><button class="btn ghost" onclick="exportCsv()">Eksport ↓</button> <button class="btn" onclick="alert('Hisobot yaratildi')">Hisobot yaratish</button></div></header>
+  <div class="grid stats" id="stats"></div>
+  <div class="grid two">
+    <div class="card"><small>Faol foydalanuvchilar (oylik)</small><div class="v" id="totalUsers"></div>
+      <div class="legend"><span><i style="background:var(--pu)"></i>Yangi</span><span><i style="background:var(--cy)"></i>Qaytganlar</span></div>
+      <svg id="line" viewBox="0 0 600 220"></svg></div>
+    <div class="card"><small>Kunlik faollik (soat)</small><svg id="bars" viewBox="0 0 300 220"></svg></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><small>So'nggi ro'yxatdan o'tganlar</small><table id="recent"></table></div>
+    <div class="card"><small>Daraja bo'yicha taqsimot</small><div id="levels"></div></div>
+  </div>
+</section>
+
+<section class="view" id="users">
+  <header><div><h1>Foydalanuvchilar</h1><p>Ro'yxat, qidiruv va holat.</p></div></header>
+  <div class="card"><table id="userTable"></table></div>
+</section>
+
+<section class="view" id="content">
+  <header><div><h1>Kontent</h1><p>Bo'limlar bo'yicha mashqlar soni.</p></div></header>
+  <div class="grid stats" id="contentStats"></div>
+</section>
+
+<section class="view" id="signin">
+  <div class="card auth"><h1>Kirish</h1><br>
+    <label>Login</label><input placeholder="admin"><label>Parol</label><input type="password" placeholder="••••••">
+    <button class="btn" style="width:100%" onclick="alert('Demo: backend ulanmagan')">Kirish</button></div>
+</section>
+<section class="view" id="signup">
+  <div class="card auth"><h1>Ro'yxatdan o'tish</h1><br>
+    <label>Ism</label><input><label>Login</label><input><label>Parol</label><input type="password">
+    <button class="btn" style="width:100%" onclick="alert('Demo: backend ulanmagan')">Yaratish</button></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const users=[
+ ['Aziza Karimova','A2','Faol','paid','2026-12-18'],['Jasur Toshmatov','B1','Faol','paid','2026-12-18'],
+ ['Madina Yusupova','B2','Kutilmoqda','pend','2026-12-17'],['Sardor Aliyev','A1','Faol','paid','2026-12-16'],
+ ['Nilufar Rahimova','C1','Bloklangan','fail','2026-12-15'],['Bekzod Ismoilov','B1','Faol','paid','2026-12-14'],
+ ['Dilnoza Qodirova','A2','Kutilmoqda','pend','2026-12-13'],['Otabek Normatov','B2','Faol','paid','2026-12-12']];
+const stats=[['Ko\'rishlar','50.8K','28.4%',1],['Oylik foydalanuvchilar','23.6K','12.8%',0],['Yangi a\'zolar','756','3.1%',1],['Obunalar','2.3K','11.3%',1]];
+$('#stats').innerHTML=stats.map(s=>`<div class="card"><small>${s[0]}</small><div class="v">${s[1]}<span class="badge ${s[3]?'up':'dn'}">${s[2]} ${s[3]?'↗':'↘'}</span></div></div>`).join('');
+$('#totalUsers').textContent='23 648';
+// line chart
+const a=[30,45,40,70,95,90,130,150,140,170,185,200],b=[20,30,35,50,60,80,85,110,120,125,150,160];
+const pts=d=>d.map((v,i)=>`${30+i*50},${200-v}`).join(' ');
+const mon=['Yan','Fev','Mar','Apr','May','Iyn','Iyl','Avg','Sen','Okt','Noy','Dek'];
+$('#line').innerHTML=[50,100,150,200].map(y=>`<line x1="30" x2="580" y1="${200-y}" y2="${200-y}" stroke="#1c2550"/>`).join('')
+ +`<polyline points="${pts(a)}" fill="none" stroke="#b620e0" stroke-width="3"/><polyline points="${pts(b)}" fill="none" stroke="#22d3ee" stroke-width="3"/>`
+ +mon.map((m,i)=>`<text x="${30+i*50}" y="216" fill="#8b93c4" font-size="10" text-anchor="middle">${m}</text>`).join('');
+// bar chart
+const h=[12,25,40,30,55,70,48,80,65,90,60,45];
+$('#bars').innerHTML=h.map((v,i)=>`<rect x="${12+i*24}" y="${200-v*2}" width="9" height="${v*2}" rx="3" fill="#b620e0"/><rect x="${22+i*24}" y="${200-v*1.5}" width="9" height="${v*1.5}" rx="3" fill="#22d3ee"/>`).join('');
+// recent + levels
+$('#recent').innerHTML='<tr><th>Ism</th><th>Daraja</th><th>Holat</th><th>Sana</th></tr>'+users.slice(0,5).map(u=>`<tr><td>${u[0]}</td><td>${u[1]}</td><td><span class="st ${u[3]}">${u[2]}</span></td><td>${u[4]}</td></tr>`).join('');
+const lv={A1:18,A2:27,B1:30,B2:17,C1:8};
+$('#levels').innerHTML=Object.entries(lv).map(([k,v])=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between"><span>${k}</span><span>${v}%</span></div><div class="bar"><b style="width:${v*3}%"></b></div></div>`).join('');
+// users table (searchable)
+function renderUsers(f=''){
+  $('#userTable').innerHTML='<tr><th>Ism</th><th>Daraja</th><th>Holat</th><th>Sana</th></tr>'+users.filter(u=>u[0].toLowerCase().includes(f)).map(u=>`<tr><td>${u[0]}</td><td>${u[1]}</td><td><span class="st ${u[3]}">${u[2]}</span></td><td>${u[4]}</td></tr>`).join('');
+}
+renderUsers();
+$('#q').oninput=e=>{show('users');renderUsers(e.target.value.toLowerCase())};
+const cs=[['Grammatika testlari',48],['Lug\'at so\'zlari',300],['Listening',24],['Writing mavzulari',6],['Speaking savollari',40],['Grammatika mavzulari',8]];
+$('#contentStats').innerHTML=cs.map(c=>`<div class="card"><small>${c[0]}</small><div class="v">${c[1]}</div></div>`).join('');
+// nav
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));document.querySelectorAll('.nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===id))}
+document.querySelectorAll('.nav a[data-v]').forEach(a=>a.onclick=()=>show(a.dataset.v));
+function exportCsv(){
+  const csv='Ism,Daraja,Holat,Sana\n'+users.map(u=>u.slice(0,3).concat(u[4]).join(',')).join('\n');
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download='users.csv';l.click();
+}
+</script>
+</body>
+</html>
